@@ -28,7 +28,13 @@ import {
   isGmailSmtpConfigured,
   normalizeSmsRecipient,
 } from './admin-alerts';
-import { hashPassword, verifyPassword, type UserRole } from './auth';
+import {
+  hashPassword,
+  isAdminBootstrapPasscodeConfigured,
+  verifyAdminBootstrapPasscode,
+  verifyPassword,
+  type UserRole,
+} from './auth';
 import type {
   AdminAlertDTO,
   AdminUserDTO,
@@ -804,6 +810,9 @@ export async function confirmOnlineOrderPayment(
             .limit(1);
 
           if (!orderRow) throw new Error('Order not found for reference.');
+          if (orderRow.paymentMethod === 'cash') {
+            throw new Error('Cash on Delivery orders cannot be confirmed via online payment webhook.');
+          }
           if (orderRow.paymentStatus === 'paid') {
             const existingItems = await tx
               .select()
@@ -888,6 +897,12 @@ export async function confirmOnlineOrderPayment(
   const mem = getMemoryStore();
   const order = mem.orders.find((o) => o.paymentReference === paymentReference);
   if (!order) return { success: false, error: 'Order reference not found.' };
+  if (order.paymentMethod === 'cash') {
+    return {
+      success: false,
+      error: 'Cash on Delivery orders cannot be confirmed via online payment webhook.',
+    };
+  }
   if (order.paymentStatus === 'paid') return { success: true, order };
 
   for (const item of order.items) {
@@ -1398,22 +1413,43 @@ export async function trackGuestOrder(input: {
     return null;
   }
 
-  const allOrders = await getOrdersList({ limit: 3000 });
-  const match = allOrders.find((o) => {
-    if (o.orderNumber.trim().toLowerCase() !== normalizedOrderNum) {
-      return false;
-    }
-    const emailMatch =
-      Boolean(o.customerEmail) && o.customerEmail!.trim().toLowerCase() === normalizedContact;
-    const phoneDigits = o.customerPhone ? normalizePhoneTail(o.customerPhone) : '';
-    const phoneMatch =
-      Boolean(phoneDigits) &&
-      contactPhoneTail.length >= 7 &&
-      phoneDigits === contactPhoneTail;
-    return emailMatch || phoneMatch;
-  });
+  let candidate: OrderDTO | null = null;
 
-  return match ?? null;
+  if (isDatabaseConfigured()) {
+    try {
+      const db = await ensureSeededDb();
+      if (db) {
+        const [matchedRow] = await db
+          .select({ id: orders.id })
+          .from(orders)
+          .where(eq(sql`lower(${orders.orderNumber})`, normalizedOrderNum))
+          .limit(1);
+        if (!matchedRow) return null;
+        candidate = await getOrderById(matchedRow.id);
+      }
+    } catch (err) {
+      console.error('Failed querying guest order tracking:', err);
+      return null;
+    }
+  } else {
+    const found = getMemoryStore().orders.find(
+      (o) => o.orderNumber.trim().toLowerCase() === normalizedOrderNum
+    );
+    candidate = found ? await getOrderById(found.id) : null;
+  }
+
+  if (!candidate) return null;
+
+  const emailMatch =
+    Boolean(candidate.customerEmail) &&
+    candidate.customerEmail!.trim().toLowerCase() === normalizedContact;
+  const phoneDigits = candidate.customerPhone ? normalizePhoneTail(candidate.customerPhone) : '';
+  const phoneMatch =
+    Boolean(phoneDigits) &&
+    contactPhoneTail.length >= 7 &&
+    phoneDigits === contactPhoneTail;
+
+  return emailMatch || phoneMatch ? candidate : null;
 }
 
 export async function updateOrderDeliveryTracking(input: {
@@ -2768,15 +2804,126 @@ export async function registerUserAccount(input: {
   };
 }
 
+export async function claimInitialAdminAccount(input: {
+  email: string;
+  password: string;
+  name: string;
+}): Promise<{
+  success: boolean;
+  user?: { id: number; email: string; name: string; role: UserRole };
+  error?: string;
+  statusCode?: number;
+}> {
+  if (isAdminBootstrapPasscodeConfigured()) {
+    return {
+      success: false,
+      statusCode: 403,
+      error: 'Admin bootstrap passcode is configured. Sign in with your admin email and passcode.',
+    };
+  }
+
+  const email = input.email.trim().toLowerCase();
+  const passwordHash = hashPassword(input.password);
+
+  if (isDatabaseConfigured()) {
+    try {
+      const db = await ensureSeededDb();
+      if (db) {
+        return await db.transaction(async (tx) => {
+          // Serialize initial admin claim across concurrent requests
+          await tx.execute(sql`SELECT pg_advisory_xact_lock(7834912)`);
+          const [existingAdmin] = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.role, 'admin'))
+            .limit(1);
+          if (existingAdmin) {
+            return {
+              success: false,
+              statusCode: 409,
+              error: 'Admin account is already configured. Please sign in.',
+            };
+          }
+
+          const [existingEmail] = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.email, email))
+            .limit(1);
+          if (existingEmail) {
+            return {
+              success: false,
+              statusCode: 400,
+              error: 'An account with this email already exists.',
+            };
+          }
+
+          const [inserted] = await tx
+            .insert(users)
+            .values({
+              email,
+              passwordHash,
+              name: input.name.trim(),
+              phone: null,
+              role: 'admin',
+              active: true,
+            })
+            .returning();
+
+          return {
+            success: true,
+            user: {
+              id: inserted.id,
+              email: inserted.email,
+              name: inserted.name,
+              role: inserted.role,
+            },
+          };
+        });
+      }
+    } catch {
+      return { success: false, statusCode: 500, error: 'Failed to claim admin account.' };
+    }
+  }
+
+  const mem = getMemoryStore();
+  if (mem.users.some((u) => u.role === 'admin')) {
+    return {
+      success: false,
+      statusCode: 409,
+      error: 'Admin account is already configured. Please sign in.',
+    };
+  }
+  if (mem.users.some((u) => u.email === email)) {
+    return {
+      success: false,
+      statusCode: 400,
+      error: 'An account with this email already exists.',
+    };
+  }
+  const adminUser: MemoryUser = {
+    id: mem.nextIds.user++,
+    email,
+    passwordHash,
+    name: input.name.trim(),
+    phone: null,
+    role: 'admin',
+    active: true,
+    createdAt: new Date().toISOString(),
+  };
+  mem.users.push(adminUser);
+  return {
+    success: true,
+    user: { id: adminUser.id, email: adminUser.email, name: adminUser.name, role: adminUser.role },
+  };
+}
+
 export async function authenticateUserAccount(input: {
   email: string;
   password: string;
 }): Promise<{ success: boolean; user?: { id: number; email: string; name: string; role: UserRole }; error?: string }> {
   const email = input.email.trim().toLowerCase();
-  const envAdminPasscode = process.env.ADMIN_BOOTSTRAP_PASSCODE?.trim();
-  const matchesBootstrapPasscode = Boolean(
-    envAdminPasscode && !envAdminPasscode.includes('MY_') && input.password === envAdminPasscode
-  );
+  const matchesBootstrapPasscode = verifyAdminBootstrapPasscode(input.password);
 
   if (isDatabaseConfigured()) {
     try {
@@ -2789,18 +2936,14 @@ export async function authenticateUserAccount(input: {
           .limit(1);
 
         if (found) {
-          if (verifyPassword(input.password, found.passwordHash) || matchesBootstrapPasscode) {
-            if (!found.active && !matchesBootstrapPasscode) {
+          const passwordMatches = verifyPassword(input.password, found.passwordHash);
+          const allowBootstrapOnAccount = matchesBootstrapPasscode && found.role === 'admin';
+          if (passwordMatches || allowBootstrapOnAccount) {
+            if (!found.active) {
               return {
                 success: false,
                 error: 'Your account has been disabled. Please contact an administrator.',
               };
-            }
-            if (matchesBootstrapPasscode && (found.role !== 'admin' || !found.active)) {
-              await db
-                .update(users)
-                .set({ role: 'admin', active: true })
-                .where(eq(users.id, found.id));
             }
             return {
               success: true,
@@ -2808,7 +2951,7 @@ export async function authenticateUserAccount(input: {
                 id: found.id,
                 email: found.email,
                 name: found.name,
-                role: matchesBootstrapPasscode ? 'admin' : found.role,
+                role: found.role,
               },
             };
           }
@@ -2816,20 +2959,27 @@ export async function authenticateUserAccount(input: {
         }
 
         if (matchesBootstrapPasscode) {
-          const [created] = await db
-            .insert(users)
-            .values({
-              email,
-              passwordHash: hashPassword(input.password),
-              name: 'Store Admin',
-              role: 'admin',
-              active: true,
-            })
-            .returning();
-          return {
-            success: true,
-            user: { id: created.id, email: created.email, name: created.name, role: created.role },
-          };
+          const [existingAdmin] = await db
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.role, 'admin'))
+            .limit(1);
+          if (!existingAdmin) {
+            const [created] = await db
+              .insert(users)
+              .values({
+                email,
+                passwordHash: hashPassword(input.password),
+                name: 'Store Admin',
+                role: 'admin',
+                active: true,
+              })
+              .returning();
+            return {
+              success: true,
+              user: { id: created.id, email: created.email, name: created.name, role: created.role },
+            };
+          }
         }
 
         return { success: false, error: 'Invalid email or password.' };
@@ -2842,16 +2992,14 @@ export async function authenticateUserAccount(input: {
   const mem = getMemoryStore();
   const found = mem.users.find((u) => u.email === email);
   if (found) {
-    if (verifyPassword(input.password, found.passwordHash) || matchesBootstrapPasscode) {
-      if (!found.active && !matchesBootstrapPasscode) {
+    const passwordMatches = verifyPassword(input.password, found.passwordHash);
+    const allowBootstrapOnAccount = matchesBootstrapPasscode && found.role === 'admin';
+    if (passwordMatches || allowBootstrapOnAccount) {
+      if (!found.active) {
         return {
           success: false,
           error: 'Your account has been disabled. Please contact an administrator.',
         };
-      }
-      if (matchesBootstrapPasscode) {
-        found.role = 'admin';
-        found.active = true;
       }
       return {
         success: true,
@@ -2861,7 +3009,7 @@ export async function authenticateUserAccount(input: {
     return { success: false, error: 'Invalid email or password.' };
   }
 
-  if (matchesBootstrapPasscode) {
+  if (matchesBootstrapPasscode && !mem.users.some((u) => u.role === 'admin')) {
     const adminUser: MemoryUser = {
       id: mem.nextIds.user++,
       email,

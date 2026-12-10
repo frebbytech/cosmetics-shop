@@ -124,17 +124,22 @@ export function buildSessionCookieHeader(
   return `${SESSION_COOKIE_NAME}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax`;
 }
 
-export function verifyRequestOrigin(req: Request): boolean {
-  const origin = req.headers.get('origin');
-  if (!origin) return true;
+export function isAdminBootstrapPasscodeConfigured(): boolean {
+  const configured = process.env.ADMIN_BOOTSTRAP_PASSCODE?.trim();
+  return Boolean(configured && configured.length > 0 && !configured.includes('MY_'));
+}
 
-  let originUrl: URL;
-  try {
-    originUrl = new URL(origin);
-  } catch {
+export function verifyAdminBootstrapPasscode(candidate: string): boolean {
+  const configured = process.env.ADMIN_BOOTSTRAP_PASSCODE?.trim();
+  if (!configured || configured.length === 0 || configured.includes('MY_')) {
     return false;
   }
+  const expectedDigest = crypto.createHash('sha256').update(configured, 'utf8').digest();
+  const actualDigest = crypto.createHash('sha256').update(candidate, 'utf8').digest();
+  return crypto.timingSafeEqual(expectedDigest, actualDigest);
+}
 
+function buildAllowedHosts(req: Request): Set<string> {
   const allowedHosts = new Set<string>();
   const xfh = req.headers.get('x-forwarded-host')?.split(',')[0].trim();
   const host = req.headers.get('host')?.split(',')[0].trim();
@@ -149,15 +154,44 @@ export function verifyRequestOrigin(req: Request): boolean {
       // ignore invalid APP_URL
     }
   }
+  return allowedHosts;
+}
 
-  const originHost = originUrl.host.toLowerCase();
-  const originHostname = originUrl.hostname.toLowerCase();
-  if (allowedHosts.has(originHost)) return true;
+function isUrlMatchingAllowedHosts(rawUrl: string, allowedHosts: Set<string>): boolean {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+
+  const targetHost = parsedUrl.host.toLowerCase();
+  const targetHostname = parsedUrl.hostname.toLowerCase();
+  if (allowedHosts.has(targetHost)) return true;
 
   for (const allowed of allowedHosts) {
     const allowedHostname = allowed.split(':')[0];
-    if (allowedHostname === originHostname) return true;
+    if (allowedHostname === targetHostname) return true;
+  }
+  return false;
+}
+
+export function verifyRequestOrigin(req: Request): boolean {
+  const secFetchSite = req.headers.get('sec-fetch-site')?.trim().toLowerCase();
+  if (secFetchSite === 'cross-site') {
+    return false;
   }
 
-  return false;
+  const allowedHosts = buildAllowedHosts(req);
+  const origin = req.headers.get('origin');
+  if (origin) {
+    return isUrlMatchingAllowedHosts(origin, allowedHosts);
+  }
+
+  const referer = req.headers.get('referer');
+  if (referer) {
+    return isUrlMatchingAllowedHosts(referer, allowedHosts);
+  }
+
+  return true;
 }

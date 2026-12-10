@@ -16,18 +16,23 @@ export async function POST(req: Request) {
     const rawBody = await req.text();
     const paystackSecret = process.env.PAYSTACK_SECRET_KEY?.trim();
 
-    if (paystackSecret) {
-      const signature = req.headers.get('x-paystack-signature') || '';
-      const computed = crypto
-        .createHmac('sha512', paystackSecret)
-        .update(rawBody)
-        .digest('hex');
+    if (!paystackSecret || paystackSecret.includes('MY_')) {
+      return NextResponse.json(
+        { success: false, error: 'Paystack webhook verification is not configured.' },
+        { status: 503 }
+      );
+    }
 
-      const sigBuf = Buffer.from(signature);
-      const compBuf = Buffer.from(computed);
-      if (sigBuf.length !== compBuf.length || !crypto.timingSafeEqual(sigBuf, compBuf)) {
-        return NextResponse.json({ success: false, error: 'Invalid webhook signature.' }, { status: 401 });
-      }
+    const signature = req.headers.get('x-paystack-signature') || '';
+    const computed = crypto
+      .createHmac('sha512', paystackSecret)
+      .update(rawBody)
+      .digest('hex');
+
+    const sigBuf = Buffer.from(signature);
+    const compBuf = Buffer.from(computed);
+    if (sigBuf.length !== compBuf.length || !crypto.timingSafeEqual(sigBuf, compBuf)) {
+      return NextResponse.json({ success: false, error: 'Invalid webhook signature.' }, { status: 401 });
     }
 
     const parsedJson = JSON.parse(rawBody);

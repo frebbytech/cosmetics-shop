@@ -3,12 +3,15 @@ import { z } from 'zod';
 import {
   buildSessionCookieHeader,
   getServerSession,
+  isAdminBootstrapPasscodeConfigured,
   isHttpsRequest,
   signSessionToken,
   verifyRequestOrigin,
 } from '@/lib/auth';
+import { checkRateLimit, extractClientIp } from '@/lib/rate-limit';
 import {
   authenticateUserAccount,
+  claimInitialAdminAccount,
   hasAdminAccount,
   isUserAccountActive,
   registerUserAccount,
@@ -60,7 +63,7 @@ export async function GET(req: Request) {
           role: activeSession.role,
         }
       : null,
-    adminConfigured: adminExists,
+    adminConfigured: adminExists || isAdminBootstrapPasscodeConfigured(),
   });
 
   if (session && !active) {
@@ -85,14 +88,25 @@ export async function POST(req: Request) {
       return res;
     }
 
-    if (body?.action === 'claim_admin') {
-      const adminExists = await hasAdminAccount();
-      if (adminExists) {
+    if (body?.action !== 'logout' && body?.action !== 'create_cashier') {
+      const clientIp = extractClientIp(req);
+      const rl = checkRateLimit({
+        key: `auth:${clientIp}`,
+        limit: 25,
+        windowMs: 10 * 60 * 1000,
+      });
+      if (!rl.allowed) {
         return NextResponse.json(
-          { success: false, error: 'Admin account is already configured. Please sign in.' },
-          { status: 409 }
+          { success: false, error: 'Too many authentication attempts. Please wait a few minutes.' },
+          {
+            status: 429,
+            headers: { 'Retry-After': String(rl.retryAfterSec) },
+          }
         );
       }
+    }
+
+    if (body?.action === 'claim_admin') {
       const parsed = claimAdminSchema.safeParse(body);
       if (!parsed.success) {
         return NextResponse.json(
@@ -100,14 +114,16 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
-      const created = await registerUserAccount({
+      const created = await claimInitialAdminAccount({
         email: parsed.data.email,
         password: parsed.data.password,
         name: parsed.data.name,
-        role: 'admin',
       });
       if (!created.success || !created.user) {
-        return NextResponse.json({ success: false, error: created.error }, { status: 400 });
+        return NextResponse.json(
+          { success: false, error: created.error },
+          { status: created.statusCode ?? 400 }
+        );
       }
       const token = signSessionToken({
         userId: created.user.id,

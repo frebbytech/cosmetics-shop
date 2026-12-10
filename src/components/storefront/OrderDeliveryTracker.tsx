@@ -332,7 +332,7 @@ export function OrderDeliveryTracker({
                 </p>
                 {order.courierPhone ? (
                   <a
-                    href={`tel:${order.courierPhone.replace(/\s+/g, '')}`}
+                    href={`tel:${order.courierPhone.replace(/[^0-9+\-()]/g, '')}`}
                     className="mt-1 inline-block font-mono-tabular text-sm font-bold text-[#0C0C0C] underline decoration-[#E5E2DC] underline-offset-4 hover:text-[#EE2D7A]"
                   >
                     {order.courierPhone}

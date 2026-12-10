@@ -103,6 +103,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (!verifyRequestOrigin(req)) {
+    return NextResponse.json({ success: false, error: 'Forbidden origin.' }, { status: 403 });
+  }
   try {
     const body = await req.json();
     const parsed = createOrderSchema.safeParse(body);

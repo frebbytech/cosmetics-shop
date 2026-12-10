@@ -20,7 +20,6 @@ interface AuthContextValue {
   logout: () => Promise<void>;
 }
 
-const TOKEN_STORAGE_KEY = 'beauten_staff_token';
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -31,23 +30,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchSessionWithToken = useCallback(async (tokenOverride?: string | null) => {
     try {
-      let token = tokenOverride;
-      if (token === undefined && typeof window !== 'undefined') {
-        token = window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
-        if (token) setBearerToken(token);
-      }
-
       const headers: HeadersInit = {};
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
+      if (tokenOverride) {
+        headers.Authorization = `Bearer ${tokenOverride}`;
       }
       const res = await fetch('/api/auth/session', { headers, cache: 'no-store' });
       const data = await res.json();
       if (res.ok) {
         setUser(data.user ?? null);
         setAdminConfigured(Boolean(data.adminConfigured));
-        if (!data.user && typeof window !== 'undefined') {
-          window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        if (!data.user) {
           setBearerToken(null);
         }
       }
@@ -70,13 +62,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(nextUser);
     if (token !== undefined) {
       setBearerToken(token);
-      if (typeof window !== 'undefined') {
-        if (token) {
-          window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
-        } else {
-          window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-        }
-      }
     }
     if (nextUser?.role === 'admin') {
       setAdminConfigured(true);
@@ -89,9 +74,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'logout' }),
     });
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-    }
     setUser(null);
     setBearerToken(null);
   }, []);

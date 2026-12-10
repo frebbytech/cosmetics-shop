@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { verifyRequestOrigin } from '@/lib/auth';
+import { checkRateLimit, extractClientIp } from '@/lib/rate-limit';
 import { addProductReview } from '@/lib/store-repo';
 
 const reviewSchema = z.object({
@@ -12,6 +14,22 @@ const reviewSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!verifyRequestOrigin(req)) {
+    return NextResponse.json({ success: false, error: 'Forbidden origin.' }, { status: 403 });
+  }
+  const clientIp = extractClientIp(req);
+  const rl = checkRateLimit({
+    key: `reviews:${clientIp}`,
+    limit: 15,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'Too many review submissions. Please wait a bit.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = reviewSchema.safeParse(body);

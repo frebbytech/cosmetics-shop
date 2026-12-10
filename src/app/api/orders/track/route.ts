@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { verifyRequestOrigin } from '@/lib/auth';
+import { checkRateLimit, extractClientIp } from '@/lib/rate-limit';
 import { trackGuestOrder } from '@/lib/store-repo';
 
 const trackOrderSchema = z.object({
@@ -8,6 +10,23 @@ const trackOrderSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!verifyRequestOrigin(req)) {
+    return NextResponse.json({ success: false, error: 'Forbidden origin.' }, { status: 403 });
+  }
+
+  const clientIp = extractClientIp(req);
+  const rl = checkRateLimit({
+    key: `track:${clientIp}`,
+    limit: 25,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'Too many tracking requests. Please wait a few minutes.' },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = trackOrderSchema.safeParse(body);
@@ -41,8 +60,13 @@ export async function POST(req: Request) {
       success: true,
       order: {
         ...order,
+        userId: null,
         cashierId: null,
         cashierName: null,
+        customerEmail: null,
+        customerPhone: null,
+        notes: null,
+        paymentReference: null,
       },
     });
   } catch {

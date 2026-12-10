@@ -9,6 +9,18 @@ const nextConfig: NextConfig = {
     reactDebugChannel: false,
   },
   turbopack: {},
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
   webpack(config, { dev, isServer }) {
     if (dev && !isServer) {
       const originalEntry = config.entry;
