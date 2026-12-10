@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  --beauten-blush: #ffeff2;
+  --beauten-rose: #ee2d7a;
+  --beauten-rose-dark: #c91f63;
+  --beauten-mist: #eaf2f5;
+  --beauten-sand: #f5ebe2;
+  --beauten-ivory: #faf9f6;
+  --beauten-ink: #0c0c0c;
+  --beauten-muted: #5b5b5b;
+  --beauten-border: #e5e2dc;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-lato), sans-serif;
+    color: var(--beauten-ink);
+    background-color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-playfair), serif;
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-playfair), serif;
+}
+
+.font-sans-ui {
+  font-family: var(--font-jakarta), var(--font-lato), sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* BeauTen Signature CTA Button */
+.beauten-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--beauten-rose);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  padding: 0.875rem 1.75rem;
+  border-radius: 9999px;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+}
+
+.beauten-btn-primary:hover {
+  background-color: var(--beauten-ink);
+  transform: translateY(-1px);
+}
+
+.beauten-btn-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  background-color: #ffffff;
+  color: var(--beauten-ink);
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(12, 12, 12, 0.08);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, color 180ms ease;
+}
+
+.beauten-btn-light:hover {
+  background-color: var(--beauten-rose);
+  color: #ffffff;
+  border-color: var(--beauten-rose);
+  transform: translateY(-1px);
+}
+
+/* 80mm Thermal Receipt & Full A4 Invoice Print Styles */
+@page invoicePage {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  html:not([data-print-mode="invoice"]) #thermal-receipt-print-area,
+  html:not([data-print-mode="invoice"]) #thermal-receipt-print-area * {
+    visibility: visible !important;
+  }
+
+  html:not([data-print-mode="invoice"]) #thermal-receipt-print-area {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 76mm !important;
+    max-width: 76mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 4mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  html[data-print-mode="invoice"] #order-invoice-print-area,
+  html[data-print-mode="invoice"] #order-invoice-print-area * {
+    visibility: visible !important;
+  }
+
+  html[data-print-mode="invoice"] #order-invoice-print-area {
+    page: invoicePage;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 186mm !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

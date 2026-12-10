@@ -1,0 +1,426 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { LayoutGrid, List, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import type { CatalogCategory, CatalogProduct } from '@/lib/types';
+import { formatCurrency } from '@/lib/utils';
+import { useCartStore } from '@/store/cart-store';
+import { ProductCard } from './ProductCard';
+
+interface ShopCatalogClientProps {
+  categories: CatalogCategory[];
+  products: CatalogProduct[];
+  initialCategory?: string;
+  initialSearch?: string;
+}
+
+export function ShopCatalogClient({
+  categories,
+  products,
+  initialCategory = 'all',
+  initialSearch = '',
+}: ShopCatalogClientProps) {
+  const [search, setSearch] = useState(initialSearch);
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [selectedBrand, setSelectedBrand] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'in-stock' | 'on-sale'>('all');
+  const [maxPriceDollars, setMaxPriceDollars] = useState(60);
+  const [sortBy, setSortBy] = useState<'featured' | 'alphabetical' | 'price-low' | 'price-high' | 'rating'>('featured');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const addItem = useCartStore((s) => s.addItem);
+
+  const brands = useMemo(
+    () => Array.from(new Set(products.map((p) => p.brand))).sort(),
+    [products]
+  );
+
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = products.filter((p) => {
+      const basePrice = p.variants[0]?.priceCents ?? 0;
+      const totalStock = p.variants.reduce((acc, v) => acc + v.stock, 0);
+      const hasDiscount = p.variants.some((v) => v.compareAtPriceCents !== null);
+
+      if (selectedCategory !== 'all' && p.categorySlug !== selectedCategory) return false;
+      if (selectedBrand !== 'all' && p.brand !== selectedBrand) return false;
+      if (basePrice > maxPriceDollars * 100) return false;
+      if (statusFilter === 'in-stock' && totalStock <= 0) return false;
+      if (statusFilter === 'on-sale' && !hasDiscount) return false;
+
+      if (q) {
+        const match =
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.categoryName.toLowerCase().includes(q) ||
+          p.tag.toLowerCase().includes(q) ||
+          p.variants.some((v) => v.shadeName.toLowerCase().includes(q));
+        if (!match) return false;
+      }
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      const aPrice = a.variants[0]?.priceCents ?? 0;
+      const bPrice = b.variants[0]?.priceCents ?? 0;
+      if (sortBy === 'alphabetical') return a.name.localeCompare(b.name);
+      if (sortBy === 'price-low') return aPrice - bPrice;
+      if (sortBy === 'price-high') return bPrice - aPrice;
+      if (sortBy === 'rating') return b.rating - a.rating;
+      return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+    });
+  }, [products, search, selectedCategory, selectedBrand, maxPriceDollars, statusFilter, sortBy]);
+
+  const resetFilters = () => {
+    setSearch('');
+    setSelectedCategory('all');
+    setSelectedBrand('all');
+    setStatusFilter('all');
+    setMaxPriceDollars(60);
+    setSortBy('featured');
+  };
+
+  const sidebarContent = (
+    <div className="space-y-8">
+      {/* Search */}
+      <div>
+        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Search</h3>
+        <div className="relative">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search products or shades..."
+            className="w-full rounded-xl border border-[#DADADA] bg-white py-2.5 pl-4 pr-10 text-sm text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
+          />
+          <Search className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-[#5B5B5B]" />
+        </div>
+      </div>
+
+      {/* Price */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-display text-lg font-bold text-[#0C0C0C]">Price</h3>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="text-xs font-semibold text-[#EE2D7A] hover:underline"
+          >
+            Reset All
+          </button>
+        </div>
+        <input
+          type="range"
+          min={10}
+          max={60}
+          value={maxPriceDollars}
+          onChange={(e) => setMaxPriceDollars(Number(e.target.value))}
+          className="w-full accent-[#EE2D7A]"
+        />
+        <div className="mt-2 flex items-center justify-between text-xs text-[#5B5B5B] tabular-nums">
+          <span>GH₵10.00</span>
+          <span className="font-bold text-[#0C0C0C]">Up to GH₵{maxPriceDollars}.00</span>
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div>
+        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Categories</h3>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('all')}
+            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+              selectedCategory === 'all'
+                ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
+                : 'text-[#464646] hover:bg-[#FAF9F6]'
+            }`}
+          >
+            <span>All Categories</span>
+            <span className="text-xs tabular-nums">{products.length}</span>
+          </button>
+          {categories.map((cat) => {
+            const count = products.filter((p) => p.categorySlug === cat.slug).length;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                  selectedCategory === cat.slug
+                    ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
+                    : 'text-[#464646] hover:bg-[#FAF9F6]'
+                }`}
+              >
+                <span>{cat.name}</span>
+                <span className="text-xs tabular-nums">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Status */}
+      <div>
+        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Availability</h3>
+        <div className="flex flex-wrap gap-2">
+          {([
+            { id: 'all', label: 'All' },
+            { id: 'in-stock', label: 'In Stock' },
+            { id: 'on-sale', label: 'On Sale' },
+          ] as const).map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setStatusFilter(st.id)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                statusFilter === st.id
+                  ? 'border-[#EE2D7A] bg-[#EE2D7A] text-white'
+                  : 'border-[#DADADA] bg-white text-[#464646] hover:border-[#0C0C0C]'
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Brand */}
+      <div>
+        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Brand</h3>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={() => setSelectedBrand('all')}
+            className={`block w-full rounded-lg px-3 py-1.5 text-left text-sm ${
+              selectedBrand === 'all'
+                ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
+                : 'text-[#464646] hover:bg-[#FAF9F6]'
+            }`}
+          >
+            All Brands
+          </button>
+          {brands.map((b) => (
+            <button
+              key={b}
+              type="button"
+              onClick={() => setSelectedBrand(b)}
+              className={`block w-full rounded-lg px-3 py-1.5 text-left text-sm ${
+                selectedBrand === b
+                  ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
+                  : 'text-[#464646] hover:bg-[#FAF9F6]'
+              }`}
+            >
+              {b}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <section className="py-12 lg:py-16 bg-white">
+      <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Desktop Sidebar */}
+          <aside className="hidden lg:block lg:col-span-3">
+            <div className="sticky top-24 rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] p-6">
+              {sidebarContent}
+            </div>
+          </aside>
+
+          {/* Main Product Area */}
+          <div className="lg:col-span-9">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] px-5 py-3.5">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#DADADA] bg-white px-3 py-2 text-xs font-bold text-[#0C0C0C] lg:hidden"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Filters
+                </button>
+                <p className="text-sm text-[#5B5B5B] tabular-nums">
+                  Showing <strong className="text-[#0C0C0C]">{filteredProducts.length}</strong> of{' '}
+                  {products.length} products
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <select
+                  aria-label="Sort products"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="rounded-lg border border-[#DADADA] bg-white px-3 py-2 text-xs font-semibold text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="alphabetical">Sort A–Z</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                  <option value="rating">Highest Rated</option>
+                </select>
+
+                <div className="hidden sm:flex items-center rounded-lg border border-[#DADADA] bg-white p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    aria-label="Grid view"
+                    className={`rounded-md p-1.5 ${
+                      viewMode === 'grid' ? 'bg-[#0C0C0C] text-white' : 'text-[#5B5B5B]'
+                    }`}
+                  >
+                    <LayoutGrid className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    aria-label="List view"
+                    className={`rounded-md p-1.5 ${
+                      viewMode === 'list' ? 'bg-[#0C0C0C] text-white' : 'text-[#5B5B5B]'
+                    }`}
+                  >
+                    <List className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {filteredProducts.length === 0 ? (
+              <div className="rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] p-12 text-center">
+                <p className="font-display text-2xl font-bold text-[#0C0C0C]">
+                  No matching beauty products found
+                </p>
+                <p className="mt-2 text-sm text-[#5B5B5B]">
+                  Try clearing your price ceiling or search query to explore all shades.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-6 beauten-btn-primary"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : viewMode === 'grid' ? (
+              <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {filteredProducts.map((product) => {
+                  const v = product.variants[0];
+                  if (!v) return null;
+                  return (
+                    <div
+                      key={product.id}
+                      className="flex flex-col sm:flex-row gap-6 rounded-2xl border border-[#EFECE6] bg-white p-5 hover:shadow-sm transition-shadow"
+                    >
+                      <Link href={`/products/${product.slug}`} className="sm:w-48 shrink-0">
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          className="aspect-square w-full rounded-xl object-cover bg-[#FAF9F6]"
+                          referrerPolicy="no-referrer"
+                        />
+                      </Link>
+                      <div className="flex flex-1 flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between text-xs text-[#5B5B5B]">
+                            <span>
+                              {product.brand} · {product.categoryName}
+                            </span>
+                            <span className="inline-flex items-center gap-1 tabular-nums text-[#0C0C0C]">
+                              <Star className="h-3.5 w-3.5 fill-[#F2C94C] text-[#F2C94C]" />
+                              {product.rating.toFixed(1)} ({product.reviewCount})
+                            </span>
+                          </div>
+                          <h3 className="mt-1 font-display text-2xl font-bold text-[#0C0C0C]">
+                            <Link
+                              href={`/products/${product.slug}`}
+                              className="hover:text-[#EE2D7A]"
+                            >
+                              {product.name}
+                            </Link>
+                          </h3>
+                          <p className="mt-2 text-sm text-[#5B5B5B] line-clamp-2">
+                            {product.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-xl font-bold text-[#0C0C0C] tabular-nums">
+                              {formatCurrency(v.priceCents)}
+                            </span>
+                            <span className="text-xs text-[#5B5B5B]">
+                              {v.stock > 0 ? `${v.stock} in stock` : 'Out of stock'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <Link
+                              href={`/products/${product.slug}`}
+                              className="rounded-full border border-[#DADADA] px-4 py-2 text-xs font-bold text-[#0C0C0C] hover:border-[#0C0C0C]"
+                            >
+                              Choose Shade
+                            </Link>
+                            <button
+                              type="button"
+                              disabled={v.stock <= 0}
+                              onClick={() =>
+                                addItem({
+                                  variantId: v.id,
+                                  productId: product.id,
+                                  productSlug: product.slug,
+                                  productName: product.name,
+                                  shadeName: v.shadeName,
+                                  shadeHex: v.shadeHex,
+                                  sizeLabel: v.sizeLabel,
+                                  sku: v.sku,
+                                  priceCents: v.priceCents,
+                                  imageUrl: product.imageUrl,
+                                  maxStock: v.stock,
+                                })
+                              }
+                              className="rounded-full bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
+                            >
+                              Add to Cart
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Filter Drawer */}
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-50 flex justify-start bg-black/50 lg:hidden">
+          <div className="h-full w-80 max-w-full overflow-y-auto bg-white p-6">
+            <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-4 mb-6">
+              <span className="font-display text-xl font-bold">Filter Catalog</span>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFEFF2] text-[#EE2D7A]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {sidebarContent}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

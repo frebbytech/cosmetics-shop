@@ -1,0 +1,6 @@
+{
+  "name": "BeauTen",
+  "description": "BeauTen Beauty & Cosmetics E-Commerce Storefront, Admin Dashboard, and In-Store Mini POS built with Next.js, Drizzle ORM, and PostgreSQL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

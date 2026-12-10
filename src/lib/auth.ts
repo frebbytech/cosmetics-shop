@@ -1,0 +1,163 @@
+import crypto from 'crypto';
+import { cookies, headers } from 'next/headers';
+
+export type UserRole = 'customer' | 'cashier' | 'admin';
+
+export interface SessionPayload {
+  userId: number;
+  email: string;
+  name: string;
+  role: UserRole;
+  exp: number;
+}
+
+declare global {
+  var _beautenFallbackAuthSecret: string | undefined;
+}
+
+function getAuthSecret(): string {
+  const configured = process.env.AUTH_SECRET?.trim();
+  if (configured && configured.length > 0) {
+    return crypto.createHash('sha256').update(configured).digest('hex');
+  }
+  if (!global._beautenFallbackAuthSecret) {
+    global._beautenFallbackAuthSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return global._beautenFallbackAuthSecret;
+}
+
+export const SESSION_COOKIE_NAME = 'beauten_session';
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash: string): boolean {
+  const parts = storedHash.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, keyHex] = parts;
+  if (!salt || !keyHex) return false;
+  const expected = Buffer.from(keyHex, 'hex');
+  const actual = crypto.scryptSync(password, salt, 64);
+  if (expected.length !== actual.length) return false;
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+export function signSessionToken(payload: Omit<SessionPayload, 'exp'>, ttlHours = 72): string {
+  const fullPayload: SessionPayload = {
+    ...payload,
+    exp: Date.now() + ttlHours * 60 * 60 * 1000,
+  };
+  const encoded = Buffer.from(JSON.stringify(fullPayload)).toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', getAuthSecret())
+    .update(encoded)
+    .digest('base64url');
+  return `${encoded}.${signature}`;
+}
+
+export function verifySessionToken(token: string | null | undefined): SessionPayload | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, signature] = parts;
+  if (!encoded || !signature) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getAuthSecret())
+    .update(encoded)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionPayload;
+    if (!parsed.exp || parsed.exp < Date.now()) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export async function getServerSession(): Promise<SessionPayload | null> {
+  try {
+    const hdrs = await headers();
+    const authHeader = hdrs.get('authorization');
+    if (authHeader?.startsWith('Bearer ')) {
+      const token = authHeader.slice(7).trim();
+      const verified = verifySessionToken(token);
+      if (verified) return verified;
+    }
+
+    const cookieStore = await cookies();
+    const cookieToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    return verifySessionToken(cookieToken);
+  } catch {
+    return null;
+  }
+}
+
+export function isHttpsRequest(req: Request): boolean {
+  const proto = req.headers.get('x-forwarded-proto')?.split(',')[0].trim();
+  if (proto) return proto === 'https';
+  return req.url.startsWith('https://');
+}
+
+export function buildSessionCookieHeader(
+  token: string,
+  clear = false,
+  isHttps = true
+): string {
+  const maxAge = clear ? 0 : 60 * 60 * 24 * 3;
+  const value = clear ? '' : token;
+  if (isHttps) {
+    return `${SESSION_COOKIE_NAME}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None; Partitioned`;
+  }
+  return `${SESSION_COOKIE_NAME}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax`;
+}
+
+export function verifyRequestOrigin(req: Request): boolean {
+  const origin = req.headers.get('origin');
+  if (!origin) return true;
+
+  let originUrl: URL;
+  try {
+    originUrl = new URL(origin);
+  } catch {
+    return false;
+  }
+
+  const allowedHosts = new Set<string>();
+  const xfh = req.headers.get('x-forwarded-host')?.split(',')[0].trim();
+  const host = req.headers.get('host')?.split(',')[0].trim();
+  if (xfh) allowedHosts.add(xfh.toLowerCase());
+  if (host) allowedHosts.add(host.toLowerCase());
+
+  const appUrl = process.env.APP_URL?.trim();
+  if (appUrl && !appUrl.includes('MY_')) {
+    try {
+      allowedHosts.add(new URL(appUrl).host.toLowerCase());
+    } catch {
+      // ignore invalid APP_URL
+    }
+  }
+
+  const originHost = originUrl.host.toLowerCase();
+  const originHostname = originUrl.hostname.toLowerCase();
+  if (allowedHosts.has(originHost)) return true;
+
+  for (const allowed of allowedHosts) {
+    const allowedHostname = allowed.split(':')[0];
+    if (allowedHostname === originHostname) return true;
+  }
+
+  return false;
+}
