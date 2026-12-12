@@ -10,7 +10,7 @@ export default async function WishlistPage() {
   return (
     <div className="bg-white">
       <BreadcrumbBanner title="Saved Wishlist" current="Wishlist" />
-      <section className="mx-auto max-w-[1350px] px-4 py-14 sm:px-6">
+      <section className="rr-container py-14">
         <WishlistClient products={products} />
       </section>
     </div>

@@ -8,6 +8,14 @@ import { formatCurrency } from '@/lib/utils';
 import { useCartStore } from '@/store/cart-store';
 import { ProductCard } from './ProductCard';
 
+const SORT_LABELS = {
+  featured: 'Featured',
+  alphabetical: 'Name: A to Z',
+  'price-low': 'Price: low to high',
+  'price-high': 'Price: high to low',
+  rating: 'Highest rated',
+} as const;
+
 interface ShopCatalogClientProps {
   categories: CatalogCategory[];
   products: CatalogProduct[];
@@ -27,6 +35,7 @@ export function ShopCatalogClient({
   const [statusFilter, setStatusFilter] = useState<'all' | 'in-stock' | 'on-sale'>('all');
   const [maxPriceDollars, setMaxPriceDollars] = useState(60);
   const [sortBy, setSortBy] = useState<'featured' | 'alphabetical' | 'price-low' | 'price-high' | 'rating'>('featured');
+  const [sortOpen, setSortOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -83,32 +92,32 @@ export function ShopCatalogClient({
   };
 
   const sidebarContent = (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Search */}
-      <div>
-        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Search</h3>
+      <div className="panel">
+        <h3 className="panel-title">Search</h3>
         <div className="relative">
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products or shades..."
-            className="w-full rounded-xl border border-[#DADADA] bg-white py-2.5 pl-4 pr-10 text-sm text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
+            placeholder="Search products or shades"
+            className="field !py-3 !pr-11"
           />
           <Search className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-[#5B5B5B]" />
         </div>
       </div>
 
       {/* Price */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-display text-lg font-bold text-[#0C0C0C]">Price</h3>
+      <div className="panel">
+        <div className="mb-5 flex items-center justify-between">
+          <h3 className="panel-title !mb-0">Price</h3>
           <button
             type="button"
             onClick={resetFilters}
             className="text-xs font-semibold text-[#EE2D7A] hover:underline"
           >
-            Reset All
+            Reset filters
           </button>
         </div>
         <input
@@ -126,19 +135,19 @@ export function ShopCatalogClient({
       </div>
 
       {/* Categories */}
-      <div>
-        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Categories</h3>
+      <div className="panel">
+        <h3 className="panel-title">Categories</h3>
         <div className="space-y-1.5">
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
             className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
-                : 'text-[#464646] hover:bg-[#FAF9F6]'
+                ? 'bg-white font-bold text-[#EE2D7A] shadow-sm'
+                : 'text-[#464646] hover:bg-white hover:text-[#EE2D7A]'
             }`}
           >
-            <span>All Categories</span>
+            <span>All categories</span>
             <span className="text-xs tabular-nums">{products.length}</span>
           </button>
           {categories.map((cat) => {
@@ -150,8 +159,8 @@ export function ShopCatalogClient({
                 onClick={() => setSelectedCategory(cat.slug)}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                   selectedCategory === cat.slug
-                    ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
-                    : 'text-[#464646] hover:bg-[#FAF9F6]'
+                    ? 'bg-white font-bold text-[#EE2D7A] shadow-sm'
+                    : 'text-[#464646] hover:bg-white hover:text-[#EE2D7A]'
                 }`}
               >
                 <span>{cat.name}</span>
@@ -163,22 +172,22 @@ export function ShopCatalogClient({
       </div>
 
       {/* Status */}
-      <div>
-        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Availability</h3>
+      <div className="panel">
+        <h3 className="panel-title">Availability</h3>
         <div className="flex flex-wrap gap-2">
           {([
             { id: 'all', label: 'All' },
-            { id: 'in-stock', label: 'In Stock' },
-            { id: 'on-sale', label: 'On Sale' },
+            { id: 'in-stock', label: 'In stock' },
+            { id: 'on-sale', label: 'On sale' },
           ] as const).map((st) => (
             <button
               key={st.id}
               type="button"
               onClick={() => setStatusFilter(st.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors ${
+              className={`rounded-full px-4 py-1.5 text-sm font-medium border transition-colors ${
                 statusFilter === st.id
                   ? 'border-[#EE2D7A] bg-[#EE2D7A] text-white'
-                  : 'border-[#DADADA] bg-white text-[#464646] hover:border-[#0C0C0C]'
+                  : 'border-[#DADADA] bg-white text-[#464646] hover:border-[#EE2D7A] hover:text-[#EE2D7A]'
               }`}
             >
               {st.label}
@@ -188,19 +197,19 @@ export function ShopCatalogClient({
       </div>
 
       {/* Brand */}
-      <div>
-        <h3 className="font-display text-lg font-bold text-[#0C0C0C] mb-3">Brand</h3>
+      <div className="panel">
+        <h3 className="panel-title">Brand</h3>
         <div className="space-y-1.5">
           <button
             type="button"
             onClick={() => setSelectedBrand('all')}
             className={`block w-full rounded-lg px-3 py-1.5 text-left text-sm ${
               selectedBrand === 'all'
-                ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
-                : 'text-[#464646] hover:bg-[#FAF9F6]'
+                ? 'bg-white font-bold text-[#EE2D7A] shadow-sm'
+                : 'text-[#464646] hover:bg-white hover:text-[#EE2D7A]'
             }`}
           >
-            All Brands
+            All brands
           </button>
           {brands.map((b) => (
             <button
@@ -209,8 +218,8 @@ export function ShopCatalogClient({
               onClick={() => setSelectedBrand(b)}
               className={`block w-full rounded-lg px-3 py-1.5 text-left text-sm ${
                 selectedBrand === b
-                  ? 'bg-[#FFEFF2] font-bold text-[#EE2D7A]'
-                  : 'text-[#464646] hover:bg-[#FAF9F6]'
+                  ? 'bg-white font-bold text-[#EE2D7A] shadow-sm'
+                  : 'text-[#464646] hover:bg-white hover:text-[#EE2D7A]'
               }`}
             >
               {b}
@@ -223,46 +232,67 @@ export function ShopCatalogClient({
 
   return (
     <section className="py-12 lg:py-16 bg-white">
-      <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
+      <div className="rr-container">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky top-24 rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] p-6">
+            <div className="sticky top-24">
               {sidebarContent}
             </div>
           </aside>
 
           {/* Main Product Area */}
           <div className="lg:col-span-9">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] px-5 py-3.5">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#DADADA] bg-white px-3 py-2 text-xs font-bold text-[#0C0C0C] lg:hidden"
+                  className="filter-btn lg:hidden"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <SlidersHorizontal className="h-4 w-4" />
                   Filters
                 </button>
-                <p className="text-sm text-[#5B5B5B] tabular-nums">
-                  Showing <strong className="text-[#0C0C0C]">{filteredProducts.length}</strong> of{' '}
+                <p className="text-lg text-[#5B5B5B] tabular-nums max-sm:text-base">
+                  Showing <strong className="font-medium text-[#0C0C0C]">{filteredProducts.length}</strong> of{' '}
                   {products.length} products
                 </p>
               </div>
 
               <div className="flex items-center gap-3">
-                <select
-                  aria-label="Sort products"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="rounded-lg border border-[#DADADA] bg-white px-3 py-2 text-xs font-semibold text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
-                >
-                  <option value="featured">Featured</option>
-                  <option value="alphabetical">Sort A–Z</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Highest Rated</option>
-                </select>
+                <div className="relative">
+                  <button
+                    type="button"
+                    className="filter-btn"
+                    aria-haspopup="listbox"
+                    aria-expanded={sortOpen}
+                    onClick={() => setSortOpen((o) => !o)}
+                    onBlur={() => setTimeout(() => setSortOpen(false), 120)}
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    <span>{SORT_LABELS[sortBy]}</span>
+                  </button>
+                  {sortOpen && (
+                    <div className="sort-menu" role="listbox" aria-label="Sort products">
+                      {(Object.keys(SORT_LABELS) as Array<keyof typeof SORT_LABELS>).map((key) => (
+                        <button
+                          key={key}
+                          type="button"
+                          role="option"
+                          aria-selected={sortBy === key}
+                          className="sort-option"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setSortBy(key);
+                            setSortOpen(false);
+                          }}
+                        >
+                          {SORT_LABELS[key]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 <div className="hidden sm:flex items-center rounded-lg border border-[#DADADA] bg-white p-0.5">
                   <button
@@ -270,7 +300,7 @@ export function ShopCatalogClient({
                     onClick={() => setViewMode('grid')}
                     aria-label="Grid view"
                     className={`rounded-md p-1.5 ${
-                      viewMode === 'grid' ? 'bg-[#0C0C0C] text-white' : 'text-[#5B5B5B]'
+                      viewMode === 'grid' ? 'bg-[#EE2D7A] text-white' : 'text-[#5B5B5B] hover:text-[#EE2D7A]'
                     }`}
                   >
                     <LayoutGrid className="h-4 w-4" />
@@ -280,7 +310,7 @@ export function ShopCatalogClient({
                     onClick={() => setViewMode('list')}
                     aria-label="List view"
                     className={`rounded-md p-1.5 ${
-                      viewMode === 'list' ? 'bg-[#0C0C0C] text-white' : 'text-[#5B5B5B]'
+                      viewMode === 'list' ? 'bg-[#EE2D7A] text-white' : 'text-[#5B5B5B] hover:text-[#EE2D7A]'
                     }`}
                   >
                     <List className="h-4 w-4" />
@@ -290,19 +320,19 @@ export function ShopCatalogClient({
             </div>
 
             {filteredProducts.length === 0 ? (
-              <div className="rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] p-12 text-center">
+              <div className="panel !p-12 text-center">
                 <p className="font-display text-2xl font-bold text-[#0C0C0C]">
-                  No matching beauty products found
+                  No products match your filters
                 </p>
                 <p className="mt-2 text-sm text-[#5B5B5B]">
-                  Try clearing your price ceiling or search query to explore all shades.
+                  Try a higher price limit or a different search, or reset the filters to see everything.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
                   className="mt-6 beauten-btn-primary"
                 >
-                  Reset Filters
+                  Reset filters
                 </button>
               </div>
             ) : viewMode === 'grid' ? (
@@ -319,13 +349,13 @@ export function ShopCatalogClient({
                   return (
                     <div
                       key={product.id}
-                      className="flex flex-col sm:flex-row gap-6 rounded-2xl border border-[#EFECE6] bg-white p-5 hover:shadow-sm transition-shadow"
+                      className="flex flex-col sm:flex-row gap-6 rounded-2xl bg-[#FFEFF2] p-5 transition-all duration-300 hover:shadow-[0_6px_18px_rgba(16,24,40,0.06)]"
                     >
                       <Link href={`/products/${product.slug}`} className="sm:w-48 shrink-0">
                         <img
                           src={product.imageUrl}
                           alt={product.name}
-                          className="aspect-square w-full rounded-xl object-cover bg-[#FAF9F6]"
+                          className="aspect-square w-full rounded-[16px] object-cover bg-white"
                           referrerPolicy="no-referrer"
                         />
                       </Link>
@@ -340,7 +370,7 @@ export function ShopCatalogClient({
                               {product.rating.toFixed(1)} ({product.reviewCount})
                             </span>
                           </div>
-                          <h3 className="mt-1 font-display text-2xl font-bold text-[#0C0C0C]">
+                          <h3 className="mt-1 font-display text-2xl font-medium text-[#0C0C0C]">
                             <Link
                               href={`/products/${product.slug}`}
                               className="hover:text-[#EE2D7A]"
@@ -365,9 +395,9 @@ export function ShopCatalogClient({
                           <div className="flex items-center gap-3">
                             <Link
                               href={`/products/${product.slug}`}
-                              className="rounded-full border border-[#DADADA] px-4 py-2 text-xs font-bold text-[#0C0C0C] hover:border-[#0C0C0C]"
+                              className="rounded-full border border-[#DADADA] bg-white px-5 py-2 font-display text-sm font-medium text-[#0C0C0C] transition-colors hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                             >
-                              Choose Shade
+                              Choose shade
                             </Link>
                             <button
                               type="button"
@@ -387,9 +417,9 @@ export function ShopCatalogClient({
                                   maxStock: v.stock,
                                 })
                               }
-                              className="rounded-full bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
+                              className="rr-btn-button4 !py-2 !pl-5 !pr-5 !text-sm disabled:opacity-50"
                             >
-                              Add to Cart
+                              {v.stock > 0 ? 'Add to cart' : 'Sold out'}
                             </button>
                           </div>
                         </div>
@@ -405,14 +435,15 @@ export function ShopCatalogClient({
 
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 flex justify-start bg-black/50 lg:hidden">
+        <div className="fixed inset-0 z-[200] flex justify-start bg-black/50 lg:hidden" onClick={(e) => e.target === e.currentTarget && setMobileFiltersOpen(false)}>
           <div className="h-full w-80 max-w-full overflow-y-auto bg-white p-6">
             <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-4 mb-6">
-              <span className="font-display text-xl font-bold">Filter Catalog</span>
+              <span className="font-display text-xl font-bold">Filters</span>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFEFF2] text-[#EE2D7A]"
+                aria-label="Close filters"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0C0C0C] text-white transition-all duration-300 hover:rotate-90 hover:bg-[#EE2D7A]"
               >
                 <X className="h-4 w-4" />
               </button>

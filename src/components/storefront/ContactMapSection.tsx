@@ -208,7 +208,7 @@ function BoutiqueMapInner({ selectedId, onSelectId, onResolved }: BoutiqueMapInn
 
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return (
-      <div className="flex h-full min-h-[420px] flex-col items-center justify-center bg-[#FAF9F6] p-8 text-center">
+      <div className="flex h-full min-h-[420px] flex-col items-center justify-center bg-[#FFEFF2] p-8 text-center">
         <MapPin className="h-8 w-8 text-[#EE2D7A]" />
         <p className="mt-3 font-display text-xl font-bold text-[#0C0C0C]">
           Interactive Map Unavailable
@@ -279,7 +279,7 @@ function BoutiqueMapInner({ selectedId, onSelectId, onResolved }: BoutiqueMapInn
                 rel="noopener noreferrer"
                 className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#EE2D7A] hover:underline"
               >
-                <span>Get Directions</span>
+                <span>Get directions</span>
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
@@ -296,10 +296,10 @@ export function ContactMapSection({ mapsApiKey }: { mapsApiKey: string }) {
 
   return (
     <section className="mx-auto max-w-[1350px] px-4 pb-16 sm:px-6">
-      <div className="rounded-3xl border border-[#E5E2DC] bg-[#FAF9F6] p-6 sm:p-8">
+      <div className="panel !rounded-[20px] sm:!p-8">
         <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
           <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE2D7A]">
+            <span className="section-heading__subtitle">
               Ghana Boutique Locator
             </span>
             <h2 className="mt-1 font-display text-3xl font-bold text-[#0C0C0C]">
