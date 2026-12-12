@@ -880,8 +880,9 @@
    The @page rule is injected per print job by printDocument() in src/lib/print.ts. */
 .thermal-receipt {
   box-sizing: border-box;
-  width: 48mm;
-  max-width: 100%;
+  width: 100%;
+  min-width: 48mm;
+  max-width: 80mm;
   padding: 2mm 3mm;
   background: #fff;
   color: #000;
@@ -904,7 +905,7 @@
 .thermal-receipt .receipt-total { font-size: 10.5pt; padding-top: 1mm; }
 .thermal-receipt .receipt-foot { text-align: center; padding-top: 2mm; }
 .thermal-receipt .uppercase { text-transform: uppercase; }
-.thermal-receipt.receipt-screen { width: 48mm; border: 1px dashed #cbd5e1; }
+.thermal-receipt.receipt-screen { width: 72mm; border: 1px dashed #cbd5e1; }
 
 @media print {
   /* Receipt: print only the receipt copy. display:none (not visibility) so the hidden app takes no
@@ -925,13 +926,14 @@
 
   html[data-print-mode="receipt"] #receipt-print-root {
     display: block !important;
-    width: 48mm;
+    width: 100%;
+    max-width: 80mm;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   html[data-print-mode="receipt"] #receipt-print-root .thermal-receipt {
-    width: 48mm;
+    width: 100%;
     break-inside: avoid;
     page-break-inside: avoid;
     border-bottom: none;

@@ -10,6 +10,11 @@ function money(cents: number): string {
   })}`;
 }
 
+/** Item lines show plain numbers ("1 x 24.00"); the currency appears on the summary amounts. */
+function plain(cents: number): string {
+  return (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function Row({ label, children, bold }: { label: string; children: React.ReactNode; bold?: boolean }) {
   return (
     <div className={`receipt-row${bold ? ' receipt-bold' : ''}`}>
@@ -19,7 +24,7 @@ function Row({ label, children, bold }: { label: string; children: React.ReactNo
   );
 }
 
-/** 58mm-roll receipt (48mm printable). Wraps long values; never wider than its container. */
+/** 58mm-80mm roll receipt (fills the paper width, 48mm minimum). Wraps long values; never wider than its container. */
 export function ThermalReceipt({
   order,
   cashierFallback,
@@ -59,16 +64,15 @@ export function ThermalReceipt({
       <div className="receipt-section">
         {order.items.map((item) => (
           <div key={item.id} className="receipt-item">
-            <p className="receipt-bold receipt-wrap">
-              {item.productName} ({item.shadeName})
-            </p>
+            <p className="receipt-bold receipt-wrap">{item.productName}</p>
+            {item.shadeName && <p className="receipt-wrap">{item.shadeName}</p>}
             <div className="receipt-row">
               <span className="receipt-label">
-                {item.quantity} x {money(item.unitPriceCents)}
+                {item.quantity} x {plain(item.unitPriceCents)}
               </span>
-              <span className="receipt-value receipt-bold">{money(item.lineTotalCents)}</span>
+              <span className="receipt-value receipt-bold">{plain(item.lineTotalCents)}</span>
             </div>
-            {item.discountCents > 0 && <Row label="Discount:">-{money(item.discountCents)}</Row>}
+            {item.discountCents > 0 && <Row label="Discount:">-{plain(item.discountCents)}</Row>}
           </div>
         ))}
       </div>

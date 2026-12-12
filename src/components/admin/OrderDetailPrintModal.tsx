@@ -393,7 +393,7 @@ export function OrderDetailPrintModal({
               }`}
             >
               <Receipt className="h-3.5 w-3.5" />
-              <span>Thermal Receipt (58mm)</span>
+              <span>Thermal Receipt (58–80mm)</span>
             </button>
             <button
               type="button"
