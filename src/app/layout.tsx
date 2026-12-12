@@ -7,14 +7,14 @@ import { AuthProvider } from '@/components/providers/AuthProvider';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
-  weight: ['400', '600', '700'],
+  weight: ['400', '500', '600', '700', '900'],
   variable: '--font-playfair',
   display: 'swap',
 });
 
 const lato = Lato({
   subsets: ['latin'],
-  weight: ['400', '700'],
+  weight: ['300', '400', '700'],
   variable: '--font-lato',
   display: 'swap',
 });
@@ -57,7 +57,7 @@ export default function RootLayout({
       lang="en"
       className={`${playfair.variable} ${lato.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-white text-[#0C0C0C] antialiased">
+      <body className="min-h-screen bg-white text-ink antialiased">
         <GmpQuotaMonitor />
         <AuthProvider>
           {children}

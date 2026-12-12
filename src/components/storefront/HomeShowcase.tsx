@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Calendar, Play, Quote, User, X } from 'lucide-react';
 import { SEED_BLOG_POSTS, SEED_TESTIMONIALS } from '@/data/catalog';
 import type { CatalogCategory, CatalogProduct } from '@/lib/types';
+import { Reveal } from '@/components/ui/Reveal';
 import { ProductCard } from './ProductCard';
 
 interface HomeShowcaseProps {
@@ -31,414 +32,300 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[#FAF9F6] pt-12 pb-16 lg:pt-20 lg:pb-24">
-        <img
-          src="/assets/imgs/hero/hero-shape1_1.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-12 left-0 w-48 opacity-80 hidden md:block"
-        />
-        <img
-          src="/assets/imgs/hero/hero-shape1_2.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 w-36 opacity-80 hidden md:block"
-        />
-        <img
-          src="/assets/imgs/hero/hero-shape1_3.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-12 right-0 w-40 opacity-80 hidden lg:block"
-        />
-
-        <div className="relative mx-auto max-w-[1350px] px-4 sm:px-6">
+      {/* Hero */}
+      <section className="intro1">
+        <div className="intro1__bg-text" aria-hidden="true">BeauTen</div>
+        <div className="rr-container">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Left Copy */}
-            <div className="lg:col-span-5 space-y-6">
-              <p className="text-base font-semibold tracking-wide text-[#EE2D7A]">
-                Glow Beyond Beauty
+            <Reveal delay={0.3} className="lg:col-span-5">
+              <span className="intro1__subtext">Glow Beyond Beauty</span>
+              <h1 className="intro1__title">Beauty That Shines Naturally</h1>
+              <p className="intro1__desc">
+                Clean, cruelty-free, glow-boosting products for every shade of beauty.
               </p>
-              <h1 className="font-display text-4xl font-bold leading-[1.08] text-[#0C0C0C] sm:text-5xl lg:text-[62px]">
-                Beauty That Shines Naturally
-              </h1>
-              <p className="max-w-md text-base leading-relaxed text-[#5B5B5B]">
-                Clean, cruelty-free, and glow-boosting products formulated for every shade of beauty.
-              </p>
-              <div className="pt-2">
-                <Link href="/shop" className="beauten-btn-primary">
-                  <span>Explore Collection</span>
+              <Link href="/shop" className="rr-btn-button">
+                <span>Explore collection</span>
+                <span className="icon" aria-hidden="true">
                   <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
+                </span>
+              </Link>
+            </Reveal>
 
-            {/* Center Portrait */}
-            <div className="lg:col-span-4 flex justify-center">
-              <div className="relative w-full max-w-sm">
+            <Reveal delay={0.5} className="lg:col-span-4">
+              <div className="intro1__thumb relative text-center">
                 <img
                   src="/assets/imgs/hero/hero-thumb1_1.png"
-                  alt="BeauTen radiant beauty model"
-                  className="w-full h-auto object-contain drop-shadow-sm"
+                  alt="BeauTen model with a radiant, natural finish"
+                  className="mx-auto h-auto w-full max-w-md"
                   referrerPolicy="no-referrer"
                 />
               </div>
-            </div>
+            </Reveal>
 
-            {/* Right Story Video Card */}
-            <div className="lg:col-span-3 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[330px] rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgba(16,24,40,0.06)] border border-[#EFECE6]">
-                <div className="relative overflow-hidden rounded-xl mb-4">
+            <Reveal delay={0.7} className="lg:col-span-3 pb-10 lg:pb-0">
+              <div className="intro1__video-card">
+                <div className="relative mb-5 overflow-hidden rounded-[15px]">
                   <img
                     src="/assets/imgs/hero/hero-thumb1_2.png"
-                    alt="BeauTen artistry tutorial preview"
-                    className="w-full aspect-[4/3] object-cover"
+                    alt=""
+                    className="block w-full"
                     referrerPolicy="no-referrer"
                   />
                   <button
                     type="button"
                     onClick={() => setVideoOpen(true)}
-                    aria-label="Play brand film"
-                    className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#EE2D7A] text-white shadow-lg transition-colors hover:bg-[#0C0C0C]"
+                    aria-label="Watch the BeauTen film"
+                    className="intro1__video-btn"
                   >
-                    <Play className="h-4 w-4 fill-current ml-0.5" />
+                    <Play className="ml-0.5 h-4 w-4 fill-current" />
                   </button>
                 </div>
-                <p className="text-center font-display italic text-base leading-relaxed text-[#5B5B5B]">
-                  Clean, cruelty-free, and glow-boosting formulas crafted for everyday radiance.
+                <p className="intro1__video-text">
+                  Clean, cruelty-free, and glow-boosting products for every shade of beauty.
                 </p>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
+        <img src="/assets/imgs/hero/hero-shape1_1.png" alt="" aria-hidden="true" className="pointer-events-none absolute -top-[16%] left-0 -z-10 hidden md:block" />
+        <img src="/assets/imgs/hero/hero-shape1_2.png" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 -z-10 hidden md:block" />
+        <img src="/assets/imgs/hero/hero-shape1_3.png" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[15%] right-0 -z-10 hidden lg:block" />
       </section>
 
-      {/* Our Category */}
-      <section className="py-16 lg:py-24 bg-white">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
-          <div className="mb-10 flex items-end justify-between gap-4">
-            <h2 className="font-display text-3xl font-bold text-[#0C0C0C] sm:text-4xl">
-              Our Category
-            </h2>
-            <Link
-              href="/shop"
-              className="text-sm font-bold text-[#EE2D7A] hover:text-[#0C0C0C] transition-colors whitespace-nowrap"
-            >
-              Browse All Categories
-            </Link>
-          </div>
+      {/* Categories */}
+      <section className="section-spacing overflow-hidden">
+        <div className="rr-container">
+          <Reveal animation="fadeInRight" delay={0.3} className="section-heading text-center">
+            <span className="section-heading__subtitle">Shop by category</span>
+            <h2 className="section-heading__title">Our categories</h2>
+          </Reveal>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-            {/* Left category */}
-            <Link
-              href={`/shop/${categories[2]?.slug ?? 'eye-brow-essentials'}`}
-              className="group relative overflow-hidden rounded-2xl md:col-span-3 min-h-[340px]"
-            >
-              <img
-                src="/assets/imgs/category/category-thumb1_1.jpg"
-                alt="Eye and brow essentials"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-              <div className="absolute inset-x-6 bottom-6 text-white">
-                <p className="text-xs uppercase tracking-wider text-white/80">Professional</p>
-                <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                  Eye &amp; Brow Lines
-                </h3>
-              </div>
-            </Link>
+            <Reveal animation="fadeInRight" delay={0.2} className="md:col-span-3">
+              <Link href={`/shop/${categories[2]?.slug ?? 'eye-brow-essentials'}`} className="category1-item block h-full min-h-[340px]">
+                <img src="/assets/imgs/category/category-thumb1_1.jpg" alt="" referrerPolicy="no-referrer" />
+                <div className="absolute right-6 top-6 text-right max-md:right-4 max-md:top-4">
+                  <p className="category1-item__desc">Professional</p>
+                  <h3 className="category1-item__title">Eye &amp; brow</h3>
+                </div>
+              </Link>
+            </Reveal>
 
-            {/* Center spotlight category */}
-            <div className="group relative overflow-hidden rounded-2xl md:col-span-6 min-h-[340px]">
-              <img
-                src="/assets/imgs/category/category-thumb1_2.jpg"
-                alt="Foundation makeup collection"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-              <span className="absolute left-6 top-6 rounded-md bg-[#EE2D7A] px-3 py-1 text-xs font-bold text-white">
-                Up to 20% Off
-              </span>
-              <div className="absolute inset-x-6 bottom-6 flex flex-col items-start gap-3 text-white">
-                <p className="text-xs uppercase tracking-wider text-white/85">Makeup</p>
-                <h3 className="font-display text-3xl font-bold text-white max-w-sm">
-                  Foundation Makeup Collection
-                </h3>
-                <Link
-                  href={`/shop/${categories[1]?.slug ?? 'foundations-primers'}`}
-                  className="beauten-btn-light mt-1"
-                >
-                  <span>Shop Now</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+            <Reveal animation="fadeInRight" delay={0.3} className="md:col-span-6">
+              <div className="category1-item h-full min-h-[340px]">
+                <img src="/assets/imgs/category/category-thumb1_2.jpg" alt="" referrerPolicy="no-referrer" />
+                <span className="category1-item__offer">20% off</span>
+                <div className="absolute left-1/2 top-6 w-[280px] max-xl:w-[220px] max-sm:left-[25%] max-sm:w-[180px]">
+                  <p className="category1-item__desc">Makeup</p>
+                  <h3 className="category1-item__title mb-6 !text-[clamp(20px,2.2vw,32px)]">
+                    Foundation makeup collection
+                  </h3>
+                  <Link href={`/shop/${categories[1]?.slug ?? 'foundations-primers'}`} className="rr-btn-button4">
+                    <span>Shop now</span>
+                    <span className="icon" aria-hidden="true"><ArrowRight className="h-4 w-4" /></span>
+                  </Link>
+                </div>
               </div>
-            </div>
+            </Reveal>
 
-            {/* Right category */}
-            <Link
-              href={`/shop/${categories[0]?.slug ?? 'lipsticks-balms'}`}
-              className="group relative overflow-hidden rounded-2xl md:col-span-3 min-h-[340px]"
-            >
-              <img
-                src="/assets/imgs/category/category-thumb1_3.jpg"
-                alt="Lipsticks and blush"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-              <div className="absolute inset-x-6 bottom-6 text-white">
-                <p className="text-xs uppercase tracking-wider text-white/80">Velvet Finish</p>
-                <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                  Lipsticks &amp; Blush
-                </h3>
-              </div>
-            </Link>
+            <Reveal animation="fadeInRight" delay={0.5} className="md:col-span-3">
+              <Link href={`/shop/${categories[0]?.slug ?? 'lipsticks-balms'}`} className="category1-item block h-full min-h-[340px]">
+                <img src="/assets/imgs/category/category-thumb1_3.jpg" alt="" referrerPolicy="no-referrer" />
+                <div className="absolute left-6 top-6 max-md:left-4 max-md:top-4">
+                  <p className="category1-item__desc">Velvet finish</p>
+                  <h3 className="category1-item__title">Lipsticks &amp; blush</h3>
+                </div>
+              </Link>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Trending Products */}
-      <section className="pb-16 lg:pb-24 bg-white">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
+      {/* Trending */}
+      <section className="section-spacing !pt-0 overflow-hidden">
+        <div className="rr-container">
           <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-display text-3xl font-bold text-[#0C0C0C] sm:text-4xl">
-              Trending Products
-            </h2>
-            <Link href="/shop" className="beauten-btn-primary self-start sm:self-auto">
-              <span>View All Featured</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <Reveal delay={0.5}>
+              <h2 className="section-heading__title">Trending products</h2>
+            </Reveal>
+            <Reveal delay={0.5}>
+              <Link href="/shop" className="rr-btn-button">
+                <span>View all products</span>
+                <span className="icon" aria-hidden="true"><ArrowRight className="h-4 w-4" /></span>
+              </Link>
+            </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {trendingProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {trendingProducts.map((product, i) => (
+              <Reveal key={product.id} delay={[0.3, 0.5, 0.7, 0.9][i % 4]}>
+                <ProductCard product={product} />
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Promotional Offer Banner */}
-      <section className="bg-[#FFEFF2] pt-16 lg:pt-20">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
-          <div
-            className="relative overflow-hidden rounded-3xl bg-cover bg-center p-8 sm:p-12 lg:p-16"
-            style={{ backgroundImage: 'url(/assets/imgs/offer/offer-banner.jpg)' }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-black/15 via-white/70 to-white/95 md:via-white/50 md:to-white/95" />
-            <div className="relative flex justify-end">
-              <div className="max-w-lg space-y-4">
-                <span className="text-sm font-bold uppercase tracking-wider text-[#EE2D7A]">
-                  A Nature&apos;s Touch · Code: GLOW25
-                </span>
-                <h2 className="font-display text-3xl font-bold text-[#0C0C0C] sm:text-4xl lg:text-5xl">
-                  <span className="text-[#EE2D7A]">Get 25%</span> Off All Cosmetic Creams
-                </h2>
-                <p className="text-base leading-relaxed text-[#464646]">
-                  Pamper your skin with our nourishing cosmetic creams — crafted for radiant,
-                  silky-smooth results. Apply code <strong className="font-bold">GLOW25</strong> at checkout.
-                </p>
-                <div className="pt-2">
-                  <Link href="/shop/organic-skincare" className="beauten-btn-light">
-                    <span>Browse Skincare</span>
-                    <ArrowRight className="h-4 w-4" />
+      {/* Offer banner */}
+      <section className="bg-light-pick section-spacing !pb-0 overflow-hidden">
+        <div className="rr-container">
+          <Reveal>
+            <div
+              className="relative overflow-hidden rounded-[20px] bg-cover bg-center py-14 max-md:rounded-[15px] max-md:px-5"
+              style={{ backgroundImage: 'url(/assets/imgs/offer/offer-banner.jpg)' }}
+            >
+              <div className="px-6 lg:px-16">
+                <div className="w-full max-w-[565px]">
+                  <span className="mb-2.5 block font-display text-lg font-medium text-white">
+                    A nature&apos;s touch · Code GLOW25
+                  </span>
+                  <h2 className="mb-4 text-[40px] leading-[48px] tracking-[-0.5px] text-white max-md:text-[28px] max-md:leading-9">
+                    <span className="text-[#EE2D7A]">Get 25% off</span> all cosmetic creams
+                  </h2>
+                  <p className="mb-9 text-base leading-[26px] text-white">
+                    Nourishing creams for radiant, silky-smooth skin. Apply code <strong className="font-bold">GLOW25</strong> at checkout.
+                  </p>
+                  <Link href="/shop/organic-skincare" className="rr-btn-button">
+                    <span>Shop skincare</span>
+                    <span className="icon" aria-hidden="true"><ArrowRight className="h-4 w-4" /></span>
                   </Link>
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Best Selling Products */}
-      <section className="bg-[#FFEFF2] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-display text-3xl font-bold text-[#0C0C0C] sm:text-4xl">
-              Best Selling Products
-            </h2>
-
-            <div className="inline-flex items-center gap-1 rounded-full bg-white p-1 border border-[#EFE2E5] self-start">
-              {(['all', 'women', 'men'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setBestTab(tab)}
-                  className={`rounded-full px-5 py-2 text-xs font-bold capitalize transition-colors ${
-                    bestTab === tab
-                      ? 'bg-[#EE2D7A] text-white'
-                      : 'text-[#5B5B5B] hover:text-[#0C0C0C]'
-                  }`}
-                >
-                  {tab === 'all' ? 'All' : tab}
-                </button>
-              ))}
-            </div>
+      {/* Best selling */}
+      <section className="bg-light-pick section-spacing !pb-0 overflow-hidden">
+        <div className="rr-container">
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <Reveal delay={0.5}>
+              <h2 className="section-heading__title">Best selling products</h2>
+            </Reveal>
+            <Reveal delay={0.5}>
+              <div className="flex items-center gap-2.5" role="tablist" aria-label="Filter best sellers">
+                {(['all', 'women', 'men'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={bestTab === tab}
+                    onClick={() => setBestTab(tab)}
+                    className={`pill-tab ${bestTab === tab ? 'is-active' : ''}`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+            </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {bestSellingProducts.slice(0, 4).map((product) => (
-              <div key={product.id} className="rounded-2xl bg-white p-4 border border-[#F2E2E6]">
+          <div className="grid grid-cols-1 gap-6 pb-[90px] sm:grid-cols-2 lg:grid-cols-4 max-md:pb-[50px]">
+            {bestSellingProducts.slice(0, 4).map((product, i) => (
+              <Reveal key={product.id} delay={[0.3, 0.5][i % 2]}>
                 <ProductCard product={product} />
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3-Column Brand Pillars */}
-      <section className="py-16 lg:py-20 bg-white">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+      {/* Pillars */}
+      <section className="section-spacing overflow-hidden">
+        <div className="rr-container">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {[
-              {
-                icon: '/assets/imgs/cta/cta-icon1_1.png',
-                title: 'Beauty Cosmetic',
-                desc: 'Enhance your natural beauty with our clean, skin-first cosmetic collection designed to nourish.',
-              },
-              {
-                icon: '/assets/imgs/cta/cta-icon1_2.png',
-                title: 'Cruelty-Free Craft',
-                desc: 'We love what we do — creating ethical formulas that inspire confidence across every undertone.',
-              },
-              {
-                icon: '/assets/imgs/cta/cta-icon1_3.png',
-                title: 'Professional Results',
-                desc: 'Experience salon-grade wear and breathable comfort, whether shopping online or in our boutique.',
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] p-8 text-center transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-xs">
-                  <img
-                    src={item.icon}
-                    alt={item.title}
-                    className="h-9 w-9 object-contain"
-                    referrerPolicy="no-referrer"
-                  />
+              { icon: '/assets/imgs/cta/cta-icon1_1.png', title: 'Beauty cosmetic', desc: 'Clean, skin-first cosmetics that enhance your natural beauty.' },
+              { icon: '/assets/imgs/cta/cta-icon1_2.png', title: 'Cruelty-free craft', desc: 'Ethical formulas that look good across every undertone.' },
+              { icon: '/assets/imgs/cta/cta-icon1_3.png', title: 'Professional results', desc: 'Salon-grade wear and comfort, online or in our boutique.' },
+            ].map((item, i) => (
+              <Reveal key={item.title} delay={[0.3, 0.5, 0.7][i]}>
+                <div className="cta1-card h-full">
+                  <div className="cta1-card__icon">
+                    <img src={item.icon} alt="" className="h-9 w-9 object-contain" referrerPolicy="no-referrer" />
+                  </div>
+                  <h3 className="cta1-card__title">{item.title}</h3>
+                  <p className="cta1-card__subtitle">{item.desc}</p>
                 </div>
-                <h3 className="font-display text-2xl font-bold text-[#0C0C0C]">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#5B5B5B]">{item.desc}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
       {/* Testimonials */}
-      <section className="pb-16 lg:pb-24 bg-white">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
-          <h2 className="mb-10 font-display text-3xl font-bold text-[#0C0C0C] sm:text-4xl">
-            What Our Customers Say
-          </h2>
+      <section className="section-spacing !pt-0 overflow-hidden">
+        <div className="rr-container">
+          <Reveal delay={0.3} className="section-heading text-center">
+            <span className="section-heading__subtitle">Testimonials</span>
+            <h2 className="section-heading__title">What our customers say</h2>
+          </Reveal>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {SEED_TESTIMONIALS.map((t) =>
-              t.variant === 'dark' ? (
-                <div
-                  key={t.id}
-                  className="relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl bg-cover bg-center p-7 text-white"
-                  style={{ backgroundImage: `url(${t.bgImage})` }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20" />
-                  <div className="relative space-y-4">
-                    <Quote className="h-6 w-6 text-[#EE2D7A]" />
-                    <p className="text-base leading-relaxed text-white/95">&ldquo;{t.quote}&rdquo;</p>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="font-bold text-white">{t.name}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-white/75">{t.role}</span>
+            {SEED_TESTIMONIALS.map((t, i) => (
+              <Reveal key={t.id} delay={[0.3, 0.5, 0.7][i % 3]}>
+                {t.variant === 'dark' ? (
+                  <div className="testimonial1-card dark-card" style={{ backgroundImage: `url(${t.bgImage})` }}>
+                    <Quote className="mb-4 h-8 w-8 text-[#EE2D7A]" aria-hidden="true" />
+                    <p className="mb-6 text-base leading-relaxed text-white">&ldquo;{t.quote}&rdquo;</p>
+                    <p className="font-display text-lg font-bold text-white">{t.name}</p>
+                    <p className="text-sm text-[#CDCDCD]">{t.role}</p>
+                  </div>
+                ) : (
+                  <div className="testimonial1-card light-card">
+                    <img src={t.productImage} alt="" className="pointer-events-none absolute bottom-5 right-5 w-40 rotate-[15deg] opacity-10" referrerPolicy="no-referrer" />
+                    <Quote className="mb-4 h-8 w-8 text-[#EE2D7A]" aria-hidden="true" />
+                    <p className="mb-6 text-base leading-relaxed text-[#0C0C0C]">&ldquo;{t.quote}&rdquo;</p>
+                    <div className="flex items-center gap-3">
+                      <img src={t.avatar} alt="" className="h-[50px] w-[50px] rounded-full object-cover" referrerPolicy="no-referrer" />
+                      <div>
+                        <p className="font-display text-lg font-bold">{t.name}</p>
+                        <p className="text-sm text-[#5B5B5B]">{t.role}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div
-                  key={t.id}
-                  className="flex min-h-[340px] flex-col justify-between rounded-2xl border border-[#EFECE6] bg-[#FAF9F6] p-7"
-                >
-                  <div className="flex items-center gap-4">
-                    <img
-                      src={t.productImage}
-                      alt={t.name}
-                      className="h-16 w-16 rounded-xl object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                    <Quote className="h-6 w-6 text-[#EE2D7A]" />
-                  </div>
-                  <p className="my-5 text-base leading-relaxed text-[#333333]">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={t.avatar}
-                      alt={t.name}
-                      className="h-10 w-10 rounded-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div>
-                      <p className="text-sm font-bold text-[#0C0C0C]">{t.name}</p>
-                      <p className="text-xs text-[#5B5B5B]">{t.role}</p>
-                    </div>
-                  </div>
-                </div>
-              )
-            )}
+                )}
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Blog & Articles */}
-      <section className="pb-20 bg-white">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
+      {/* Blog */}
+      <section className="section-spacing !pt-0 overflow-hidden">
+        <div className="rr-container">
           <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-display text-3xl font-bold text-[#0C0C0C] sm:text-4xl">
-              Recent Blog &amp; Articles
-            </h2>
-            <Link href="/blog" className="beauten-btn-primary self-start sm:self-auto">
-              <span>View All Articles</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <Reveal delay={0.5}>
+              <h2 className="section-heading__title">Recent blog &amp; articles</h2>
+            </Reveal>
+            <Reveal delay={0.5}>
+              <Link href="/blog" className="rr-btn-button">
+                <span>Read all articles</span>
+                <span className="icon" aria-hidden="true"><ArrowRight className="h-4 w-4" /></span>
+              </Link>
+            </Reveal>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {SEED_BLOG_POSTS.map((post) => (
-              <article
-                key={post.slug}
-                className="group overflow-hidden rounded-2xl border border-[#EFECE6] bg-white transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <Link href={`/blog#${post.slug}`} className="block overflow-hidden">
-                  <img
-                    src={post.imageUrl}
-                    alt={post.title}
-                    className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    referrerPolicy="no-referrer"
-                  />
-                </Link>
-                <div className="p-6">
-                  <p className="text-xs font-semibold text-[#EE2D7A]">
-                    {post.category} · {post.readTime}
-                  </p>
-                  <h3 className="mt-2 font-display text-xl font-bold text-[#0C0C0C] leading-snug">
-                    <Link href={`/blog#${post.slug}`} className="hover:text-[#EE2D7A] transition-colors">
-                      {post.title}
-                    </Link>
-                  </h3>
-                  <div className="mt-4 flex items-center gap-4 text-xs text-[#5B5B5B]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <User className="h-3.5 w-3.5" />
-                      {post.author}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {post.publishedAt}
-                    </span>
+            {SEED_BLOG_POSTS.map((post, i) => (
+              <Reveal key={post.slug} delay={[0.3, 0.5, 0.7][i % 3]}>
+                <article className="blog1-card h-full">
+                  <Link href={`/blog#${post.slug}`} className="blog1-card__thumb block" tabIndex={-1} aria-hidden="true">
+                    <img src={post.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" referrerPolicy="no-referrer" />
+                  </Link>
+                  <div className="blog1-card__content">
+                    <span className="blog1-card__tag">{post.category}</span>
+                    <h3 className="blog1-card__title mt-5">
+                      <Link href={`/blog#${post.slug}`}>{post.title}</Link>
+                    </h3>
+                    <div className="mt-[18px] flex flex-wrap items-center gap-x-8 gap-y-2 text-base text-[#5B5B5B]">
+                      <span className="inline-flex items-center gap-1.5"><User className="h-4 w-4 text-[#EE2D7A]" />{post.author}</span>
+                      <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4 text-[#EE2D7A]" />{post.publishedAt}</span>
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -448,15 +335,16 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
       {videoOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={(e) => e.target === e.currentTarget && setVideoOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="BeauTen Beauty Story Film"
+          aria-label="BeauTen brand film"
         >
           <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-black shadow-2xl">
             <button
               type="button"
               onClick={() => setVideoOpen(false)}
-              aria-label="Close video modal"
+              aria-label="Close video"
               className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0C0C0C] hover:bg-[#EE2D7A] hover:text-white"
             >
               <X className="h-5 w-5" />
@@ -465,7 +353,7 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
               <iframe
                 className="h-full w-full"
                 src="https://www.youtube.com/embed/kYI9F2XfLRE?autoplay=1"
-                title="BeauTen Beauty Collection Film"
+                title="BeauTen brand film"
                 allow="autoplay; encrypted-media"
                 allowFullScreen
               />

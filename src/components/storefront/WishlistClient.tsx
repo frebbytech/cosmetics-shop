@@ -22,13 +22,13 @@ export function WishlistClient({ products }: { products: CatalogProduct[] }) {
           <Heart className="h-7 w-7" />
         </div>
         <h2 className="mt-5 font-display text-2xl font-bold text-[#0C0C0C]">
-          No saved favorites yet
+          Your wishlist is empty
         </h2>
         <p className="mt-2 text-sm text-[#5B5B5B]">
-          Tap the heart icon on any lipstick, cushion, or serum to curate your personal edit.
+          Tap the heart on any product to save it here for later.
         </p>
         <Link href="/shop" className="beauten-btn-primary mt-6">
-          <span>Discover Products</span>
+          <span>Shop all products</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -39,7 +39,7 @@ export function WishlistClient({ products }: { products: CatalogProduct[] }) {
     <div>
       <p className="mb-6 text-sm text-[#5B5B5B]">
         <strong className="text-[#0C0C0C] tabular-nums">{savedProducts.length}</strong> saved{' '}
-        {savedProducts.length === 1 ? 'item' : 'items'} in your BeauTen edit.
+        {savedProducts.length === 1 ? 'item' : 'items'} in your wishlist.
       </p>
       <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
         {savedProducts.map((product) => (

@@ -41,105 +41,93 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <article className="group flex flex-col">
-      <div className="relative aspect-[4/4.5] overflow-hidden rounded-2xl bg-[#FAF9F6] border border-[#EFECE6] transition-transform duration-200 group-hover:-translate-y-0.5">
-        <Link href={`/products/${product.slug}`} className="block h-full w-full">
+    <article className="trending-product-card group flex flex-col">
+      <div className="trending-product-card__thumb aspect-[4/4.2] bg-[#FAF9F6]">
+        <Link href={`/products/${product.slug}`} className="block h-full w-full" aria-label={product.name}>
           <img
             src={product.imageUrl}
             alt={product.name}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover"
             referrerPolicy="no-referrer"
           />
         </Link>
 
-        {/* Wishlist button */}
+        {(outOfStock || product.badgeText) && (
+          <span className={`trending-product-card__offer ${outOfStock ? '' : 'style'}`}>
+            {outOfStock ? 'Out of stock' : product.badgeText}
+          </span>
+        )}
+
         <button
           type="button"
           onClick={() => toggleWishlist(product.slug)}
+          aria-pressed={isWishlisted}
           aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 ${
             isWishlisted
-              ? 'border-[#EE2D7A] bg-[#EE2D7A] text-white'
-              : 'border-black/10 bg-white/90 text-[#0C0C0C] hover:text-[#EE2D7A]'
+              ? 'bg-[#EE2D7A] text-white'
+              : 'bg-white/90 text-[#0C0C0C] hover:bg-[#EE2D7A] hover:text-white'
           }`}
         >
           <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
         </button>
 
-        {/* Single clean overlay status tag */}
-        {(outOfStock || product.badgeText) && (
-          <span
-            className={`absolute left-3 top-3 rounded-md px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase ${
-              outOfStock
-                ? 'bg-[#0C0C0C] text-white'
-                : 'bg-white/95 text-[#EE2D7A] border border-[#EE2D7A]/20'
-            }`}
-          >
-            {outOfStock ? 'Out of Stock' : product.badgeText}
-          </span>
-        )}
-
-        {/* Quick Add Button */}
-        <div className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+        <div className="trending-product-card__btn-wrapper">
           <button
             type="button"
             disabled={outOfStock}
             onClick={handleAdd}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 text-xs font-bold text-[#0C0C0C] shadow-md transition-colors hover:bg-[#EE2D7A] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="rr-btn-button4 w-full !text-[16px]"
           >
-            <span>{outOfStock ? 'Sold Out' : 'Add to Cart'}</span>
-            {!outOfStock && <ArrowRight className="h-3.5 w-3.5" />}
+            <span className="mx-auto">{outOfStock ? 'Sold out' : 'Add to cart'}</span>
+            {!outOfStock && (
+              <span className="icon">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            )}
           </button>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-1 flex-col justify-between">
+      <div className="trending-product-card__content flex flex-1 flex-col justify-between">
         <div>
-          <div className="flex items-center justify-between text-xs text-[#5B5B5B]">
-            <span>
-              {product.brand} · {product.tag}
-            </span>
-            <span className="inline-flex items-center gap-1 tabular-nums text-[#0C0C0C]">
-              <Star className="h-3.5 w-3.5 fill-[#F2C94C] text-[#F2C94C]" />
-              {product.rating.toFixed(1)}
-              <span className="text-[#5B5B5B]">({product.reviewCount})</span>
-            </span>
-          </div>
-
-          <h3 className="mt-1.5 font-display text-lg font-bold text-[#0C0C0C] leading-snug">
-            <Link href={`/products/${product.slug}`} className="hover:text-[#EE2D7A] transition-colors">
-              {product.name}
-            </Link>
+          <h3 className="trending-product-card__title">
+            <Link href={`/products/${product.slug}`}>{product.name}</Link>
           </h3>
 
+          <div className="mb-2 flex items-center gap-[7px] text-sm leading-[22px]">
+            <Star className="h-3.5 w-3.5 fill-[#F2C94C] text-[#F2C94C]" aria-hidden="true" />
+            <span className="tabular-nums text-[#0C0C0C]">{product.rating.toFixed(1)}</span>
+            <span className="text-[#707070]">({product.reviewCount} reviews)</span>
+          </div>
+
           {product.variants.length > 1 && (
-            <div className="mt-2.5 flex items-center gap-1.5">
+            <div className="mb-2 flex items-center gap-1.5" role="group" aria-label="Shade">
               {product.variants.map((v, idx) => (
                 <button
                   key={v.id}
                   type="button"
                   onClick={() => setSelectedIdx(idx)}
                   aria-label={`Select shade ${v.shadeName}`}
+                  aria-pressed={idx === selectedIdx}
                   title={v.shadeName}
-                  className={`h-4 w-4 rounded-full border transition-transform ${
+                  className={`h-4 w-4 rounded-full border transition-transform duration-300 ${
                     idx === selectedIdx
                       ? 'scale-110 ring-2 ring-[#EE2D7A] ring-offset-1 border-white'
-                      : 'border-black/15 hover:scale-105'
+                      : 'border-black/15 hover:scale-110'
                   }`}
                   style={{ backgroundColor: v.shadeHex }}
                 />
               ))}
-              <span className="ml-1 text-xs text-[#5B5B5B] truncate">{variant.shadeName}</span>
+              <span className="ml-1 truncate text-xs text-[#707070]">{variant.shadeName}</span>
             </div>
           )}
         </div>
 
-        <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-base font-bold text-[#0C0C0C] tabular-nums">
-            {formatCurrency(variant.priceCents)}
-          </span>
+        <div className="flex items-baseline gap-2">
+          <span className="trending-product-card__price tabular-nums">{formatCurrency(variant.priceCents)}</span>
           {variant.compareAtPriceCents && (
-            <span className="text-xs text-[#5B5B5B] line-through tabular-nums">
+            <span className="text-sm text-[#707070] line-through tabular-nums">
               {formatCurrency(variant.compareAtPriceCents)}
             </span>
           )}
