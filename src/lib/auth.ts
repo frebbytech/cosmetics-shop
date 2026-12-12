@@ -1,5 +1,8 @@
 import crypto from 'crypto';
 import { cookies, headers } from 'next/headers';
+import { eq } from 'drizzle-orm';
+import { getDb, isDatabaseConfigured, isProductionRuntime } from '@/db/index';
+import { users } from '@/db/schema';
 
 export type UserRole = 'customer' | 'cashier' | 'admin';
 
@@ -19,6 +22,12 @@ function getAuthSecret(): string {
   const configured = process.env.AUTH_SECRET?.trim();
   if (configured && configured.length > 0) {
     return crypto.createHash('sha256').update(configured).digest('hex');
+  }
+  if (isProductionRuntime()) {
+    // A random per-instance secret would sign people out at random and break
+    // sign-in across serverless instances, so refuse instead.
+    console.error('[FATAL] AUTH_SECRET is not set in production. Set it in the hosting environment variables.');
+    throw new Error('AUTH_SECRET is not configured.');
   }
   if (!global._beautenFallbackAuthSecret) {
     global._beautenFallbackAuthSecret = crypto.randomBytes(32).toString('hex');
@@ -87,22 +96,49 @@ export function verifySessionToken(token: string | null | undefined): SessionPay
   }
 }
 
+/**
+ * Applies the account's current state to a valid token. Roles and the active flag
+ * are read from the database on every request, so demoting or disabling someone
+ * takes effect straight away instead of when their 72-hour token runs out.
+ * If the database can't be read in production, the request is treated as signed out.
+ */
+export async function refreshSessionFromDatabase(
+  payload: SessionPayload | null
+): Promise<SessionPayload | null> {
+  if (!payload) return null;
+  if (!isDatabaseConfigured()) return payload;
+  const db = getDb();
+  if (!db) return payload;
+  try {
+    const [row] = await db
+      .select({ role: users.role, active: users.active, name: users.name, email: users.email })
+      .from(users)
+      .where(eq(users.id, payload.userId))
+      .limit(1);
+    if (!row || !row.active) return null;
+    return { ...payload, role: row.role, name: row.name, email: row.email };
+  } catch (err) {
+    console.error('Session check could not read the users table:', (err as Error)?.message);
+    return isProductionRuntime() ? null : payload;
+  }
+}
+
 export async function getServerSession(): Promise<SessionPayload | null> {
+  let verified: SessionPayload | null = null;
   try {
     const hdrs = await headers();
     const authHeader = hdrs.get('authorization');
     if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.slice(7).trim();
-      const verified = verifySessionToken(token);
-      if (verified) return verified;
+      verified = verifySessionToken(authHeader.slice(7).trim());
     }
-
-    const cookieStore = await cookies();
-    const cookieToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    return verifySessionToken(cookieToken);
+    if (!verified) {
+      const cookieStore = await cookies();
+      verified = verifySessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+    }
   } catch {
     return null;
   }
+  return refreshSessionFromDatabase(verified);
 }
 
 export function isHttpsRequest(req: Request): boolean {

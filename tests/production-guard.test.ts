@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getCatalogData } from '@/lib/store-repo';
-import { DatabaseNotConfiguredError, assertMemoryFallbackAllowed } from '@/db/index';
+import {
+  DatabaseNotConfiguredError,
+  DatabaseUnavailableError,
+  assertMemoryFallbackAllowed,
+} from '@/db/index';
+import { signSessionToken } from '@/lib/auth';
 
 describe('production refuses the in-memory fallback', () => {
   afterEach(() => {
@@ -37,9 +42,36 @@ describe('production refuses the in-memory fallback', () => {
     expect((await getCatalogData()).dbConnected).toBe(false);
   });
 
-  it('does not throw when DATABASE_URL is set', () => {
+  it('refuses sample data when the database is set but a query failed', () => {
     noDb({ NODE_ENV: 'production' });
     vi.stubEnv('DATABASE_URL', 'postgres://u:p@localhost:5432/x');
+    expect(() => assertMemoryFallbackAllowed()).toThrow(DatabaseUnavailableError);
+  });
+
+  it('still allows the fallback in development when the database is set', () => {
+    noDb({ NODE_ENV: 'development' });
+    vi.stubEnv('DATABASE_URL', 'postgres://u:p@localhost:5432/x');
     expect(() => assertMemoryFallbackAllowed()).not.toThrow();
+  });
+});
+
+describe('production refuses to run without AUTH_SECRET', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('throws instead of inventing a random secret', () => {
+    vi.stubEnv('AUTH_SECRET', '');
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() =>
+      signSessionToken({ userId: 1, email: 'a@b.co', name: 'A', role: 'admin' })
+    ).toThrow('AUTH_SECRET');
+  });
+
+  it('uses a random secret in development', () => {
+    vi.stubEnv('AUTH_SECRET', '');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(() =>
+      signSessionToken({ userId: 1, email: 'a@b.co', name: 'A', role: 'admin' })
+    ).not.toThrow();
   });
 });

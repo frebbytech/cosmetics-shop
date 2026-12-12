@@ -30,12 +30,25 @@ export function isProductionRuntime(): boolean {
   );
 }
 
+export class DatabaseUnavailableError extends Error {
+  constructor() {
+    super('The store database is temporarily unavailable.');
+    this.name = 'DatabaseUnavailableError';
+  }
+}
+
 /**
- * Call before touching the in-memory sample store. In production it refuses,
- * logs loudly on the server, and throws an error whose message holds no secrets.
+ * Call before touching the in-memory sample store. In production it always refuses:
+ * - DATABASE_URL missing: logs loudly and throws DatabaseNotConfiguredError.
+ * - DATABASE_URL set (so a query just failed): throws DatabaseUnavailableError so
+ *   the request fails visibly instead of showing sample products or sample orders.
+ * Neither error message holds secrets.
  */
 export function assertMemoryFallbackAllowed(): void {
-  if (isDatabaseConfigured() || !isProductionRuntime()) return;
+  if (!isProductionRuntime()) return;
+  if (isDatabaseConfigured()) {
+    throw new DatabaseUnavailableError();
+  }
   console.error(
     '[FATAL] DATABASE_URL is missing or invalid in production. Refusing to fall back to ' +
       'in-memory sample data (orders and stock would be lost). Set DATABASE_URL in the ' +

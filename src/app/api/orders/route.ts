@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { dispatchCustomerDeliveryUpdateNotifications } from '@/lib/admin-alerts';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
+import { checkRateLimit, extractClientIp } from '@/lib/rate-limit';
 import {
   createOnlineOrder,
   getOrderById,
@@ -29,8 +30,34 @@ const createOrderSchema = z.object({
         quantity: z.number().int().min(1).max(100),
       })
     )
-    .min(1),
+    .min(1)
+    .max(50),
 });
+
+/**
+ * Each COD order holds stock as soon as it is placed, so checkout is limited per
+ * device (IP) and per phone number. Otherwise a script could hold every item in
+ * the shop with fake orders.
+ */
+const CHECKOUT_LIMITS = {
+  perIp: { limit: 8, windowMs: 60 * 60 * 1000 },
+  perPhone: { limit: 5, windowMs: 24 * 60 * 60 * 1000 },
+};
+
+function normalizePhone(phone: string): string {
+  return phone.replace(/[^0-9]/g, '').slice(-9);
+}
+
+function tooManyOrders(retryAfterSec: number) {
+  return NextResponse.json(
+    {
+      success: false,
+      error:
+        'Too many orders have been placed from this device or phone number. Please wait a while or contact us to complete your order.',
+    },
+    { status: 429, headers: { 'Retry-After': String(retryAfterSec) } }
+  );
+}
 
 const orderStatusEnum = z.enum([
   'pending',
@@ -126,6 +153,21 @@ export async function POST(req: Request) {
         },
         { status: 400 }
       );
+    }
+
+    const ipLimit = await checkRateLimit({
+      key: `checkout:ip:${extractClientIp(req)}`,
+      ...CHECKOUT_LIMITS.perIp,
+    });
+    if (!ipLimit.allowed) return tooManyOrders(ipLimit.retryAfterSec);
+
+    const phoneKey = normalizePhone(parsed.data.customerPhone);
+    if (phoneKey) {
+      const phoneLimit = await checkRateLimit({
+        key: `checkout:phone:${phoneKey}`,
+        ...CHECKOUT_LIMITS.perPhone,
+      });
+      if (!phoneLimit.allowed) return tooManyOrders(phoneLimit.retryAfterSec);
     }
 
     const session = await getServerSession();
