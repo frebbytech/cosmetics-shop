@@ -1,5 +1,7 @@
 'use client';
 
+import { printDocument } from '@/lib/print';
+import { ThermalReceipt, ThermalReceiptPrintRoot } from '@/components/receipt/ThermalReceipt';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -931,102 +933,23 @@ function PosTerminalInner() {
         </div>
       )}
 
-      {/* 80mm THERMAL RECEIPT MODAL */}
+      {/* THERMAL RECEIPT MODAL */}
       {receiptOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
-            <div
-              id="thermal-receipt-print-area"
-              className="mx-auto max-w-[76mm] bg-white font-mono-tabular text-xs text-black"
-            >
-              <div className="border-b border-dashed border-black pb-3 text-center">
-                <p className="text-base font-bold tracking-wide">BEAUTEN BEAUTY BAR</p>
-                <p className="text-[11px]">Osu Oxford Street, Accra, Ghana</p>
-                <p className="text-[11px]">Tel: +233 30 555 0194</p>
-              </div>
-
-              <div className="space-y-1 border-b border-dashed border-black py-2.5 text-[11px]">
-                <div className="flex justify-between">
-                  <span>Receipt:</span>
-                  <span className="font-bold">{receiptOrder.orderNumber}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Date:</span>
-                  <span>{new Date(receiptOrder.createdAt).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Cashier:</span>
-                  <span>{receiptOrder.cashierName || user?.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Customer:</span>
-                  <span>{receiptOrder.customerName}</span>
-                </div>
-              </div>
-
-              <div className="space-y-2 border-b border-dashed border-black py-2.5 text-[11px]">
-                {receiptOrder.items.map((item) => (
-                  <div key={item.id}>
-                    <div className="flex justify-between font-bold">
-                      <span>
-                        {item.productName} ({item.shadeName})
-                      </span>
-                      <span>{formatCurrency(item.lineTotalCents)}</span>
-                    </div>
-                    <div className="flex justify-between text-[10px]">
-                      <span>
-                        {item.quantity} × {formatCurrency(item.unitPriceCents)}
-                      </span>
-                      {item.discountCents > 0 && (
-                        <span>-{formatCurrency(item.discountCents)}</span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-1 border-b border-dashed border-black py-2.5 text-[11px]">
-                <div className="flex justify-between">
-                  <span>Subtotal:</span>
-                  <span>{formatCurrency(receiptOrder.subtotalCents)}</span>
-                </div>
-                {receiptOrder.discountCents > 0 && (
-                  <div className="flex justify-between">
-                    <span>Discounts:</span>
-                    <span>-{formatCurrency(receiptOrder.discountCents)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-sm font-bold">
-                  <span>TOTAL:</span>
-                  <span>{formatCurrency(receiptOrder.totalCents)}</span>
-                </div>
-                <div className="flex justify-between pt-1">
-                  <span>Method:</span>
-                  <span className="uppercase">{receiptOrder.paymentMethod}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Tendered:</span>
-                  <span>{formatCurrency(receiptOrder.amountTenderedCents)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Change Due:</span>
-                  <span>{formatCurrency(receiptOrder.changeDueCents)}</span>
-                </div>
-              </div>
-
-              <p className="pt-3 text-center text-[11px]">
-                Thank you for glowing with BeauTen!
-              </p>
+            <div className="mx-auto w-fit">
+              <ThermalReceipt order={receiptOrder} cashierFallback={user?.name} className="receipt-screen" />
             </div>
+            <ThermalReceiptPrintRoot order={receiptOrder} cashierFallback={user?.name} />
 
             <div className="no-print mt-5 flex gap-2 border-t border-[#E6E6E6] pt-4">
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => printDocument('receipt')}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0C0C0C] py-2.5 text-xs font-bold text-white hover:bg-[#EE2D7A]"
               >
                 <Printer className="h-4 w-4" />
-                <span>Print 80mm Receipt</span>
+                <span>Print Receipt</span>
               </button>
               <button
                 type="button"
