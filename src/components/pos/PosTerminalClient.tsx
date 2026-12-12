@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -343,6 +344,7 @@ function PosTerminalInner() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggle className="theme-toggle--bordered" />
             <button
               type="button"
               onClick={fetchCatalog}

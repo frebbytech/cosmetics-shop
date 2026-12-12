@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { ChevronDown, Heart, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { CatalogProduct } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
@@ -144,6 +145,8 @@ export function Navbar({ products = [] }: NavbarProps) {
             >
               <Search className="h-5 w-5" />
             </button>
+
+            <ThemeToggle className="action-btn" />
 
             <Link href="/account" aria-label="My account" className="action-btn hidden md:inline-flex">
               <User className="h-5 w-5" />

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Lato, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import './dark-theme.css';
 import { getSiteUrl } from '@/lib/site';
+import { themeBootScript } from '@/lib/theme';
 import { GmpQuotaMonitor } from '@/components/layout/GmpQuotaMonitor';
 import { ScrollToTopButton } from '@/components/layout/ScrollToTopButton';
 import { AuthProvider } from '@/components/providers/AuthProvider';
@@ -62,8 +64,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${playfair.variable} ${lato.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body className="min-h-screen bg-white text-ink antialiased">
         <GmpQuotaMonitor />
         <AuthProvider>

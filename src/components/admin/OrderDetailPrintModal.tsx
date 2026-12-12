@@ -617,7 +617,7 @@ export function OrderDetailPrintModal({
               </div>
             </div>
           ) : format === 'receipt' ? (
-            <div className="mx-auto w-fit rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+            <div className="paper-light mx-auto w-fit rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
               <div
                 id="thermal-receipt-print-area"
                 className="mx-auto w-[76mm] max-w-[76mm] bg-white font-mono-tabular text-xs text-black"
@@ -739,7 +739,7 @@ export function OrderDetailPrintModal({
           ) : (
             <InvoiceSheet
               order={order}
-              className="mx-auto max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-8 text-[#0F172A] shadow-sm"
+              className="paper-light mx-auto max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-8 text-[#0F172A] shadow-sm"
             />
           )}
         </div>
