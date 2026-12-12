@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import { Banknote, CheckCircle2, FileText, Printer, Receipt, Truck, X } from 'lucide-react';
 import type { OrderDTO } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
+import { printDocument } from '@/lib/print';
+import { ThermalReceipt, ThermalReceiptPrintRoot } from '@/components/receipt/ThermalReceipt';
 
 export interface SaveDeliveryTrackingPayload {
   orderId: number;
@@ -71,7 +73,7 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
 
     {/* Billing & Fulfillment Details */}
     <div className="mt-6 grid gap-6 sm:grid-cols-2">
-      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+      <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
           Customer Details
         </p>
@@ -89,7 +91,7 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
         )}
       </div>
 
-      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+      <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
           Payment & Staff Record
         </p>
@@ -159,21 +161,14 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
 
     {/* Totals Summary */}
     <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-      <div className="max-w-xs text-xs text-[#64748B]">
-        {order.notes ? (
-          <div>
-            <p className="font-bold uppercase text-[#475569]">Order Notes</p>
-            <p className="mt-1">{order.notes}</p>
-          </div>
-        ) : (
-          <p>
-            Thank you for choosing BeauTen Cosmetics. Retain this invoice for exchange
-            or boutique support within 14 days.
-          </p>
-        )}
-      </div>
+      {order.notes && (
+        <div className="max-w-xs text-xs text-[#64748B]">
+          <p className="font-bold uppercase text-[#475569]">Order Notes</p>
+          <p className="mt-1">{order.notes}</p>
+        </div>
+      )}
 
-      <dl className="w-full max-w-xs space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+      <dl className="ml-auto w-full max-w-xs space-y-2 text-xs">
         <div className="flex justify-between text-[#475569]">
           <dt>Subtotal</dt>
           <dd className="font-semibold tabular-nums">
@@ -218,6 +213,11 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
         )}
       </dl>
     </div>
+
+    <p className="mt-8 w-full text-center text-xs text-[#64748B]">
+      Thank you for choosing BeauTen Cosmetics. Retain this invoice for exchange or boutique support
+      within 14 days.
+    </p>
     </div>
   );
 }
@@ -282,28 +282,7 @@ export function OrderDetailPrintModal({
   if (!order) return null;
 
   const handlePrint = () => {
-    const printMode = format === 'receipt' ? 'receipt' : 'invoice';
-    const html = document.documentElement;
-    html.dataset.printMode = printMode;
-
-    // The page size has to be set per print job: A4 for invoices, a narrow roll for receipts.
-    const pageStyle = document.createElement('style');
-    pageStyle.id = 'print-page-style';
-    pageStyle.textContent =
-      printMode === 'invoice'
-        ? '@page { size: A4 portrait; margin: 12mm; }'
-        : '@page { size: 80mm auto; margin: 4mm; }';
-    document.head.appendChild(pageStyle);
-
-    const cleanup = () => {
-      delete html.dataset.printMode;
-      pageStyle.remove();
-      window.removeEventListener('afterprint', cleanup);
-    };
-
-    window.addEventListener('afterprint', cleanup);
-    window.print();
-    setTimeout(cleanup, 1500);
+    printDocument(format === 'receipt' ? 'receipt' : 'invoice');
   };
 
   const handleSaveTrackingSubmit = async (e: React.FormEvent) => {
@@ -412,7 +391,7 @@ export function OrderDetailPrintModal({
               }`}
             >
               <Receipt className="h-3.5 w-3.5" />
-              <span>Thermal Receipt (80mm)</span>
+              <span>Thermal Receipt (58–80mm)</span>
             </button>
             <button
               type="button"
@@ -451,7 +430,7 @@ export function OrderDetailPrintModal({
                 className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#0F172A]"
               >
                 <Printer className="h-4 w-4" />
-                <span>{format === 'receipt' ? 'Print 80mm Receipt' : 'Print A4 Invoice'}</span>
+                <span>{format === 'receipt' ? 'Print Receipt' : 'Print A4 Invoice'}</span>
               </button>
             )}
           </div>
@@ -617,124 +596,8 @@ export function OrderDetailPrintModal({
               </div>
             </div>
           ) : format === 'receipt' ? (
-            <div className="paper-light mx-auto w-fit rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
-              <div
-                id="thermal-receipt-print-area"
-                className="mx-auto w-[76mm] max-w-[76mm] bg-white font-mono-tabular text-xs text-black"
-              >
-                <div className="border-b border-dashed border-black pb-3 text-center">
-                  <p className="text-base font-bold tracking-wide">BEAUTEN BEAUTY BAR</p>
-                  <p className="text-[11px]">Osu Oxford Street, Accra, Ghana</p>
-                  <p className="text-[11px]">Adum Boutique, Kumasi · Tel: +233 30 555 0194</p>
-                </div>
-
-                <div className="space-y-1 border-b border-dashed border-black py-2.5 text-[11px]">
-                  <div className="flex justify-between">
-                    <span>Order #:</span>
-                    <span className="font-bold">{order.orderNumber}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Date:</span>
-                    <span>{new Date(order.createdAt).toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Channel:</span>
-                    <span className="uppercase font-bold">{order.channel}</span>
-                  </div>
-                  {order.cashierName && (
-                    <div className="flex justify-between">
-                      <span>Cashier:</span>
-                      <span>{order.cashierName}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span>Customer:</span>
-                    <span>{order.customerName}</span>
-                  </div>
-                  {order.customerPhone && (
-                    <div className="flex justify-between">
-                      <span>Phone:</span>
-                      <span>{order.customerPhone}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2 border-b border-dashed border-black py-2.5 text-[11px]">
-                  {order.items.map((item) => (
-                    <div key={item.id}>
-                      <div className="flex justify-between gap-2 font-bold">
-                        <span>
-                          {item.productName} ({item.shadeName})
-                        </span>
-                        <span className="shrink-0">{formatCurrency(item.lineTotalCents)}</span>
-                      </div>
-                      <div className="flex justify-between text-[10px]">
-                        <span>
-                          {item.quantity} × {formatCurrency(item.unitPriceCents)}
-                        </span>
-                        {item.discountCents > 0 && (
-                          <span>-{formatCurrency(item.discountCents)}</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="space-y-1 border-b border-dashed border-black py-2.5 text-[11px]">
-                  <div className="flex justify-between">
-                    <span>Subtotal:</span>
-                    <span>{formatCurrency(order.subtotalCents)}</span>
-                  </div>
-                  {order.discountCents > 0 && (
-                    <div className="flex justify-between">
-                      <span>Discounts{order.promoCode ? ` (${order.promoCode})` : ''}:</span>
-                      <span>-{formatCurrency(order.discountCents)}</span>
-                    </div>
-                  )}
-                  {order.shippingCents > 0 && (
-                    <div className="flex justify-between">
-                      <span>Delivery:</span>
-                      <span>{formatCurrency(order.shippingCents)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between pt-0.5 text-sm font-bold">
-                    <span>TOTAL:</span>
-                    <span>{formatCurrency(order.totalCents)}</span>
-                  </div>
-                  <div className="flex justify-between pt-1">
-                    <span>Method:</span>
-                    <span className="uppercase">
-                      {order.channel === 'online' && order.paymentMethod === 'cash'
-                        ? 'Cash on Delivery'
-                        : order.paymentMethod}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Status:</span>
-                    <span className="uppercase">{order.paymentStatus}</span>
-                  </div>
-                  {order.amountTenderedCents > 0 && (
-                    <div className="flex justify-between">
-                      <span>Tendered:</span>
-                      <span>{formatCurrency(order.amountTenderedCents)}</span>
-                    </div>
-                  )}
-                  {order.changeDueCents > 0 && (
-                    <div className="flex justify-between">
-                      <span>Change Due:</span>
-                      <span>{formatCurrency(order.changeDueCents)}</span>
-                    </div>
-                  )}
-                </div>
-
-                {order.notes && (
-                  <p className="border-b border-dashed border-black py-2 text-[10px]">
-                    Note: {order.notes}
-                  </p>
-                )}
-
-                <p className="pt-3 text-center text-[11px]">Thank you for glowing with BeauTen!</p>
-              </div>
+            <div className="paper-light mx-auto w-fit rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-sm">
+              <ThermalReceipt order={order} className="receipt-screen" />
             </div>
           ) : (
             <InvoiceSheet
@@ -744,6 +607,7 @@ export function OrderDetailPrintModal({
           )}
         </div>
       </div>
+      {format === 'receipt' ? <ThermalReceiptPrintRoot order={order} /> : null}
       {/* A4 print copy: rendered straight into <body> (outside the modal's fixed, scroll-clipped
           container) so the browser can flow it across pages. Hidden on screen. */}
       {format === 'invoice' && typeof document !== 'undefined'
