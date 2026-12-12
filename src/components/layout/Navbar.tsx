@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Heart, Search, ShoppingBag, User, X } from 'lucide-react';
+import { ChevronDown, Heart, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { CatalogProduct } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { useCartStore } from '@/store/cart-store';
@@ -67,6 +67,12 @@ export function Navbar({ products = [] }: NavbarProps) {
       .slice(0, 6);
   }, [products, query]);
 
+  const shopCategories = useMemo(() => {
+    const seen = new Map<string, string>();
+    products.forEach((p) => seen.set(p.categorySlug, p.categoryName));
+    return Array.from(seen, ([slug, name]) => ({ slug, name }));
+  }, [products]);
+
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/shop', label: 'Shop' },
@@ -102,15 +108,29 @@ export function Navbar({ products = [] }: NavbarProps) {
           <nav aria-label="Primary" className="hidden xl:flex items-center gap-10 2xl:gap-10">
             {navLinks.map((link) => {
               const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+              const hasMenu = link.href === '/shop' && shopCategories.length > 0;
               return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`main-menu-link ${active ? 'is-active' : ''}`}
-                >
-                  {link.label}
-                </Link>
+                <div key={link.href} className={hasMenu ? 'menu-item-has-children' : 'relative'}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    aria-haspopup={hasMenu ? 'true' : undefined}
+                    className={`main-menu-link ${active ? 'is-active' : ''}`}
+                  >
+                    {link.label}
+                    {hasMenu && <ChevronDown className="menu-caret h-3.5 w-3.5" aria-hidden="true" />}
+                  </Link>
+                  {hasMenu && (
+                    <ul className="dp-menu">
+                      <li><Link href="/shop">All products</Link></li>
+                      {shopCategories.map((c) => (
+                        <li key={c.slug}><Link href={`/shop/${c.slug}`}>{c.name}</Link></li>
+                      ))}
+                      <li><Link href="/wishlist">Wishlist</Link></li>
+                      <li><Link href="/cart">Cart</Link></li>
+                    </ul>
+                  )}
+                </div>
               );
             })}
           </nav>
@@ -273,14 +293,26 @@ export function Navbar({ products = [] }: NavbarProps) {
 
               <nav className="mt-6 flex flex-col gap-2">
                 {navLinks.map((link) => (
+                  <React.Fragment key={link.href}>
                   <Link
-                    key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
                     className="rounded-lg px-3 py-2.5 font-display text-base font-medium text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
                   >
                     {link.label}
                   </Link>
+                  {link.href === '/shop' &&
+                    shopCategories.map((c) => (
+                      <Link
+                        key={c.slug}
+                        href={`/shop/${c.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="ml-4 rounded-lg px-3 py-1.5 text-sm text-[#5B5B5B] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
+                      >
+                        {c.name}
+                      </Link>
+                    ))}
+                  </React.Fragment>
                 ))}
                 <Link
                   href="/wishlist"

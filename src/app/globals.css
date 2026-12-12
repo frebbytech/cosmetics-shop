@@ -1090,3 +1090,52 @@
   from { transform: translateX(100%); }
   to   { transform: none; }
 }
+
+/* Form controls anywhere (incl. admin / POS): pink border + soft ring on focus */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary-two);
+  box-shadow: 0 0 0 2px rgba(238, 45, 122, 0.1);
+  outline: none;
+}
+input[type="range"] { accent-color: var(--primary-two); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--primary-two); }
+button:not(:disabled), a { transition-duration: var(--dur-fast); }
+
+/* Nav dropdown (dp-menu) */
+.menu-item-has-children { position: relative; }
+.dp-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  min-width: 220px;
+  padding: 12px 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--shadow-menu);
+  list-style: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+}
+.menu-item-has-children:hover > .dp-menu,
+.menu-item-has-children:focus-within > .dp-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.dp-menu a {
+  display: block;
+  padding: 8px 24px;
+  font-family: var(--font-playfair), serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--text-color-one);
+  transition: all 0.3s ease;
+}
+.dp-menu a:hover { color: var(--primary-two); padding-left: 30px; }
+.menu-caret { margin-left: 4px; display: inline-block; transition: transform var(--dur-fast); }
+.menu-item-has-children:hover .menu-caret { transform: rotate(180deg); }

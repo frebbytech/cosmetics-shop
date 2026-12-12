@@ -1123,9 +1123,9 @@ function AdminDashboardInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] font-sans-ui text-[#0F172A]">
+    <div className="min-h-screen bg-[#FAF9F6] font-sans-ui text-[#0C0C0C]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[#E6E6E6] bg-white">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-4">
             <Link href="/" className="shrink-0">
@@ -1136,10 +1136,10 @@ function AdminDashboardInner() {
                 referrerPolicy="no-referrer"
               />
             </Link>
-            <span className="h-5 w-px bg-[#E2E8F0]" />
+            <span className="h-5 w-px bg-[#E6E6E6]" />
             <div>
-              <p className="text-sm font-bold text-[#0F172A]">Store Operations Admin</p>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-sm font-bold text-[#0C0C0C]">Store Operations Admin</p>
+              <p className="text-xs text-[#5B5B5B]">
                 Signed in as {user?.name} ·{' '}
                 <span className="inline-flex items-center gap-1">
                   <Database className="h-3 w-3" />
@@ -1152,14 +1152,14 @@ function AdminDashboardInner() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/admin/pos"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F172A] whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0C0C0C] whitespace-nowrap"
             >
               <MonitorSmartphone className="h-4 w-4" />
               <span>Open Mini POS</span>
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] bg-white px-3.5 py-2 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A] whitespace-nowrap"
             >
               <span>Storefront</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -1167,7 +1167,7 @@ function AdminDashboardInner() {
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#64748B] hover:text-[#DC2626] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] bg-white px-3.5 py-2 text-xs font-bold text-[#5B5B5B] hover:text-[#DC2626] whitespace-nowrap"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
@@ -1176,7 +1176,7 @@ function AdminDashboardInner() {
         </div>
 
         {/* Tab Strip */}
-        <div className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-4 sm:px-6 border-t border-[#F1F5F9]">
+        <div className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-4 sm:px-6 border-t border-[#F5EBE2]">
           {[
             { id: 'overview' as const, label: 'Overview', icon: BarChart3 },
             { id: 'catalog' as const, label: 'Catalog & Stock', icon: Package },
@@ -1208,7 +1208,7 @@ function AdminDashboardInner() {
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold whitespace-nowrap transition-colors ${
                   active
                     ? 'border-[#EE2D7A] text-[#EE2D7A]'
-                    : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+                    : 'border-transparent text-[#5B5B5B] hover:text-[#0C0C0C]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -1238,7 +1238,7 @@ function AdminDashboardInner() {
 
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
         {loading ? (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
+          <div className="rounded-2xl border border-[#E6E6E6] bg-white p-12 text-center text-sm text-[#5B5B5B]">
             Loading catalog, inventory, and orders...
           </div>
         ) : (
@@ -1247,36 +1247,36 @@ function AdminDashboardInner() {
             {tab === 'overview' && (
               <div className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                    <p className="text-xs font-semibold text-[#64748B]">Combined Revenue</p>
-                    <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                  <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                    <p className="text-xs font-semibold text-[#5B5B5B]">Combined Revenue</p>
+                    <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                       {formatCurrency(metrics.totalRevenueCents)}
                     </p>
-                    <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                    <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                       {orders.length} total orders
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                    <p className="text-xs font-semibold text-[#64748B]">Online Storefront</p>
-                    <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                  <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                    <p className="text-xs font-semibold text-[#5B5B5B]">Online Storefront</p>
+                    <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                       {formatCurrency(metrics.onlineRevenueCents)}
                     </p>
-                    <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                    <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                       {metrics.onlineCount} web orders
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                    <p className="text-xs font-semibold text-[#64748B]">In-Store POS Register</p>
+                  <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                    <p className="text-xs font-semibold text-[#5B5B5B]">In-Store POS Register</p>
                     <p className="mt-2 text-2xl font-bold text-[#EE2D7A] tabular-nums">
                       {formatCurrency(metrics.posRevenueCents)}
                     </p>
-                    <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                    <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                       {metrics.posCount} walk-in sales
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                    <p className="text-xs font-semibold text-[#64748B]">Shared Stock Pool</p>
-                    <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                  <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                    <p className="text-xs font-semibold text-[#5B5B5B]">Shared Stock Pool</p>
+                    <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                       {metrics.totalUnits} units
                     </p>
                     <p className="mt-1 text-xs text-amber-700 font-semibold tabular-nums">
@@ -1287,9 +1287,9 @@ function AdminDashboardInner() {
 
                 <div className="grid gap-6 lg:grid-cols-12">
                   {/* Low stock watch */}
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 lg:col-span-5">
+                  <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 lg:col-span-5">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-base font-bold text-[#0F172A]">Low Stock Variants</h2>
+                      <h2 className="text-base font-bold text-[#0C0C0C]">Low Stock Variants</h2>
                       <button
                         type="button"
                         onClick={() => setTab('catalog')}
@@ -1299,19 +1299,19 @@ function AdminDashboardInner() {
                       </button>
                     </div>
                     {metrics.lowStock.length === 0 ? (
-                      <p className="mt-4 text-sm text-[#64748B]">All SKUs are well stocked.</p>
+                      <p className="mt-4 text-sm text-[#5B5B5B]">All SKUs are well stocked.</p>
                     ) : (
-                      <ul className="mt-4 divide-y divide-[#F1F5F9]">
+                      <ul className="mt-4 divide-y divide-[#F5EBE2]">
                         {metrics.lowStock.slice(0, 8).map(({ product, variant }) => (
                           <li
                             key={variant.id}
                             className="flex items-center justify-between gap-3 py-3 text-sm"
                           >
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-[#0F172A]">
+                              <p className="truncate font-semibold text-[#0C0C0C]">
                                 {product.name}
                               </p>
-                              <p className="text-xs text-[#64748B]">
+                              <p className="text-xs text-[#5B5B5B]">
                                 {variant.shadeName} · {variant.sku}
                               </p>
                             </div>
@@ -1326,9 +1326,9 @@ function AdminDashboardInner() {
                   </div>
 
                   {/* Recent Unified Orders */}
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 lg:col-span-7">
+                  <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 lg:col-span-7">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-base font-bold text-[#0F172A]">Recent Activity</h2>
+                      <h2 className="text-base font-bold text-[#0C0C0C]">Recent Activity</h2>
                       <button
                         type="button"
                         onClick={() => setTab('orders')}
@@ -1338,14 +1338,14 @@ function AdminDashboardInner() {
                       </button>
                     </div>
                     {orders.length === 0 ? (
-                      <p className="mt-4 text-sm text-[#64748B]">
+                      <p className="mt-4 text-sm text-[#5B5B5B]">
                         No orders yet. Place a storefront checkout or ring a walk-in sale in Mini
                         POS to see unified records here.
                       </p>
                     ) : (
                       <div className="mt-4 overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                          <thead className="border-b border-[#E2E8F0] text-[#64748B]">
+                          <thead className="border-b border-[#E6E6E6] text-[#5B5B5B]">
                             <tr>
                               <th className="py-2 pr-3 font-semibold">Order #</th>
                               <th className="py-2 pr-3 font-semibold">Channel</th>
@@ -1354,24 +1354,24 @@ function AdminDashboardInner() {
                               <th className="py-2 text-right font-semibold">Total</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#F1F5F9]">
+                          <tbody className="divide-y divide-[#F5EBE2]">
                             {orders.slice(0, 8).map((o) => (
                               <tr
                                 key={o.id}
                                 onClick={() => setSelectedOrder(o)}
-                                className="cursor-pointer hover:bg-[#F8FAFC]"
+                                className="cursor-pointer hover:bg-[#FAF9F6]"
                               >
-                                <td className="py-2.5 pr-3 font-mono-tabular font-bold text-[#0F172A]">
+                                <td className="py-2.5 pr-3 font-mono-tabular font-bold text-[#0C0C0C]">
                                   {o.orderNumber}
                                 </td>
-                                <td className="py-2.5 pr-3 uppercase font-semibold text-[#475569]">
+                                <td className="py-2.5 pr-3 uppercase font-semibold text-[#464646]">
                                   {o.channel}
                                 </td>
-                                <td className="py-2.5 pr-3 text-[#0F172A]">{o.customerName}</td>
-                                <td className="py-2.5 pr-3 uppercase font-semibold text-[#64748B]">
+                                <td className="py-2.5 pr-3 text-[#0C0C0C]">{o.customerName}</td>
+                                <td className="py-2.5 pr-3 uppercase font-semibold text-[#5B5B5B]">
                                   {o.status}
                                 </td>
-                                <td className="py-2.5 text-right font-bold tabular-nums text-[#0F172A]">
+                                <td className="py-2.5 text-right font-bold tabular-nums text-[#0C0C0C]">
                                   {formatCurrency(o.totalCents)}
                                 </td>
                               </tr>
@@ -1388,19 +1388,19 @@ function AdminDashboardInner() {
             {/* CATALOG TAB */}
             {tab === 'catalog' && (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6E6E6] bg-white p-4">
                   <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
                     <div className="relative flex-1 min-w-[220px]">
-                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B5B5B]" />
                       <input
                         type="search"
                         value={catalogSearch}
                         onChange={(e) => setCatalogSearch(e.target.value)}
                         placeholder="Filter by product, shade, SKU, or barcode..."
-                        className="w-full rounded-xl border border-[#CBD5E1] py-2 pl-10 pr-4 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DADADA] py-2 pl-10 pr-4 text-sm focus:border-[#EE2D7A] focus:outline-none"
                       />
                     </div>
-                    <div className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+                    <div className="flex items-center gap-1 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-1">
                       {(
                         [
                           { id: 'all', label: 'All' },
@@ -1414,8 +1414,8 @@ function AdminDashboardInner() {
                           onClick={() => setCatalogStatusFilter(opt.id)}
                           className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                             catalogStatusFilter === opt.id
-                              ? 'bg-[#0F172A] text-white'
-                              : 'text-[#64748B] hover:text-[#0F172A]'
+                              ? 'bg-[#0C0C0C] text-white'
+                              : 'text-[#5B5B5B] hover:text-[#0C0C0C]'
                           }`}
                         >
                           {opt.label}
@@ -1428,7 +1428,7 @@ function AdminDashboardInner() {
                       type="button"
                       disabled={downloadingTemplate !== null}
                       onClick={() => handleDownloadProductTemplate('xlsx')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-xs font-bold text-[#0F172A] transition-colors hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DADADA] bg-white px-3.5 py-2.5 text-xs font-bold text-[#0C0C0C] transition-colors hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>
@@ -1443,7 +1443,7 @@ function AdminDashboardInner() {
                         setBulkImportResult(null);
                         setShowBulkImportModal(true);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#EE2D7A]"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0C0C] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#EE2D7A]"
                     >
                       <Upload className="h-3.5 w-3.5" />
                       <span>Bulk Import (CSV / Excel)</span>
@@ -1463,7 +1463,7 @@ function AdminDashboardInner() {
                         }
                         setShowProductModal(true);
                       }}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#0F172A]"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#0C0C0C]"
                     >
                       <Plus className="h-4 w-4" />
                       <span>Add Product &amp; SKU</span>
@@ -1471,9 +1471,9 @@ function AdminDashboardInner() {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
+                <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6] bg-white">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                    <thead className="border-b border-[#E6E6E6] bg-[#FAF9F6] text-[#5B5B5B]">
                       <tr>
                         <th className="px-4 py-3 font-semibold">Product & Store Status</th>
                         <th className="px-4 py-3 font-semibold">Shade / Size</th>
@@ -1483,10 +1483,10 @@ function AdminDashboardInner() {
                         <th className="px-4 py-3 text-right font-semibold">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F1F5F9]">
+                    <tbody className="divide-y divide-[#F5EBE2]">
                       {filteredVariants.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-4 py-10 text-center text-[#64748B]">
+                          <td colSpan={6} className="px-4 py-10 text-center text-[#5B5B5B]">
                             No products match your filter.
                           </td>
                         </tr>
@@ -1501,7 +1501,7 @@ function AdminDashboardInner() {
                               key={variant.id}
                               className={
                                 product.active
-                                  ? 'hover:bg-[#F8FAFC]'
+                                  ? 'hover:bg-[#FAF9F6]'
                                   : 'bg-slate-50/90 opacity-85 hover:bg-slate-100/80'
                               }
                             >
@@ -1510,14 +1510,14 @@ function AdminDashboardInner() {
                                   <img
                                     src={product.imageUrl}
                                     alt={product.name}
-                                    className={`h-10 w-10 rounded-lg object-cover border border-[#E2E8F0] ${
+                                    className={`h-10 w-10 rounded-lg object-cover border border-[#E6E6E6] ${
                                       product.active ? '' : 'grayscale'
                                     }`}
                                     referrerPolicy="no-referrer"
                                   />
                                   <div className="min-w-0">
-                                    <p className="font-bold text-[#0F172A]">{product.name}</p>
-                                    <p className="text-[#64748B]">
+                                    <p className="font-bold text-[#0C0C0C]">{product.name}</p>
+                                    <p className="text-[#5B5B5B]">
                                       {product.brand} · {product.categoryName}
                                     </p>
                                     <p
@@ -1538,14 +1538,14 @@ function AdminDashboardInner() {
                                     className="h-3.5 w-3.5 rounded-full border border-black/15"
                                     style={{ backgroundColor: variant.shadeHex }}
                                   />
-                                  <span className="font-semibold text-[#0F172A]">
+                                  <span className="font-semibold text-[#0C0C0C]">
                                     {variant.shadeName}
                                   </span>
-                                  <span className="text-[#64748B]">· {variant.sizeLabel}</span>
+                                  <span className="text-[#5B5B5B]">· {variant.sizeLabel}</span>
                                 </div>
                               </td>
-                              <td className="px-4 py-3 font-mono-tabular text-[#475569]">
-                                <p className="font-semibold text-[#0F172A]">{variant.sku}</p>
+                              <td className="px-4 py-3 font-mono-tabular text-[#464646]">
+                                <p className="font-semibold text-[#0C0C0C]">{variant.sku}</p>
                                 <p>{variant.barcode}</p>
                               </td>
                               <td className="px-4 py-3">
@@ -1560,7 +1560,7 @@ function AdminDashboardInner() {
                                       [variant.id]: { ...draft, priceDollars: e.target.value },
                                     }))
                                   }
-                                  className="w-24 rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 font-mono-tabular text-xs font-semibold focus:border-[#EE2D7A] focus:outline-none"
+                                  className="w-24 rounded-lg border border-[#DADADA] px-2.5 py-1.5 font-mono-tabular text-xs font-semibold focus:border-[#EE2D7A] focus:outline-none"
                                 />
                               </td>
                               <td className="px-4 py-3">
@@ -1577,7 +1577,7 @@ function AdminDashboardInner() {
                                   className={`w-20 rounded-lg border px-2.5 py-1.5 font-mono-tabular text-xs font-bold focus:border-[#EE2D7A] focus:outline-none ${
                                     Number(draft.stock) <= 15
                                       ? 'border-amber-300 bg-amber-50 text-amber-800'
-                                      : 'border-[#CBD5E1] text-[#0F172A]'
+                                      : 'border-[#DADADA] text-[#0C0C0C]'
                                   }`}
                                 />
                               </td>
@@ -1587,7 +1587,7 @@ function AdminDashboardInner() {
                                     type="button"
                                     disabled={savingVariantId === variant.id}
                                     onClick={() => handleSaveVariant(variant.id)}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-[#0F172A] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[#0C0C0C] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
                                   >
                                     <Check className="h-3.5 w-3.5" />
                                     <span>{savingVariantId === variant.id ? 'Saving' : 'Save'}</span>
@@ -1595,7 +1595,7 @@ function AdminDashboardInner() {
                                   <button
                                     type="button"
                                     onClick={() => openEditProductModal(product)}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                     <span>Edit</span>
@@ -1628,7 +1628,7 @@ function AdminDashboardInner() {
             {/* ORDERS TAB */}
             {tab === 'orders' && (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6E6E6] bg-white p-4">
                   <div className="flex gap-2">
                     {(['all', 'online', 'pos'] as const).map((ch) => (
                       <button
@@ -1637,8 +1637,8 @@ function AdminDashboardInner() {
                         onClick={() => setOrderChannelFilter(ch)}
                         className={`rounded-lg px-3.5 py-2 text-xs font-bold uppercase transition-colors ${
                           orderChannelFilter === ch
-                            ? 'bg-[#0F172A] text-white'
-                            : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                            ? 'bg-[#0C0C0C] text-white'
+                            : 'bg-[#FAF9F6] text-[#5B5B5B] hover:text-[#0C0C0C]'
                         }`}
                       >
                         {ch === 'all' ? 'All Channels' : ch}
@@ -1646,24 +1646,24 @@ function AdminDashboardInner() {
                     ))}
                   </div>
                   <div className="relative min-w-[240px]">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B5B5B]" />
                     <input
                       type="search"
                       value={orderSearch}
                       onChange={(e) => setOrderSearch(e.target.value)}
                       placeholder="Search order #, customer..."
-                      className="w-full rounded-xl border border-[#CBD5E1] py-2 pl-9 pr-3 text-xs focus:border-[#EE2D7A] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DADADA] py-2 pl-9 pr-3 text-xs focus:border-[#EE2D7A] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
-                  <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-2.5 text-xs text-[#64748B]">
+                <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6] bg-white">
+                  <div className="flex items-center justify-between border-b border-[#E6E6E6] px-4 py-2.5 text-xs text-[#5B5B5B]">
                     <span>Showing {filteredOrders.length} orders</span>
                     <span>Click any row to open Order Details &amp; Print (Receipt / Invoice)</span>
                   </div>
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                    <thead className="border-b border-[#E6E6E6] bg-[#FAF9F6] text-[#5B5B5B]">
                       <tr>
                         <th className="px-4 py-3 font-semibold">Order #</th>
                         <th className="px-4 py-3 font-semibold">Channel</th>
@@ -1675,10 +1675,10 @@ function AdminDashboardInner() {
                         <th className="px-4 py-3 text-right font-semibold">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F1F5F9]">
+                    <tbody className="divide-y divide-[#F5EBE2]">
                       {filteredOrders.length === 0 ? (
                         <tr>
-                          <td colSpan={8} className="px-4 py-10 text-center text-[#64748B]">
+                          <td colSpan={8} className="px-4 py-10 text-center text-[#5B5B5B]">
                             No orders match your filter.
                           </td>
                         </tr>
@@ -1687,32 +1687,32 @@ function AdminDashboardInner() {
                           <tr
                             key={order.id}
                             onClick={() => setSelectedOrder(order)}
-                            className="cursor-pointer hover:bg-[#F8FAFC]"
+                            className="cursor-pointer hover:bg-[#FAF9F6]"
                           >
                             <td className="px-4 py-3 font-mono-tabular">
-                              <p className="font-bold text-[#0F172A]">{order.orderNumber}</p>
-                              <p className="text-[#64748B]">
+                              <p className="font-bold text-[#0C0C0C]">{order.orderNumber}</p>
+                              <p className="text-[#5B5B5B]">
                                 {new Date(order.createdAt).toLocaleString()}
                               </p>
                             </td>
                             <td className="px-4 py-3">
-                              <span className="font-bold uppercase text-[#0F172A]">
+                              <span className="font-bold uppercase text-[#0C0C0C]">
                                 {order.channel}
                               </span>
                               {order.cashierName && (
-                                <p className="text-[#64748B]">Cashier: {order.cashierName}</p>
+                                <p className="text-[#5B5B5B]">Cashier: {order.cashierName}</p>
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              <p className="font-semibold text-[#0F172A]">{order.customerName}</p>
-                              <p className="text-[#64748B]">
+                              <p className="font-semibold text-[#0C0C0C]">{order.customerName}</p>
+                              <p className="text-[#5B5B5B]">
                                 {order.customerEmail || order.customerPhone || 'Walk-in'}
                               </p>
                             </td>
-                            <td className="px-4 py-3 text-[#475569]">
+                            <td className="px-4 py-3 text-[#464646]">
                               {order.items.map((i) => `${i.productName} ×${i.quantity}`).join(', ')}
                             </td>
-                            <td className="px-4 py-3 uppercase font-semibold text-[#475569]">
+                            <td className="px-4 py-3 uppercase font-semibold text-[#464646]">
                               {order.paymentMethod} · {order.paymentStatus}
                             </td>
                             <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
@@ -1724,7 +1724,7 @@ function AdminDashboardInner() {
                                     e.target.value as OrderDTO['status']
                                   )
                                 }
-                                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-bold text-[#0F172A]"
+                                className="rounded-lg border border-[#DADADA] bg-white px-2.5 py-1 text-xs font-bold text-[#0C0C0C]"
                               >
                                 <option value="pending">pending</option>
                                 <option value="paid">paid</option>
@@ -1734,12 +1734,12 @@ function AdminDashboardInner() {
                                 <option value="cancelled">cancelled</option>
                               </select>
                               {order.courierName && (
-                                <p className="mt-1 text-[11px] text-[#64748B]">
+                                <p className="mt-1 text-[11px] text-[#5B5B5B]">
                                   Rider: {order.courierName}
                                 </p>
                               )}
                             </td>
-                            <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0F172A]">
+                            <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0C0C0C]">
                               {formatCurrency(order.totalCents)}
                             </td>
                             <td className="px-4 py-3 text-right">
@@ -1784,7 +1784,7 @@ function AdminDashboardInner() {
                                     setOrderModalView(undefined);
                                     setSelectedOrder(order);
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                                 >
                                   <Printer className="h-3.5 w-3.5" />
                                   <span>Print</span>
@@ -1803,11 +1803,11 @@ function AdminDashboardInner() {
             {/* PROMOS TAB */}
             {tab === 'promos' && (
               <div className="grid gap-6 lg:grid-cols-12">
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 lg:col-span-5">
-                  <h2 className="text-base font-bold text-[#0F172A]">Create Promo Code</h2>
+                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 lg:col-span-5">
+                  <h2 className="text-base font-bold text-[#0C0C0C]">Create Promo Code</h2>
                   <form onSubmit={handleCreatePromo} className="mt-4 space-y-4">
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#475569]">
+                      <label className="mb-1 block text-xs font-bold text-[#464646]">
                         Code
                       </label>
                       <input
@@ -1819,12 +1819,12 @@ function AdminDashboardInner() {
                           setPromoForm({ ...promoForm, code: e.target.value.toUpperCase() })
                         }
                         placeholder="ROSE15"
-                        className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm uppercase focus:border-[#EE2D7A] focus:outline-none"
+                        className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2 text-sm uppercase focus:border-[#EE2D7A] focus:outline-none"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="mb-1 block text-xs font-bold text-[#475569]">
+                        <label className="mb-1 block text-xs font-bold text-[#464646]">
                           Type
                         </label>
                         <select
@@ -1835,14 +1835,14 @@ function AdminDashboardInner() {
                               discountType: e.target.value as 'percentage' | 'fixed',
                             })
                           }
-                          className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                          className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                         >
                           <option value="percentage">Percentage (%)</option>
                           <option value="fixed">Fixed (GH₵)</option>
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-bold text-[#475569]">
+                        <label className="mb-1 block text-xs font-bold text-[#464646]">
                           {promoForm.discountType === 'percentage' ? 'Percent Off' : 'Amount (GH₵)'}
                         </label>
                         <input
@@ -1853,12 +1853,12 @@ function AdminDashboardInner() {
                           onChange={(e) =>
                             setPromoForm({ ...promoForm, discountValue: e.target.value })
                           }
-                          className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm tabular-nums"
+                          className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2 text-sm tabular-nums"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#475569]">
+                      <label className="mb-1 block text-xs font-bold text-[#464646]">
                         Minimum Subtotal (GH₵)
                       </label>
                       <input
@@ -1868,27 +1868,27 @@ function AdminDashboardInner() {
                         onChange={(e) =>
                           setPromoForm({ ...promoForm, minSubtotalDollars: e.target.value })
                         }
-                        className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm tabular-nums"
+                        className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2 text-sm tabular-nums"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={creatingPromo}
-                      className="w-full rounded-xl bg-[#EE2D7A] py-2.5 text-sm font-bold text-white hover:bg-[#0F172A] disabled:opacity-50"
+                      className="w-full rounded-xl bg-[#EE2D7A] py-2.5 text-sm font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                     >
                       {creatingPromo ? 'Creating...' : 'Create Promo Code'}
                     </button>
                   </form>
                 </div>
 
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 lg:col-span-7">
-                  <h2 className="text-base font-bold text-[#0F172A]">Active Promo Codes</h2>
-                  <div className="mt-4 divide-y divide-[#F1F5F9]">
+                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 lg:col-span-7">
+                  <h2 className="text-base font-bold text-[#0C0C0C]">Active Promo Codes</h2>
+                  <div className="mt-4 divide-y divide-[#F5EBE2]">
                     {promos.map((p) => (
                       <div key={p.id} className="flex items-center justify-between py-3 text-sm">
                         <div>
-                          <p className="font-mono-tabular font-bold text-[#0F172A]">{p.code}</p>
-                          <p className="text-xs text-[#64748B] tabular-nums">
+                          <p className="font-mono-tabular font-bold text-[#0C0C0C]">{p.code}</p>
+                          <p className="text-xs text-[#5B5B5B] tabular-nums">
                             Min subtotal {formatCurrency(p.minSubtotalCents)}
                           </p>
                         </div>
@@ -1908,7 +1908,7 @@ function AdminDashboardInner() {
             {tab === 'shifts' && (
               <div className="space-y-6">
                 {/* Sub-Tabs Navigation: Today's Shift | Cumulative Summary | Sales Analytics | Filter */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E6E6E6] bg-white p-3 sm:px-5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {(
                       [
@@ -1932,8 +1932,8 @@ function AdminDashboardInner() {
                         }}
                         className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
                           shiftSubTab === sub.id
-                            ? 'bg-[#0F172A] text-white'
-                            : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A]'
+                            ? 'bg-[#0C0C0C] text-white'
+                            : 'bg-[#FAF9F6] text-[#5B5B5B] hover:text-[#0C0C0C]'
                         }`}
                       >
                         {sub.id === 'filter' && <Filter className="h-3.5 w-3.5" />}
@@ -1946,19 +1946,19 @@ function AdminDashboardInner() {
                 {/* SUB-TAB 1: TODAY'S SHIFT */}
                 {shiftSubTab === 'today' && (
                   <div className="space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6E6E6] bg-white p-4">
                       <div>
-                        <h2 className="text-base font-bold text-[#0F172A]">
+                        <h2 className="text-base font-bold text-[#0C0C0C]">
                           Daily Store &amp; Cashier Shift Summary
                         </h2>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#5B5B5B]">
                           Inspect daily store collections or drill into an individual
                           cashier&apos;s shift receipts.
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <label className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A]">
-                          <Calendar className="h-4 w-4 text-[#64748B]" />
+                        <label className="inline-flex items-center gap-2 rounded-xl border border-[#DADADA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0C0C0C]">
+                          <Calendar className="h-4 w-4 text-[#5B5B5B]" />
                           <input
                             type="date"
                             value={shiftDate}
@@ -1977,7 +1977,7 @@ function AdminDashboardInner() {
                             setShiftDate(today);
                             loadShiftSummaries(today, selectedCashierId);
                           }}
-                          className="rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                          className="rounded-xl border border-[#E6E6E6] px-3 py-2 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                         >
                           Today
                         </button>
@@ -1985,7 +1985,7 @@ function AdminDashboardInner() {
                           type="button"
                           disabled={loadingShifts}
                           onClick={() => loadShiftSummaries(shiftDate, selectedCashierId)}
-                          className="rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+                          className="rounded-xl bg-[#0C0C0C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
                         >
                           {loadingShifts ? 'Refreshing...' : 'Refresh'}
                         </button>
@@ -1994,61 +1994,61 @@ function AdminDashboardInner() {
 
                     {/* Overall Summary Cards */}
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">
                           Overall POS Shift Sales ({overallShift?.date ?? shiftDate})
                         </p>
                         <p className="mt-2 text-2xl font-bold text-[#EE2D7A] tabular-nums">
                           {formatCurrency(overallShift?.totalPosSalesCents ?? 0)}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           {overallShift?.posOrdersCount ?? 0} POS receipts
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">Cash + MoMo Tenders</p>
-                        <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">Cash + MoMo Tenders</p>
+                        <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                           {formatCurrency(
                             (overallShift?.cashTotalCents ?? 0) +
                               (overallShift?.momoTotalCents ?? 0)
                           )}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           Cash {formatCurrency(overallShift?.cashTotalCents ?? 0)} · MoMo{' '}
                           {formatCurrency(overallShift?.momoTotalCents ?? 0)}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">
                           Card + Split + Discounts
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                        <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                           {formatCurrency(
                             (overallShift?.cardTotalCents ?? 0) +
                               (overallShift?.splitTotalCents ?? 0)
                           )}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           Discounts {formatCurrency(overallShift?.totalDiscountsCents ?? 0)}
                         </p>
                       </div>
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">
                           Online Storefront (Date)
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                        <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                           {formatCurrency(overallShift?.onlineRevenueCents ?? 0)}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           {overallShift?.onlineOrdersCount ?? 0} online orders
                         </p>
                       </div>
                     </div>
 
                     {/* Individual Cashier Shift Table */}
-                    <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
-                      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
-                        <h3 className="text-sm font-bold text-[#0F172A]">
+                    <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6] bg-white">
+                      <div className="flex items-center justify-between border-b border-[#E6E6E6] px-5 py-3.5">
+                        <h3 className="text-sm font-bold text-[#0C0C0C]">
                           Individual Cashier Shift Breakdown
                         </h3>
                         {selectedCashierId && (
@@ -2065,7 +2065,7 @@ function AdminDashboardInner() {
                         )}
                       </div>
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                        <thead className="border-b border-[#E6E6E6] bg-[#FAF9F6] text-[#5B5B5B]">
                           <tr>
                             <th className="px-4 py-3 font-semibold">Staff / Cashier</th>
                             <th className="px-4 py-3 font-semibold">Status</th>
@@ -2079,10 +2079,10 @@ function AdminDashboardInner() {
                             <th className="px-4 py-3 text-right font-semibold">Detail</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#F1F5F9]">
+                        <tbody className="divide-y divide-[#F5EBE2]">
                           {cashierSummaries.length === 0 ? (
                             <tr>
-                              <td colSpan={10} className="px-4 py-8 text-center text-[#64748B]">
+                              <td colSpan={10} className="px-4 py-8 text-center text-[#5B5B5B]">
                                 No cashier or admin accounts registered yet.
                               </td>
                             </tr>
@@ -2092,11 +2092,11 @@ function AdminDashboardInner() {
                               return (
                                 <tr
                                   key={cs.cashierId}
-                                  className={isSelected ? 'bg-pink-50/60' : 'hover:bg-[#F8FAFC]'}
+                                  className={isSelected ? 'bg-pink-50/60' : 'hover:bg-[#FAF9F6]'}
                                 >
                                   <td className="px-4 py-3">
-                                    <p className="font-bold text-[#0F172A]">{cs.cashierName}</p>
-                                    <p className="text-[#64748B]">
+                                    <p className="font-bold text-[#0C0C0C]">{cs.cashierName}</p>
+                                    <p className="text-[#5B5B5B]">
                                       {cs.cashierEmail} · {cs.role.toUpperCase()}
                                     </p>
                                   </td>
@@ -2124,10 +2124,10 @@ function AdminDashboardInner() {
                                   <td className="px-4 py-3 text-right tabular-nums">
                                     {formatCurrency(cs.splitTotalCents)}
                                   </td>
-                                  <td className="px-4 py-3 text-right tabular-nums text-[#64748B]">
+                                  <td className="px-4 py-3 text-right tabular-nums text-[#5B5B5B]">
                                     {formatCurrency(cs.totalDiscountsCents)}
                                   </td>
-                                  <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0F172A]">
+                                  <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0C0C0C]">
                                     {formatCurrency(cs.totalPosSalesCents)}
                                   </td>
                                   <td className="px-4 py-3 text-right">
@@ -2140,7 +2140,7 @@ function AdminDashboardInner() {
                                       className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ${
                                         isSelected
                                           ? 'bg-[#EE2D7A] text-white'
-                                          : 'border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#EE2D7A]'
+                                          : 'border border-[#DADADA] bg-white text-[#0C0C0C] hover:border-[#EE2D7A]'
                                       }`}
                                     >
                                       {isSelected ? 'Selected' : 'View Shift'}
@@ -2156,15 +2156,15 @@ function AdminDashboardInner() {
 
                     {/* Selected Cashier Detail Panel */}
                     {selectedCashierId && selectedCashierShift && (
-                      <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
+                      <div className="space-y-4 rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F5EBE2] pb-3">
                           <div>
-                            <h3 className="text-sm font-bold text-[#0F172A]">
+                            <h3 className="text-sm font-bold text-[#0C0C0C]">
                               {cashierSummaries.find((c) => c.cashierId === selectedCashierId)
                                 ?.cashierName ?? 'Cashier'}{' '}
                               — Shift Detail ({selectedCashierShift.date})
                             </h3>
-                            <p className="text-xs text-[#64748B]">
+                            <p className="text-xs text-[#5B5B5B]">
                               {selectedCashierShift.posOrdersCount} POS orders totaling{' '}
                               <strong className="text-[#EE2D7A]">
                                 {formatCurrency(selectedCashierShift.totalPosSalesCents)}
@@ -2177,7 +2177,7 @@ function AdminDashboardInner() {
                               setSelectedCashierId(null);
                               setSelectedCashierShift(null);
                             }}
-                            className="rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-[#64748B] hover:text-[#0F172A]"
+                            className="rounded-lg border border-[#E6E6E6] px-3 py-1.5 text-xs font-bold text-[#5B5B5B] hover:text-[#0C0C0C]"
                           >
                             Close Detail
                           </button>
@@ -2185,14 +2185,14 @@ function AdminDashboardInner() {
 
                         {!selectedCashierShift.recentPosOrders ||
                         selectedCashierShift.recentPosOrders.length === 0 ? (
-                          <p className="text-xs text-[#64748B]">
+                          <p className="text-xs text-[#5B5B5B]">
                             No POS receipts recorded for this staff member on{' '}
                             {selectedCashierShift.date}.
                           </p>
                         ) : (
                           <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs">
-                              <thead className="border-b border-[#E2E8F0] text-[#64748B]">
+                              <thead className="border-b border-[#E6E6E6] text-[#5B5B5B]">
                                 <tr>
                                   <th className="py-2 pr-3 font-semibold">Receipt #</th>
                                   <th className="py-2 pr-3 font-semibold">Time</th>
@@ -2202,31 +2202,31 @@ function AdminDashboardInner() {
                                   <th className="py-2 text-right font-semibold">Total</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-[#F1F5F9]">
+                              <tbody className="divide-y divide-[#F5EBE2]">
                                 {selectedCashierShift.recentPosOrders.map((ord) => (
                                   <tr
                                     key={ord.id}
                                     onClick={() => setSelectedOrder(ord)}
-                                    className="cursor-pointer hover:bg-[#F8FAFC]"
+                                    className="cursor-pointer hover:bg-[#FAF9F6]"
                                   >
-                                    <td className="py-2.5 pr-3 font-mono-tabular font-bold text-[#0F172A]">
+                                    <td className="py-2.5 pr-3 font-mono-tabular font-bold text-[#0C0C0C]">
                                       {ord.orderNumber}
                                     </td>
-                                    <td className="py-2.5 pr-3 text-[#64748B]">
+                                    <td className="py-2.5 pr-3 text-[#5B5B5B]">
                                       {new Date(ord.createdAt).toLocaleTimeString()}
                                     </td>
-                                    <td className="py-2.5 pr-3 text-[#0F172A]">
+                                    <td className="py-2.5 pr-3 text-[#0C0C0C]">
                                       {ord.customerName}
                                     </td>
-                                    <td className="py-2.5 pr-3 uppercase font-semibold text-[#475569]">
+                                    <td className="py-2.5 pr-3 uppercase font-semibold text-[#464646]">
                                       {ord.paymentMethod}
                                     </td>
-                                    <td className="py-2.5 pr-3 text-[#64748B]">
+                                    <td className="py-2.5 pr-3 text-[#5B5B5B]">
                                       {ord.items
                                         .map((i) => `${i.productName} ×${i.quantity}`)
                                         .join(', ')}
                                     </td>
-                                    <td className="py-2.5 text-right font-bold tabular-nums text-[#0F172A]">
+                                    <td className="py-2.5 text-right font-bold tabular-nums text-[#0C0C0C]">
                                       {formatCurrency(ord.totalCents)}
                                     </td>
                                   </tr>
@@ -2243,12 +2243,12 @@ function AdminDashboardInner() {
                 {/* SUB-TAB 2: CUMULATIVE SUMMARY */}
                 {shiftSubTab === 'cumulative' && (
                   <div className="space-y-6">
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E6E6E6] bg-white p-4">
                       <div>
-                        <h2 className="text-base font-bold text-[#0F172A]">
+                        <h2 className="text-base font-bold text-[#0C0C0C]">
                           Cumulative Store &amp; Cashier Totals (All Time)
                         </h2>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#5B5B5B]">
                           All-time cumulative revenue, tender totals, and staff lifetime shift
                           performance across POS and online storefront.
                         </p>
@@ -2257,73 +2257,73 @@ function AdminDashboardInner() {
                         type="button"
                         disabled={loadingCumulative}
                         onClick={() => loadCumulativeSummaries(selectedCumulativeCashierId)}
-                        className="rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+                        className="rounded-xl bg-[#0C0C0C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
                       >
                         {loadingCumulative ? 'Refreshing...' : 'Refresh Cumulative'}
                       </button>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">
                           Cumulative POS Sales
                         </p>
                         <p className="mt-2 text-2xl font-bold text-[#EE2D7A] tabular-nums">
                           {formatCurrency(cumulativeOverall?.totalPosSalesCents ?? 0)}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           {cumulativeOverall?.posOrdersCount ?? 0} total POS sales
                         </p>
                       </div>
 
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">
                           Cumulative Cash + MoMo
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                        <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                           {formatCurrency(
                             (cumulativeOverall?.cashTotalCents ?? 0) +
                               (cumulativeOverall?.momoTotalCents ?? 0)
                           )}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           Cash {formatCurrency(cumulativeOverall?.cashTotalCents ?? 0)} · MoMo{' '}
                           {formatCurrency(cumulativeOverall?.momoTotalCents ?? 0)}
                         </p>
                       </div>
 
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">
                           Cumulative Card + Split
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                        <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                           {formatCurrency(
                             (cumulativeOverall?.cardTotalCents ?? 0) +
                               (cumulativeOverall?.splitTotalCents ?? 0)
                           )}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           Total Discounts{' '}
                           {formatCurrency(cumulativeOverall?.totalDiscountsCents ?? 0)}
                         </p>
                       </div>
 
-                      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <p className="text-xs font-semibold text-[#64748B]">
+                      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <p className="text-xs font-semibold text-[#5B5B5B]">
                           Cumulative Online Revenue
                         </p>
-                        <p className="mt-2 text-2xl font-bold text-[#0F172A] tabular-nums">
+                        <p className="mt-2 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                           {formatCurrency(cumulativeOverall?.onlineRevenueCents ?? 0)}
                         </p>
-                        <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+                        <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                           {cumulativeOverall?.onlineOrdersCount ?? 0} online orders
                         </p>
                       </div>
                     </div>
 
-                    <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white">
-                      <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
-                        <h3 className="text-sm font-bold text-[#0F172A]">
+                    <div className="overflow-x-auto rounded-2xl border border-[#E6E6E6] bg-white">
+                      <div className="flex items-center justify-between border-b border-[#E6E6E6] px-5 py-3.5">
+                        <h3 className="text-sm font-bold text-[#0C0C0C]">
                           Cumulative Cashier Performance Breakdown
                         </h3>
                         {selectedCumulativeCashierId && (
@@ -2340,7 +2340,7 @@ function AdminDashboardInner() {
                         )}
                       </div>
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                        <thead className="border-b border-[#E6E6E6] bg-[#FAF9F6] text-[#5B5B5B]">
                           <tr>
                             <th className="px-4 py-3 font-semibold">Staff / Cashier</th>
                             <th className="px-4 py-3 text-right font-semibold">Orders</th>
@@ -2353,10 +2353,10 @@ function AdminDashboardInner() {
                             <th className="px-4 py-3 text-right font-semibold">History</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#F1F5F9]">
+                        <tbody className="divide-y divide-[#F5EBE2]">
                           {cumulativeCashiers.length === 0 ? (
                             <tr>
-                              <td colSpan={9} className="px-4 py-8 text-center text-[#64748B]">
+                              <td colSpan={9} className="px-4 py-8 text-center text-[#5B5B5B]">
                                 Loading cumulative cashier metrics...
                               </td>
                             </tr>
@@ -2366,11 +2366,11 @@ function AdminDashboardInner() {
                               return (
                                 <tr
                                   key={cs.cashierId}
-                                  className={isSelected ? 'bg-pink-50/60' : 'hover:bg-[#F8FAFC]'}
+                                  className={isSelected ? 'bg-pink-50/60' : 'hover:bg-[#FAF9F6]'}
                                 >
                                   <td className="px-4 py-3">
-                                    <p className="font-bold text-[#0F172A]">{cs.cashierName}</p>
-                                    <p className="text-[#64748B]">
+                                    <p className="font-bold text-[#0C0C0C]">{cs.cashierName}</p>
+                                    <p className="text-[#5B5B5B]">
                                       {cs.cashierEmail} · {cs.role.toUpperCase()}
                                     </p>
                                   </td>
@@ -2389,10 +2389,10 @@ function AdminDashboardInner() {
                                   <td className="px-4 py-3 text-right tabular-nums">
                                     {formatCurrency(cs.splitTotalCents)}
                                   </td>
-                                  <td className="px-4 py-3 text-right tabular-nums text-[#64748B]">
+                                  <td className="px-4 py-3 text-right tabular-nums text-[#5B5B5B]">
                                     {formatCurrency(cs.totalDiscountsCents)}
                                   </td>
-                                  <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0F172A]">
+                                  <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0C0C0C]">
                                     {formatCurrency(cs.totalPosSalesCents)}
                                   </td>
                                   <td className="px-4 py-3 text-right">
@@ -2405,7 +2405,7 @@ function AdminDashboardInner() {
                                       className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ${
                                         isSelected
                                           ? 'bg-[#EE2D7A] text-white'
-                                          : 'border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#EE2D7A]'
+                                          : 'border border-[#DADADA] bg-white text-[#0C0C0C] hover:border-[#EE2D7A]'
                                       }`}
                                     >
                                       {isSelected ? 'Selected' : 'View Receipts'}
@@ -2420,16 +2420,16 @@ function AdminDashboardInner() {
                     </div>
 
                     {selectedCumulativeCashierId && selectedCumulativeShift && (
-                      <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
+                      <div className="space-y-4 rounded-2xl border border-[#E6E6E6] bg-white p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F5EBE2] pb-3">
                           <div>
-                            <h3 className="text-sm font-bold text-[#0F172A]">
+                            <h3 className="text-sm font-bold text-[#0C0C0C]">
                               {cumulativeCashiers.find(
                                 (c) => c.cashierId === selectedCumulativeCashierId
                               )?.cashierName ?? 'Cashier'}{' '}
                               — All-Time POS Receipts
                             </h3>
-                            <p className="text-xs text-[#64748B]">
+                            <p className="text-xs text-[#5B5B5B]">
                               Click any receipt row to open details or print.
                             </p>
                           </div>
@@ -2439,7 +2439,7 @@ function AdminDashboardInner() {
                               setSelectedCumulativeCashierId(null);
                               setSelectedCumulativeShift(null);
                             }}
-                            className="rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-bold text-[#64748B] hover:text-[#0F172A]"
+                            className="rounded-lg border border-[#E6E6E6] px-3 py-1.5 text-xs font-bold text-[#5B5B5B] hover:text-[#0C0C0C]"
                           >
                             Close Detail
                           </button>
@@ -2447,13 +2447,13 @@ function AdminDashboardInner() {
 
                         {!selectedCumulativeShift.recentPosOrders ||
                         selectedCumulativeShift.recentPosOrders.length === 0 ? (
-                          <p className="text-xs text-[#64748B]">
+                          <p className="text-xs text-[#5B5B5B]">
                             No cumulative POS receipts recorded for this staff member.
                           </p>
                         ) : (
                           <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs">
-                              <thead className="border-b border-[#E2E8F0] text-[#64748B]">
+                              <thead className="border-b border-[#E6E6E6] text-[#5B5B5B]">
                                 <tr>
                                   <th className="py-2 pr-3 font-semibold">Receipt #</th>
                                   <th className="py-2 pr-3 font-semibold">Date &amp; Time</th>
@@ -2462,26 +2462,26 @@ function AdminDashboardInner() {
                                   <th className="py-2 text-right font-semibold">Total</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-[#F1F5F9]">
+                              <tbody className="divide-y divide-[#F5EBE2]">
                                 {selectedCumulativeShift.recentPosOrders.map((ord) => (
                                   <tr
                                     key={ord.id}
                                     onClick={() => setSelectedOrder(ord)}
-                                    className="cursor-pointer hover:bg-[#F8FAFC]"
+                                    className="cursor-pointer hover:bg-[#FAF9F6]"
                                   >
-                                    <td className="py-2.5 pr-3 font-mono-tabular font-bold text-[#0F172A]">
+                                    <td className="py-2.5 pr-3 font-mono-tabular font-bold text-[#0C0C0C]">
                                       {ord.orderNumber}
                                     </td>
-                                    <td className="py-2.5 pr-3 text-[#64748B]">
+                                    <td className="py-2.5 pr-3 text-[#5B5B5B]">
                                       {new Date(ord.createdAt).toLocaleString()}
                                     </td>
-                                    <td className="py-2.5 pr-3 text-[#0F172A]">
+                                    <td className="py-2.5 pr-3 text-[#0C0C0C]">
                                       {ord.customerName}
                                     </td>
-                                    <td className="py-2.5 pr-3 uppercase font-semibold text-[#475569]">
+                                    <td className="py-2.5 pr-3 uppercase font-semibold text-[#464646]">
                                       {ord.paymentMethod}
                                     </td>
-                                    <td className="py-2.5 text-right font-bold tabular-nums text-[#0F172A]">
+                                    <td className="py-2.5 text-right font-bold tabular-nums text-[#0C0C0C]">
                                       {formatCurrency(ord.totalCents)}
                                     </td>
                                   </tr>
@@ -2538,18 +2538,18 @@ function AdminDashboardInner() {
             {/* STAFF / USER ACCOUNTS TAB */}
             {tab === 'staff' && (
               <div className="grid gap-6 lg:grid-cols-12">
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 lg:col-span-4 h-fit">
+                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 lg:col-span-4 h-fit">
                   <div className="flex items-center gap-2">
                     <UserPlus className="h-4 w-4 text-[#EE2D7A]" />
-                    <h2 className="text-base font-bold text-[#0F172A]">Create Cashier Login</h2>
+                    <h2 className="text-base font-bold text-[#0C0C0C]">Create Cashier Login</h2>
                   </div>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs text-[#5B5B5B]">
                     Cashier accounts operate the In-Store Mini POS register and inspect their own
                     shift summary.
                   </p>
                   <form onSubmit={handleCreateCashier} className="mt-4 space-y-4">
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#475569]">
+                      <label className="mb-1 block text-xs font-bold text-[#464646]">
                         Cashier Full Name
                       </label>
                       <input
@@ -2559,11 +2559,11 @@ function AdminDashboardInner() {
                         value={cashierForm.name}
                         onChange={(e) => setCashierForm({ ...cashierForm, name: e.target.value })}
                         placeholder="Ama Mensah"
-                        className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm"
+                        className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#475569]">
+                      <label className="mb-1 block text-xs font-bold text-[#464646]">
                         Cashier Email
                       </label>
                       <input
@@ -2572,11 +2572,11 @@ function AdminDashboardInner() {
                         value={cashierForm.email}
                         onChange={(e) => setCashierForm({ ...cashierForm, email: e.target.value })}
                         placeholder="ama.pos@beauten.store"
-                        className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm"
+                        className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#475569]">
+                      <label className="mb-1 block text-xs font-bold text-[#464646]">
                         Initial Password
                       </label>
                       <input
@@ -2588,42 +2588,42 @@ function AdminDashboardInner() {
                           setCashierForm({ ...cashierForm, password: e.target.value })
                         }
                         placeholder="Minimum 6 characters"
-                        className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm"
+                        className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2 text-sm"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={creatingCashier}
-                      className="w-full rounded-xl bg-[#0F172A] py-2.5 text-sm font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+                      className="w-full rounded-xl bg-[#0C0C0C] py-2.5 text-sm font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
                     >
                       {creatingCashier ? 'Creating Cashier...' : 'Create Cashier Account'}
                     </button>
                   </form>
                 </div>
 
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 lg:col-span-8 space-y-4">
+                <div className="rounded-2xl border border-[#E6E6E6] bg-white p-6 lg:col-span-8 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="text-base font-bold text-[#0F172A]">
+                      <h2 className="text-base font-bold text-[#0C0C0C]">
                         User & Cashier Account Management
                       </h2>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-[#5B5B5B]">
                         Edit profile details, switch roles, reset passwords, or enable/disable
                         access.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <div className="relative min-w-[200px]">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5B5B5B]" />
                         <input
                           type="search"
                           value={userSearch}
                           onChange={(e) => setUserSearch(e.target.value)}
                           placeholder="Search name or email..."
-                          className="w-full rounded-xl border border-[#CBD5E1] py-1.5 pl-8 pr-3 text-xs focus:border-[#EE2D7A] focus:outline-none"
+                          className="w-full rounded-xl border border-[#DADADA] py-1.5 pl-8 pr-3 text-xs focus:border-[#EE2D7A] focus:outline-none"
                         />
                       </div>
-                      <div className="flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+                      <div className="flex items-center gap-1 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-1">
                         {(['all', 'cashier', 'admin', 'customer'] as const).map((roleOpt) => (
                           <button
                             key={roleOpt}
@@ -2631,8 +2631,8 @@ function AdminDashboardInner() {
                             onClick={() => setUserRoleFilter(roleOpt)}
                             className={`rounded-lg px-2.5 py-1 text-xs font-bold capitalize transition-colors ${
                               userRoleFilter === roleOpt
-                                ? 'bg-[#0F172A] text-white'
-                                : 'text-[#64748B] hover:text-[#0F172A]'
+                                ? 'bg-[#0C0C0C] text-white'
+                                : 'text-[#5B5B5B] hover:text-[#0C0C0C]'
                             }`}
                           >
                             {roleOpt}
@@ -2644,7 +2644,7 @@ function AdminDashboardInner() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                      <thead className="border-b border-[#E6E6E6] bg-[#FAF9F6] text-[#5B5B5B]">
                         <tr>
                           <th className="px-3 py-2.5 font-semibold">User</th>
                           <th className="px-3 py-2.5 font-semibold">Phone</th>
@@ -2653,10 +2653,10 @@ function AdminDashboardInner() {
                           <th className="px-3 py-2.5 text-right font-semibold">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F1F5F9]">
+                      <tbody className="divide-y divide-[#F5EBE2]">
                         {filteredUsers.length === 0 ? (
                           <tr>
-                            <td colSpan={5} className="px-3 py-8 text-center text-[#64748B]">
+                            <td colSpan={5} className="px-3 py-8 text-center text-[#5B5B5B]">
                               No user accounts match your filter.
                             </td>
                           </tr>
@@ -2667,11 +2667,11 @@ function AdminDashboardInner() {
                               <tr
                                 key={account.id}
                                 className={
-                                  account.active ? 'hover:bg-[#F8FAFC]' : 'bg-slate-50 opacity-85'
+                                  account.active ? 'hover:bg-[#FAF9F6]' : 'bg-slate-50 opacity-85'
                                 }
                               >
                                 <td className="px-3 py-3">
-                                  <p className="font-bold text-[#0F172A]">
+                                  <p className="font-bold text-[#0C0C0C]">
                                     {account.name}{' '}
                                     {isSelf && (
                                       <span className="text-[11px] font-semibold text-[#EE2D7A]">
@@ -2679,12 +2679,12 @@ function AdminDashboardInner() {
                                       </span>
                                     )}
                                   </p>
-                                  <p className="text-[#64748B]">{account.email}</p>
+                                  <p className="text-[#5B5B5B]">{account.email}</p>
                                 </td>
-                                <td className="px-3 py-3 text-[#475569]">
+                                <td className="px-3 py-3 text-[#464646]">
                                   {account.phone || '—'}
                                 </td>
-                                <td className="px-3 py-3 uppercase font-bold text-[#0F172A]">
+                                <td className="px-3 py-3 uppercase font-bold text-[#0C0C0C]">
                                   {account.role}
                                 </td>
                                 <td className="px-3 py-3">
@@ -2701,7 +2701,7 @@ function AdminDashboardInner() {
                                     <button
                                       type="button"
                                       onClick={() => openEditUserModal(account)}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                                     >
                                       <Edit3 className="h-3.5 w-3.5" />
                                       <span>Edit</span>
@@ -2744,8 +2744,8 @@ function AdminDashboardInner() {
       {showProductModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h2 className="text-lg font-bold text-[#0F172A]">Add New Product & Shade Variant</h2>
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
+              <h2 className="text-lg font-bold text-[#0C0C0C]">Add New Product & Shade Variant</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -2753,7 +2753,7 @@ function AdminDashboardInner() {
                   setShowProductModal(false);
                 }}
               >
-                <X className="h-5 w-5 text-[#64748B]" />
+                <X className="h-5 w-5 text-[#5B5B5B]" />
               </button>
             </div>
 
@@ -2763,34 +2763,34 @@ function AdminDashboardInner() {
               className="mt-4 grid gap-4 sm:grid-cols-2"
             >
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Product Name</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Product Name</label>
                 <input
                   type="text"
                   required
                   value={newProd.name}
                   onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
                   placeholder="Velvet Rose Cheek Tint"
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Brand</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Brand</label>
                 <input
                   type="text"
                   required
                   value={newProd.brand}
                   onChange={(e) => setNewProd({ ...newProd, brand: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Category</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Category</label>
                 <select
                   value={newProd.categorySlug}
                   onChange={(e) => setNewProd({ ...newProd, categorySlug: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.slug}>
@@ -2801,39 +2801,39 @@ function AdminDashboardInner() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Description</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Description</label>
                 <textarea
                   rows={2}
                   required
                   value={newProd.description}
                   onChange={(e) => setNewProd({ ...newProd, description: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Shade Name</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Shade Name</label>
                 <input
                   type="text"
                   required
                   value={newProd.shadeName}
                   onChange={(e) => setNewProd({ ...newProd, shadeName: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Shade Hex</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Shade Hex</label>
                 <input
                   type="color"
                   value={newProd.shadeHex}
                   onChange={(e) => setNewProd({ ...newProd, shadeHex: e.target.value })}
-                  className="h-10 w-full rounded-xl border border-[#CBD5E1] p-1"
+                  className="h-10 w-full rounded-xl border border-[#DADADA] p-1"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Price (GH₵)</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Price (GH₵)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -2841,12 +2841,12 @@ function AdminDashboardInner() {
                   required
                   value={newProd.priceDollars}
                   onChange={(e) => setNewProd({ ...newProd, priceDollars: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm tabular-nums"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">
+                <label className="mb-1 block text-xs font-bold text-[#464646]">
                   Opening Stock
                 </label>
                 <input
@@ -2855,31 +2855,31 @@ function AdminDashboardInner() {
                   required
                   value={newProd.stock}
                   onChange={(e) => setNewProd({ ...newProd, stock: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm tabular-nums"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm tabular-nums"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">SKU</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">SKU</label>
                 <input
                   type="text"
                   required
                   value={newProd.sku}
                   onChange={(e) => setNewProd({ ...newProd, sku: e.target.value.toUpperCase() })}
                   placeholder="BT-CHK-001"
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-mono-tabular"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm font-mono-tabular"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Barcode (EAN)</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Barcode (EAN)</label>
                 <input
                   type="text"
                   required
                   value={newProd.barcode}
                   onChange={(e) => setNewProd({ ...newProd, barcode: e.target.value })}
                   placeholder="8901001000998"
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm font-mono-tabular"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm font-mono-tabular"
                 />
               </div>
 
@@ -2900,14 +2900,14 @@ function AdminDashboardInner() {
                     setProductModalError(null);
                     setShowProductModal(false);
                   }}
-                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#64748B]"
+                  className="rounded-xl border border-[#E6E6E6] px-4 py-2 text-xs font-bold text-[#5B5B5B]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingProduct}
-                  className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                 >
                   {creatingProduct ? 'Saving...' : 'Save Product'}
                 </button>
@@ -2921,12 +2921,12 @@ function AdminDashboardInner() {
       {showBulkImportModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
               <div>
-                <h2 className="text-lg font-bold text-[#0F172A]">
+                <h2 className="text-lg font-bold text-[#0C0C0C]">
                   Bulk Import Products (CSV / Excel)
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#5B5B5B]">
                   Upload a .csv or .xlsx spreadsheet to add multiple products and SKUs at once.
                 </p>
               </div>
@@ -2935,17 +2935,17 @@ function AdminDashboardInner() {
                 onClick={() => setShowBulkImportModal(false)}
                 aria-label="Close bulk import modal"
               >
-                <X className="h-5 w-5 text-[#64748B]" />
+                <X className="h-5 w-5 text-[#5B5B5B]" />
               </button>
             </div>
 
-            <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="mt-4 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold text-[#0F172A]">
+                  <p className="text-xs font-bold text-[#0C0C0C]">
                     Need the column layout? Download a sample template
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#64748B]">
+                  <p className="mt-0.5 text-[11px] text-[#5B5B5B]">
                     Columns: name, brand, categorySlug, description, shadeName, shadeHex,
                     sizeLabel, price (GH₵), stock, sku, barcode, imageUrl
                   </p>
@@ -2955,7 +2955,7 @@ function AdminDashboardInner() {
                     type="button"
                     disabled={downloadingTemplate !== null}
                     onClick={() => handleDownloadProductTemplate('csv')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>{downloadingTemplate === 'csv' ? 'Preparing...' : 'CSV Template'}</span>
@@ -2964,7 +2964,7 @@ function AdminDashboardInner() {
                     type="button"
                     disabled={downloadingTemplate !== null}
                     onClick={() => handleDownloadProductTemplate('xlsx')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" />
                     <span>
@@ -2977,7 +2977,7 @@ function AdminDashboardInner() {
 
             <form onSubmit={handleBulkImportSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-[#475569]">
+                <label className="mb-1.5 block text-xs font-bold text-[#464646]">
                   Select Spreadsheet (.csv or .xlsx, max 5 MB / 1,000 rows)
                 </label>
                 <input
@@ -2988,10 +2988,10 @@ function AdminDashboardInner() {
                     setBulkImportFile(picked);
                     setBulkImportError(null);
                   }}
-                  className="block w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-xs text-[#0F172A] file:mr-3 file:rounded-lg file:border-0 file:bg-[#0F172A] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#EE2D7A]"
+                  className="block w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2.5 text-xs text-[#0C0C0C] file:mr-3 file:rounded-lg file:border-0 file:bg-[#0C0C0C] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#EE2D7A]"
                 />
                 {bulkImportFile && (
-                  <p className="mt-1.5 text-xs text-[#475569]">
+                  <p className="mt-1.5 text-xs text-[#464646]">
                     Selected: <strong>{bulkImportFile.name}</strong> (
                     {(bulkImportFile.size / 1024).toFixed(1)} KB)
                   </p>
@@ -3005,9 +3005,9 @@ function AdminDashboardInner() {
               )}
 
               {bulkImportResult && (
-                <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <div className="space-y-3 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4">
                   <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
-                    <span className="text-[#0F172A]">
+                    <span className="text-[#0C0C0C]">
                       Rows processed: {bulkImportResult.totalRows}
                     </span>
                     <span className="text-emerald-700">
@@ -3025,10 +3025,10 @@ function AdminDashboardInner() {
                       <p className="mb-2 text-[11px] font-bold uppercase text-red-700">
                         Row Validation Issues
                       </p>
-                      <ul className="space-y-1.5 text-xs text-[#475569]">
+                      <ul className="space-y-1.5 text-xs text-[#464646]">
                         {bulkImportResult.errors.map((errItem, idx) => (
                           <li key={`${errItem.row}-${idx}`}>
-                            <strong className="text-[#0F172A]">Row {errItem.row}</strong>
+                            <strong className="text-[#0C0C0C]">Row {errItem.row}</strong>
                             {errItem.sku ? ` (${errItem.sku})` : ''}
                             {errItem.name ? ` — ${errItem.name}` : ''}: {errItem.error}
                           </li>
@@ -3043,14 +3043,14 @@ function AdminDashboardInner() {
                 <button
                   type="button"
                   onClick={() => setShowBulkImportModal(false)}
-                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#64748B]"
+                  className="rounded-xl border border-[#E6E6E6] px-4 py-2 text-xs font-bold text-[#5B5B5B]"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
                   disabled={importingBulk || !bulkImportFile}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   <span>{importingBulk ? 'Importing Products...' : 'Upload & Import Products'}</span>
@@ -3065,8 +3065,8 @@ function AdminDashboardInner() {
       {editingProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h2 className="text-lg font-bold text-[#0F172A]">Edit Product Details</h2>
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
+              <h2 className="text-lg font-bold text-[#0C0C0C]">Edit Product Details</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -3074,7 +3074,7 @@ function AdminDashboardInner() {
                   setEditingProduct(null);
                 }}
               >
-                <X className="h-5 w-5 text-[#64748B]" />
+                <X className="h-5 w-5 text-[#5B5B5B]" />
               </button>
             </div>
 
@@ -3084,36 +3084,36 @@ function AdminDashboardInner() {
               className="mt-4 grid gap-4 sm:grid-cols-2"
             >
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Product Name</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Product Name</label>
                 <input
                   type="text"
                   required
                   minLength={2}
                   value={editProdForm.name}
                   onChange={(e) => setEditProdForm({ ...editProdForm, name: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Brand</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Brand</label>
                 <input
                   type="text"
                   required
                   value={editProdForm.brand}
                   onChange={(e) => setEditProdForm({ ...editProdForm, brand: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Category</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Category</label>
                 <select
                   value={editProdForm.categorySlug}
                   onChange={(e) =>
                     setEditProdForm({ ...editProdForm, categorySlug: e.target.value })
                   }
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.slug}>
@@ -3124,17 +3124,17 @@ function AdminDashboardInner() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Image URL</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Image URL</label>
                 <input
                   type="text"
                   value={editProdForm.imageUrl}
                   onChange={(e) => setEditProdForm({ ...editProdForm, imageUrl: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Description</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Description</label>
                 <textarea
                   rows={3}
                   required
@@ -3143,23 +3143,23 @@ function AdminDashboardInner() {
                   onChange={(e) =>
                     setEditProdForm({ ...editProdForm, description: e.target.value })
                   }
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Ingredients</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Ingredients</label>
                 <textarea
                   rows={2}
                   value={editProdForm.ingredients}
                   onChange={(e) =>
                     setEditProdForm({ ...editProdForm, ingredients: e.target.value })
                   }
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
-              <div className="sm:col-span-2 grid grid-cols-2 gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs font-semibold text-[#0F172A]">
+              <div className="sm:col-span-2 grid grid-cols-2 gap-3 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-3 text-xs font-semibold text-[#0C0C0C]">
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -3221,14 +3221,14 @@ function AdminDashboardInner() {
                     setEditProductError(null);
                     setEditingProduct(null);
                   }}
-                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#64748B]"
+                  className="rounded-xl border border-[#E6E6E6] px-4 py-2 text-xs font-bold text-[#5B5B5B]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingProduct}
-                  className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                 >
                   {savingProduct ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -3242,8 +3242,8 @@ function AdminDashboardInner() {
       {editingUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h2 className="text-lg font-bold text-[#0F172A]">Edit Account</h2>
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
+              <h2 className="text-lg font-bold text-[#0C0C0C]">Edit Account</h2>
               <button
                 type="button"
                 onClick={() => {
@@ -3251,7 +3251,7 @@ function AdminDashboardInner() {
                   setEditingUser(null);
                 }}
               >
-                <X className="h-5 w-5 text-[#64748B]" />
+                <X className="h-5 w-5 text-[#5B5B5B]" />
               </button>
             </div>
 
@@ -3267,41 +3267,41 @@ function AdminDashboardInner() {
 
             <form onSubmit={handleSaveEditedUser} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Full Name</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Full Name</label>
                 <input
                   type="text"
                   required
                   minLength={2}
                   value={editUserForm.name}
                   onChange={(e) => setEditUserForm({ ...editUserForm, name: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Email</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Email</label>
                 <input
                   type="email"
                   required
                   value={editUserForm.email}
                   onChange={(e) => setEditUserForm({ ...editUserForm, email: e.target.value })}
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Phone</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Phone</label>
                 <input
                   type="text"
                   value={editUserForm.phone}
                   onChange={(e) => setEditUserForm({ ...editUserForm, phone: e.target.value })}
                   placeholder="+233..."
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">Role</label>
+                <label className="mb-1 block text-xs font-bold text-[#464646]">Role</label>
                 <select
                   value={editUserForm.role}
                   disabled={editingUser.id === user?.id}
@@ -3311,7 +3311,7 @@ function AdminDashboardInner() {
                       role: e.target.value as 'customer' | 'cashier' | 'admin',
                     })
                   }
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm disabled:bg-slate-100"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm disabled:bg-slate-100"
                 >
                   <option value="cashier">Cashier</option>
                   <option value="admin">Admin</option>
@@ -3320,7 +3320,7 @@ function AdminDashboardInner() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#475569]">
+                <label className="mb-1 block text-xs font-bold text-[#464646]">
                   New Password (optional)
                 </label>
                 <input
@@ -3329,11 +3329,11 @@ function AdminDashboardInner() {
                   value={editUserForm.password}
                   onChange={(e) => setEditUserForm({ ...editUserForm, password: e.target.value })}
                   placeholder="Leave blank to keep existing password"
-                  className="w-full rounded-xl border border-[#CBD5E1] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-sm"
                 />
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#0C0C0C]">
                 <input
                   type="checkbox"
                   disabled={editingUser.id === user?.id}
@@ -3348,14 +3348,14 @@ function AdminDashboardInner() {
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}
-                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#64748B]"
+                  className="rounded-xl border border-[#E6E6E6] px-4 py-2 text-xs font-bold text-[#5B5B5B]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingUser}
-                  className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0F172A] disabled:opacity-50"
+                  className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-xs font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                 >
                   {savingUser ? 'Saving...' : 'Save Account'}
                 </button>
