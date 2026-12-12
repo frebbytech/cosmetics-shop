@@ -5,7 +5,7 @@ import {
   SEED_PROMO_CODES,
   SEED_REVIEWS,
 } from '../data/catalog';
-import { getDb, isDatabaseConfigured } from '../db/index';
+import { assertMemoryFallbackAllowed, getDb, isDatabaseConfigured } from '../db/index';
 import {
   adminAlerts,
   categories,
@@ -257,6 +257,7 @@ function buildFallbackTrackingEvent(order: {
 }
 
 function getMemoryStore(): MemoryStore {
+  assertMemoryFallbackAllowed();
   if (!global._beautenMemoryStore) {
     global._beautenMemoryStore = createInitialMemoryStore();
   }
@@ -2683,6 +2684,7 @@ export async function getStockHistory(opts?: {
   limit?: number;
 }): Promise<StockMovementDTO[]> {
   const limit = Math.min(200, Math.max(1, opts?.limit ?? 50));
+  assertMemoryFallbackAllowed();
   if (!isDatabaseConfigured()) return [];
   const db = await ensureSeededDb();
   if (!db) return [];
