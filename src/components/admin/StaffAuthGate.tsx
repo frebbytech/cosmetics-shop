@@ -127,7 +127,7 @@ export function StaffAuthGate({
     <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] px-4 py-12 font-sans-ui">
       <div className="w-full max-w-md rounded-2xl border border-[#E6E6E6] bg-white p-8 shadow-sm">
         <div className="flex items-center justify-between">
-          <img
+          <img loading="lazy" decoding="async"
             src="/assets/imgs/logo/logo.png"
             alt="BeauTen"
             className="h-8 w-auto object-contain"

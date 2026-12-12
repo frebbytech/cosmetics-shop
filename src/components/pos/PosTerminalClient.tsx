@@ -327,7 +327,7 @@ function PosTerminalInner() {
       <header className="no-print sticky top-0 z-20 shrink-0 border-b border-[#E6E6E6] bg-white lg:static">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
-            <img
+            <img loading="lazy" decoding="async"
               src="/assets/imgs/logo/logo.png"
               alt="BeauTen"
               className="h-7 w-auto object-contain"
@@ -483,7 +483,7 @@ function PosTerminalInner() {
                       }}
                       className="flex items-start gap-3 rounded-2xl border border-[#E6E6E6] bg-white p-3.5 text-left transition-all hover:border-[#EE2D7A] hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={product.imageUrl}
                         alt={product.name}
                         className="h-16 w-16 shrink-0 rounded-xl object-cover border border-[#E6E6E6]"

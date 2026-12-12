@@ -87,9 +87,9 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
             </Reveal>
           </div>
         </div>
-        <img src="/assets/imgs/hero/hero-shape1_1.png" alt="" aria-hidden="true" className="pointer-events-none absolute -top-[16%] left-0 -z-10 hidden md:block" />
-        <img src="/assets/imgs/hero/hero-shape1_2.png" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 -z-10 hidden md:block" />
-        <img src="/assets/imgs/hero/hero-shape1_3.png" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[15%] right-0 -z-10 hidden lg:block" />
+        <img loading="lazy" decoding="async" src="/assets/imgs/hero/hero-shape1_1.png" alt="" aria-hidden="true" className="pointer-events-none absolute -top-[16%] left-0 -z-10 hidden md:block" />
+        <img loading="lazy" decoding="async" src="/assets/imgs/hero/hero-shape1_2.png" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 -z-10 hidden md:block" />
+        <img loading="lazy" decoding="async" src="/assets/imgs/hero/hero-shape1_3.png" alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[15%] right-0 -z-10 hidden lg:block" />
       </section>
 
       {/* Categories */}
@@ -103,7 +103,7 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             <Reveal animation="fadeInRight" delay={0.2} className="md:col-span-3">
               <Link href={`/shop/${categories[2]?.slug ?? 'eye-brow-essentials'}`} className="category1-item block h-full min-h-[340px]">
-                <img src="/assets/imgs/category/category-thumb1_1.jpg" alt="" referrerPolicy="no-referrer" />
+                <img loading="lazy" decoding="async" src="/assets/imgs/category/category-thumb1_1.jpg" alt="" referrerPolicy="no-referrer" />
                 <div className="absolute right-6 top-6 text-right max-md:right-4 max-md:top-4">
                   <p className="category1-item__desc">Professional</p>
                   <h3 className="category1-item__title">Eye &amp; brow</h3>
@@ -113,7 +113,7 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
 
             <Reveal animation="fadeInRight" delay={0.3} className="md:col-span-6">
               <div className="category1-item h-full min-h-[340px]">
-                <img src="/assets/imgs/category/category-thumb1_2.jpg" alt="" referrerPolicy="no-referrer" />
+                <img loading="lazy" decoding="async" src="/assets/imgs/category/category-thumb1_2.jpg" alt="" referrerPolicy="no-referrer" />
                 <span className="category1-item__offer">20% off</span>
                 <div className="absolute left-1/2 top-6 w-[280px] max-xl:w-[220px] max-sm:left-[25%] max-sm:w-[180px]">
                   <p className="category1-item__desc">Makeup</p>
@@ -130,7 +130,7 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
 
             <Reveal animation="fadeInRight" delay={0.5} className="md:col-span-3">
               <Link href={`/shop/${categories[0]?.slug ?? 'lipsticks-balms'}`} className="category1-item block h-full min-h-[340px]">
-                <img src="/assets/imgs/category/category-thumb1_3.jpg" alt="" referrerPolicy="no-referrer" />
+                <img loading="lazy" decoding="async" src="/assets/imgs/category/category-thumb1_3.jpg" alt="" referrerPolicy="no-referrer" />
                 <div className="absolute left-6 top-6 max-md:left-4 max-md:top-4">
                   <p className="category1-item__desc">Velvet finish</p>
                   <h3 className="category1-item__title">Lipsticks &amp; blush</h3>
@@ -243,7 +243,7 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
               <Reveal key={item.title} delay={[0.3, 0.5, 0.7][i]}>
                 <div className="cta1-card h-full">
                   <div className="cta1-card__icon">
-                    <img src={item.icon} alt="" className="h-9 w-9 object-contain" referrerPolicy="no-referrer" />
+                    <img loading="lazy" decoding="async" src={item.icon} alt="" className="h-9 w-9 object-contain" referrerPolicy="no-referrer" />
                   </div>
                   <h3 className="cta1-card__title">{item.title}</h3>
                   <p className="cta1-card__subtitle">{item.desc}</p>
@@ -274,11 +274,11 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
                   </div>
                 ) : (
                   <div className="testimonial1-card light-card">
-                    <img src={t.productImage} alt="" className="pointer-events-none absolute bottom-5 right-5 w-40 rotate-[15deg] opacity-10" referrerPolicy="no-referrer" />
+                    <img loading="lazy" decoding="async" src={t.productImage} alt="" className="pointer-events-none absolute bottom-5 right-5 w-40 rotate-[15deg] opacity-10" referrerPolicy="no-referrer" />
                     <Quote className="mb-4 h-8 w-8 text-[#EE2D7A]" aria-hidden="true" />
                     <p className="mb-6 text-base leading-relaxed text-[#0C0C0C]">&ldquo;{t.quote}&rdquo;</p>
                     <div className="flex items-center gap-3">
-                      <img src={t.avatar} alt="" className="h-[50px] w-[50px] rounded-full object-cover" referrerPolicy="no-referrer" />
+                      <img loading="lazy" decoding="async" src={t.avatar} alt="" className="h-[50px] w-[50px] rounded-full object-cover" referrerPolicy="no-referrer" />
                       <div>
                         <p className="font-display text-lg font-bold">{t.name}</p>
                         <p className="text-sm text-[#5B5B5B]">{t.role}</p>
@@ -312,7 +312,7 @@ export function HomeShowcase({ categories, products }: HomeShowcaseProps) {
               <Reveal key={post.slug} delay={[0.3, 0.5, 0.7][i % 3]}>
                 <article className="blog1-card h-full">
                   <Link href={`/blog#${post.slug}`} className="blog1-card__thumb block" tabIndex={-1} aria-hidden="true">
-                    <img src={post.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" referrerPolicy="no-referrer" />
+                    <img loading="lazy" decoding="async" src={post.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" referrerPolicy="no-referrer" />
                   </Link>
                   <div className="blog1-card__content">
                     <span className="blog1-card__tag">{post.category}</span>

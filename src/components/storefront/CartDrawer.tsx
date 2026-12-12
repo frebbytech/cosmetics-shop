@@ -73,7 +73,7 @@ export function CartDrawer() {
             <ul className="divide-y divide-[#E6E6E6]">
               {items.map((item) => (
                 <li key={item.variantId} className="flex gap-4 py-4">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={item.imageUrl}
                     alt={item.productName}
                     className="h-20 w-20 rounded-lg object-cover bg-[#FFEFF2] shrink-0"

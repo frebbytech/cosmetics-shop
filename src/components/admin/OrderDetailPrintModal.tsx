@@ -540,7 +540,7 @@ export function OrderDetailPrintModal({
               {/* Invoice Header */}
               <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[#E2E8F0] pb-6">
                 <div>
-                  <img
+                  <img loading="lazy" decoding="async"
                     src="/assets/imgs/logo/logo.png"
                     alt="BeauTen"
                     className="h-7 w-auto object-contain"

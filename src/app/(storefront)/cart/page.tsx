@@ -133,7 +133,7 @@ export default function CartPage() {
                           href={`/products/${item.productSlug}`}
                           className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-white p-1"
                         >
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={item.imageUrl}
                             alt={item.productName}
                             className="h-full w-full rounded object-cover"

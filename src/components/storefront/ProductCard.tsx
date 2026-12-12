@@ -44,7 +44,7 @@ export function ProductCard({ product }: ProductCardProps) {
     <article className="trending-product-card group flex flex-col">
       <div className="trending-product-card__thumb aspect-[4/4.2] bg-[#FAF9F6]">
         <Link href={`/products/${product.slug}`} className="block h-full w-full" aria-label={product.name}>
-          <img
+          <img loading="lazy" decoding="async"
             src={product.imageUrl}
             alt={product.name}
             className="h-full w-full object-cover"
