@@ -155,4 +155,23 @@ describe.skipIf(!url)('database', () => {
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSec).toBeGreaterThan(0);
   });
+
+  it('applies role changes and deactivation to existing sign-ins straight away', async () => {
+    const repo = await import('@/lib/store-repo');
+    const { refreshSessionFromDatabase } = await import('@/lib/auth');
+    const created = await repo.registerUserAccount({
+      email: `staff-${Date.now()}@example.com`,
+      password: 'secret123',
+      name: 'Shift Staff',
+      role: 'cashier',
+    });
+    expect(created.success).toBe(true);
+    const id = created.user!.id;
+    // Token still says admin, as if it was issued before a demotion.
+    const stale = { userId: id, email: created.user!.email, name: 'Shift Staff', role: 'admin' as const, exp: Date.now() + 60_000 };
+    expect((await refreshSessionFromDatabase(stale))?.role).toBe('cashier');
+
+    await pool.query('UPDATE users SET active = false WHERE id = $1', [id]);
+    expect(await refreshSessionFromDatabase(stale)).toBeNull();
+  });
 });
