@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
@@ -56,7 +57,8 @@ export async function PATCH(req: Request) {
     }
 
     return NextResponse.json({ success: true, user: res.user });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/admin/users', err);
     return NextResponse.json({ success: false, error: 'Failed updating user.' }, { status: 500 });
   }
 }

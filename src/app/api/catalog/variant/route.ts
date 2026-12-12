@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
@@ -36,7 +37,8 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, error: res.error }, { status: 404 });
     }
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/catalog/variant', err);
     return NextResponse.json({ success: false, error: 'Update failed.' }, { status: 500 });
   }
 }

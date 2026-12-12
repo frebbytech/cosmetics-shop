@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -50,7 +51,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: true, ignored: true });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/webhooks/paystack', err);
     return NextResponse.json({ success: false, error: 'Webhook processing failed.' }, { status: 500 });
   }
 }

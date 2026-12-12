@@ -53,6 +53,7 @@ import type {
   ShiftSummaryDTO,
   WeeklyGrowthPointDTO,
 } from './types';
+import { logError } from './logger';
 import { generateOrderNumber, slugify } from './utils';
 
 interface MemoryUser {
@@ -260,15 +261,28 @@ declare global {
   var _beautenDbSeedPromise: Promise<void> | undefined;
 }
 
+/**
+ * In production the schema is managed with `npm run db:migrate`, so requests don't
+ * run DDL on every cold start. Set DB_AUTO_SETUP=true to bring back automatic
+ * schema creation and seeding (handy for a brand-new database).
+ */
+function shouldAutoSetupDatabase(): boolean {
+  const flag = process.env.DB_AUTO_SETUP?.trim().toLowerCase();
+  if (flag === 'true') return true;
+  if (flag === 'false') return false;
+  return process.env.NODE_ENV !== 'production';
+}
+
 async function ensureSeededDb() {
   const db = getDb();
   if (!db) return null;
+  if (!shouldAutoSetupDatabase()) return db;
   if (!global._beautenDbSeedPromise) {
     global._beautenDbSeedPromise = seedDatabase()
       .then(() => undefined)
       .catch((err) => {
         global._beautenDbSeedPromise = undefined;
-        console.error('Database auto-seed error:', (err as Error)?.message, (err as { code?: string })?.code);
+        void logError('db.auto-setup', err);
       });
   }
   await global._beautenDbSeedPromise;
@@ -2921,7 +2935,12 @@ export async function claimInitialAdminAccount(input: {
 export async function authenticateUserAccount(input: {
   email: string;
   password: string;
-}): Promise<{ success: boolean; user?: { id: number; email: string; name: string; role: UserRole }; error?: string }> {
+}): Promise<{
+  success: boolean;
+  user?: { id: number; email: string; name: string; role: UserRole };
+  error?: string;
+  statusCode?: number;
+}> {
   const email = input.email.trim().toLowerCase();
   const matchesBootstrapPasscode = verifyAdminBootstrapPasscode(input.password);
 
@@ -2986,12 +3005,16 @@ export async function authenticateUserAccount(input: {
       }
     } catch (err) {
       const e = err as { message?: string; code?: string; cause?: { message?: string; code?: string } };
-      console.error('[auth] sign-in database error:', {
-        message: e?.message,
+      await logError('auth.sign-in', err, {
         code: e?.code ?? e?.cause?.code,
         cause: e?.cause?.message,
       });
-      return { success: false, error: 'Authentication failed.' };
+      // A database outage is not a wrong password: return 503 so it is obvious.
+      return {
+        success: false,
+        statusCode: 503,
+        error: 'Sign-in is temporarily unavailable. Please try again in a minute.',
+      };
     }
   }
 

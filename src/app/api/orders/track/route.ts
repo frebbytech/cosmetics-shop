@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyRequestOrigin } from '@/lib/auth';
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   }
 
   const clientIp = extractClientIp(req);
-  const rl = checkRateLimit({
+  const rl = await checkRateLimit({
     key: `track:${clientIp}`,
     limit: 25,
     windowMs: 10 * 60 * 1000,
@@ -69,7 +70,8 @@ export async function POST(req: Request) {
         paymentReference: null,
       },
     });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/orders/track', err);
     return NextResponse.json(
       { success: false, error: 'Could not look up order tracking right now.' },
       { status: 500 }

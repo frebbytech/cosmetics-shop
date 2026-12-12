@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
@@ -65,7 +66,8 @@ export async function POST(req: Request) {
     }
     const result = await validatePromoCode(parsed.data.code, parsed.data.subtotalCents);
     return NextResponse.json({ success: result.valid, ...result });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/promo', err);
     return NextResponse.json({ success: false, error: 'Promo request failed.' }, { status: 500 });
   }
 }

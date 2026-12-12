@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
@@ -49,7 +50,8 @@ export async function GET() {
       getNotificationSettings(),
     ]);
     return NextResponse.json({ success: true, alerts, unreadCount, settings });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/admin/alerts', err);
     return NextResponse.json(
       { success: false, error: 'Failed to load admin alerts and settings.' },
       { status: 500 }
@@ -90,7 +92,8 @@ export async function PATCH(req: Request) {
     });
 
     return NextResponse.json({ success: true, settings });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/admin/alerts', err);
     return NextResponse.json(
       { success: false, error: 'Could not update notification settings.' },
       { status: 500 }
@@ -166,7 +169,8 @@ export async function POST(req: Request) {
       unreadCount,
       settings,
     });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/admin/alerts', err);
     return NextResponse.json(
       { success: false, error: 'Failed to dispatch test alert.' },
       { status: 500 }
