@@ -119,7 +119,7 @@ export function buildSessionCookieHeader(
   const maxAge = clear ? 0 : 60 * 60 * 24 * 3;
   const value = clear ? '' : token;
   if (isHttps) {
-    return `${SESSION_COOKIE_NAME}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None; Partitioned`;
+    return `${SESSION_COOKIE_NAME}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
   }
   return `${SESSION_COOKIE_NAME}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax`;
 }

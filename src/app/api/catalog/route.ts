@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
@@ -76,7 +77,8 @@ export async function GET(req: Request) {
 
     const data = await getCatalogData({ includeInactive });
     return NextResponse.json({ success: true, ...data });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/catalog', err);
     return NextResponse.json({ success: false, error: 'Failed to load catalog.' }, { status: 500 });
   }
 }
@@ -109,7 +111,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: res.error }, { status: 400 });
     }
     return NextResponse.json({ success: true, product: res.product }, { status: 201 });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/catalog', err);
     return NextResponse.json({ success: false, error: 'Could not save product.' }, { status: 500 });
   }
 }
@@ -145,7 +148,8 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, error: res.error }, { status: 404 });
     }
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/catalog', err);
     return NextResponse.json({ success: false, error: 'Could not update product.' }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyRequestOrigin } from '@/lib/auth';
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: 'Forbidden origin.' }, { status: 403 });
   }
   const clientIp = extractClientIp(req);
-  const rl = checkRateLimit({
+  const rl = await checkRateLimit({
     key: `reviews:${clientIp}`,
     limit: 15,
     windowMs: 10 * 60 * 1000,
@@ -50,7 +51,8 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, review }, { status: 201 });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/reviews', err);
     return NextResponse.json({ success: false, error: 'Could not save review.' }, { status: 500 });
   }
 }

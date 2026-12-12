@@ -1,0 +1,20 @@
+# Netlify build settings for the BeauTen shop (Next.js via Netlify's Next.js runtime).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Turn off Next.js telemetry during builds.
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Required runtime environment variables (set them in Netlify > Site configuration >
+# Environment variables, never in this file):
+#   DATABASE_URL         Supabase Transaction pooler string (port 6543)
+#   AUTH_SECRET          long random string used to sign sessions
+#   APP_URL              https://frebbys-cosmetics.netlify.app (or your custom domain)
+# Optional:
+#   ERROR_WEBHOOK_URL    Slack/Discord webhook that receives server errors
+#   DB_POOL_MAX          connections per function instance (default 2)
+#   DB_AUTO_SETUP        "true" to create tables and seed data at runtime
+#   PAYSTACK_SECRET_KEY, GMAIL_SMTP_USER, GMAIL_SMTP_APP_PASSWORD, ARKESEL_API_KEY ...

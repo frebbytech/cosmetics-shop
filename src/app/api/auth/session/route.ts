@@ -8,6 +8,7 @@ import {
   signSessionToken,
   verifyRequestOrigin,
 } from '@/lib/auth';
+import { logError } from '@/lib/logger';
 import { checkRateLimit, extractClientIp } from '@/lib/rate-limit';
 import {
   authenticateUserAccount,
@@ -90,7 +91,7 @@ export async function POST(req: Request) {
 
     if (body?.action !== 'logout' && body?.action !== 'create_cashier') {
       const clientIp = extractClientIp(req);
-      const rl = checkRateLimit({
+      const rl = await checkRateLimit({
         key: `auth:${clientIp}`,
         limit: 25,
         windowMs: 10 * 60 * 1000,
@@ -196,12 +197,27 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    const accountLimit = await checkRateLimit({
+      key: `login:${parsed.data.email.trim().toLowerCase()}`,
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!accountLimit.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Too many sign-in attempts for this account. Please wait a few minutes.' },
+        { status: 429, headers: { 'Retry-After': String(accountLimit.retryAfterSec) } }
+      );
+    }
+
     const authRes = await authenticateUserAccount({
       email: parsed.data.email,
       password: parsed.data.password,
     });
     if (!authRes.success || !authRes.user) {
-      return NextResponse.json({ success: false, error: authRes.error }, { status: 401 });
+      return NextResponse.json(
+        { success: false, error: authRes.error },
+        { status: authRes.statusCode ?? 401 }
+      );
     }
     const token = signSessionToken({
       userId: authRes.user.id,
@@ -212,7 +228,8 @@ export async function POST(req: Request) {
     const res = NextResponse.json({ success: true, user: authRes.user, token });
     res.headers.set('Set-Cookie', buildSessionCookieHeader(token, false, https));
     return res;
-  } catch {
+  } catch (err) {
+    await logError('api/auth/session', err);
     return NextResponse.json({ success: false, error: 'Authentication request failed.' }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
@@ -199,7 +200,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: true, order: res.order }, { status: 201 });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/pos/checkout', err);
     return NextResponse.json({ success: false, error: 'POS sale failed.' }, { status: 500 });
   }
 }

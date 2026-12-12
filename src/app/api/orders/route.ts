@@ -1,3 +1,4 @@
+import { logRouteError } from '@/lib/logger';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { dispatchCustomerDeliveryUpdateNotifications } from '@/lib/admin-alerts';
@@ -161,7 +162,8 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    await logRouteError('api/orders', err);
     return NextResponse.json({ success: false, error: 'Checkout failed.' }, { status: 500 });
   }
 }
@@ -245,7 +247,8 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, error: res.error }, { status: 404 });
     }
     return NextResponse.json({ success: true, order: res.order });
-  } catch {
+  } catch (err) {
+    await logRouteError('api/orders', err);
     return NextResponse.json({ success: false, error: 'Status update failed.' }, { status: 500 });
   }
 }

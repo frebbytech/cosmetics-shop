@@ -11,6 +11,23 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(url && url.length > 0 && !url.includes('MY_'));
 }
 
+function isServerless(): boolean {
+  return Boolean(
+    process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.VERCEL
+  );
+}
+
+/**
+ * Each serverless instance handles one request at a time, so it only needs one or
+ * two connections. Many instances x 10 connections would exhaust Supabase's
+ * pooler. Override with DB_POOL_MAX if needed.
+ */
+function getPoolMax(): number {
+  const configured = Number(process.env.DB_POOL_MAX);
+  if (Number.isInteger(configured) && configured > 0) return configured;
+  return isServerless() ? 2 : 10;
+}
+
 export function getPgPool(): Pool | null {
   if (!isDatabaseConfigured()) {
     return null;
@@ -23,7 +40,10 @@ export function getPgPool(): Pool | null {
 
     global._beautenPgPool = new Pool({
       connectionString,
-      max: 10,
+      max: getPoolMax(),
+      // Release idle connections quickly so frozen serverless instances don't
+      // hold pooler slots open.
+      idleTimeoutMillis: isServerless() ? 5000 : 30000,
       connectionTimeoutMillis: 12000,
       ssl: isLocal ? false : { rejectUnauthorized: false },
     });
