@@ -876,19 +876,11 @@
   .reveal[data-armed="true"] { opacity: 1; }
 }
 
-/* 80mm Thermal Receipt & Full A4 Invoice Print Styles */
-@page invoicePage {
-  size: A4 portrait;
-  margin: 12mm;
-}
-
+/* 80mm Thermal Receipt & Full A4 Invoice Print Styles.
+   The @page size is injected per print job by OrderDetailPrintModal (A4 or 80mm). */
 @media print {
-  @page {
-    size: 80mm auto;
-    margin: 4mm;
-  }
-
-  body * {
+  /* Receipt: show only the receipt area. */
+  html:not([data-print-mode="invoice"]) body * {
     visibility: hidden !important;
   }
 
@@ -912,25 +904,49 @@
     line-height: 1.35 !important;
   }
 
-  html[data-print-mode="invoice"] #order-invoice-print-area,
-  html[data-print-mode="invoice"] #order-invoice-print-area * {
-    visibility: visible !important;
+  /* Invoice: print only the A4 copy, in normal flow so it paginates. */
+  html[data-print-mode="invoice"] body > *:not(#invoice-print-root) {
+    display: none !important;
   }
 
-  html[data-print-mode="invoice"] #order-invoice-print-area {
-    page: invoicePage;
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    max-width: 186mm !important;
+  html[data-print-mode="invoice"],
+  html[data-print-mode="invoice"] body {
     background: #ffffff !important;
-    color: #0f172a !important;
-    padding: 0 !important;
     margin: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
+
+  html[data-print-mode="invoice"] #invoice-print-root {
+    display: block !important;
+    width: 100%;
+  }
+
+  .invoice-sheet {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .invoice-sheet .overflow-x-auto { overflow: visible !important; }
+  .invoice-sheet table { width: 100%; border-collapse: collapse; }
+  .invoice-sheet thead { display: table-header-group; }
+  .invoice-sheet tr,
+  .invoice-sheet dl,
+  .invoice-sheet img { break-inside: avoid; page-break-inside: avoid; }
+
+  /* Slightly larger type than the on-screen preview: A4 is read at arm's length. */
+  .invoice-sheet .text-xs { font-size: 10pt !important; line-height: 1.45 !important; }
+  .invoice-sheet .text-sm { font-size: 11pt !important; }
+  .invoice-sheet .text-lg { font-size: 14pt !important; }
+  .invoice-sheet .text-\[11px\] { font-size: 9pt !important; }
 
   .no-print {
     display: none !important;
@@ -1139,3 +1155,12 @@ button:not(:disabled), a { transition-duration: var(--dur-fast); }
 .dp-menu a:hover { color: var(--primary-two); padding-left: 30px; }
 .menu-caret { margin-left: 4px; display: inline-block; transition: transform var(--dur-fast); }
 .menu-item-has-children:hover .menu-caret { transform: rotate(180deg); }
+
+/* Scrollable order list on /account */
+.orders-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary-two, #ee2d7a) transparent;
+}
+.orders-scroll::-webkit-scrollbar { width: 6px; }
+.orders-scroll::-webkit-scrollbar-thumb { background: var(--primary-two, #ee2d7a); border-radius: 999px; }
+.orders-scroll::-webkit-scrollbar-track { background: transparent; }

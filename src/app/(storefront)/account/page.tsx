@@ -500,7 +500,7 @@ export default function AccountPage() {
                     </p>
                   </div>
                 ) : (
-                  <div className="mt-6 space-y-4">
+                  <div className="orders-scroll mt-6 max-h-[70vh] space-y-4 overflow-y-auto pr-2">
                     {orders.map((order, idx) => (
                       <OrderDeliveryTracker
                         key={order.id}

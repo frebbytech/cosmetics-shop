@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Banknote, CheckCircle2, FileText, Printer, Receipt, Truck, X } from 'lucide-react';
 import type { OrderDTO } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
@@ -26,6 +27,199 @@ interface OrderDetailPrintModalProps {
   collectingCodId?: number | null;
   savingTracking?: boolean;
   initialView?: 'receipt' | 'invoice' | 'tracking';
+}
+
+/** The printable tax invoice. Used for the on-screen preview and for the A4 print copy. */
+function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; className: string }) {
+  return (
+    <div id={id} className={className}>
+    {/* Invoice Header */}
+    <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[#E2E8F0] pb-6">
+      <div>
+        <img loading="lazy" decoding="async"
+          src="/assets/imgs/logo/logo.png"
+          alt="BeauTen"
+          className="h-7 w-auto object-contain"
+          referrerPolicy="no-referrer"
+        />
+        <p className="mt-3 text-xs font-bold uppercase tracking-wider text-[#64748B]">
+          BeauTen Cosmetics Ghana
+        </p>
+        <p className="mt-1 text-xs text-[#475569]">
+          Osu Oxford Street, Accra · Adum Boutique, Kumasi
+        </p>
+        <p className="text-xs text-[#475569]">
+          hello@beauten.com · +233 30 555 0194
+        </p>
+      </div>
+
+      <div className="text-right">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#EE2D7A]">
+          Tax & Sales Invoice
+        </p>
+        <p className="mt-1 font-mono-tabular text-lg font-bold text-[#0F172A]">
+          {order.orderNumber}
+        </p>
+        <p className="mt-1 text-xs text-[#64748B]">
+          Issued: {new Date(order.createdAt).toLocaleString()}
+        </p>
+        <p className="mt-0.5 text-xs font-semibold uppercase text-[#475569]">
+          Channel: {order.channel} · Status: {order.status}
+        </p>
+      </div>
+    </div>
+
+    {/* Billing & Fulfillment Details */}
+    <div className="mt-6 grid gap-6 sm:grid-cols-2">
+      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+          Customer Details
+        </p>
+        <p className="mt-1.5 text-sm font-bold text-[#0F172A]">{order.customerName}</p>
+        {order.customerEmail && (
+          <p className="mt-0.5 text-xs text-[#475569]">{order.customerEmail}</p>
+        )}
+        {order.customerPhone && (
+          <p className="mt-0.5 text-xs text-[#475569]">{order.customerPhone}</p>
+        )}
+        {order.shippingAddress && (
+          <p className="mt-1.5 text-xs text-[#475569]">
+            Delivery: {order.shippingAddress}
+          </p>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+          Payment & Staff Record
+        </p>
+        <dl className="mt-1.5 space-y-1 text-xs">
+          <div className="flex justify-between">
+            <dt className="text-[#64748B]">Method</dt>
+            <dd className="font-bold uppercase text-[#0F172A]">{order.paymentMethod}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-[#64748B]">Payment Status</dt>
+            <dd className="font-bold uppercase text-[#0F172A]">{order.paymentStatus}</dd>
+          </div>
+          {order.paymentReference && (
+            <div className="flex justify-between">
+              <dt className="text-[#64748B]">Reference</dt>
+              <dd className="font-mono-tabular font-semibold text-[#0F172A]">
+                {order.paymentReference}
+              </dd>
+            </div>
+          )}
+          {order.cashierName && (
+            <div className="flex justify-between">
+              <dt className="text-[#64748B]">Processed By</dt>
+              <dd className="font-semibold text-[#0F172A]">{order.cashierName}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+
+    {/* Line Items Table */}
+    <div className="mt-6 overflow-x-auto rounded-xl border border-[#E2E8F0]">
+      <table className="w-full text-left text-xs">
+        <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+          <tr>
+            <th className="px-4 py-2.5 font-semibold">Item & Shade</th>
+            <th className="px-4 py-2.5 text-right font-semibold">Qty</th>
+            <th className="px-4 py-2.5 text-right font-semibold">Unit Price</th>
+            <th className="px-4 py-2.5 text-right font-semibold">Discount</th>
+            <th className="px-4 py-2.5 text-right font-semibold">Line Total</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#F1F5F9]">
+          {order.items.map((item) => (
+            <tr key={item.id}>
+              <td className="px-4 py-3">
+                <p className="font-bold text-[#0F172A]">{item.productName}</p>
+                <p className="text-[#64748B]">{item.shadeName}</p>
+              </td>
+              <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                {item.quantity}
+              </td>
+              <td className="px-4 py-3 text-right tabular-nums">
+                {formatCurrency(item.unitPriceCents)}
+              </td>
+              <td className="px-4 py-3 text-right tabular-nums text-[#64748B]">
+                {item.discountCents > 0 ? `-${formatCurrency(item.discountCents)}` : '—'}
+              </td>
+              <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0F172A]">
+                {formatCurrency(item.lineTotalCents)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {/* Totals Summary */}
+    <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+      <div className="max-w-xs text-xs text-[#64748B]">
+        {order.notes ? (
+          <div>
+            <p className="font-bold uppercase text-[#475569]">Order Notes</p>
+            <p className="mt-1">{order.notes}</p>
+          </div>
+        ) : (
+          <p>
+            Thank you for choosing BeauTen Cosmetics. Retain this invoice for exchange
+            or boutique support within 14 days.
+          </p>
+        )}
+      </div>
+
+      <dl className="w-full max-w-xs space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+        <div className="flex justify-between text-[#475569]">
+          <dt>Subtotal</dt>
+          <dd className="font-semibold tabular-nums">
+            {formatCurrency(order.subtotalCents)}
+          </dd>
+        </div>
+        {order.discountCents > 0 && (
+          <div className="flex justify-between text-emerald-700">
+            <dt>Discount{order.promoCode ? ` (${order.promoCode})` : ''}</dt>
+            <dd className="font-semibold tabular-nums">
+              -{formatCurrency(order.discountCents)}
+            </dd>
+          </div>
+        )}
+        <div className="flex justify-between text-[#475569]">
+          <dt>Shipping / Delivery</dt>
+          <dd className="font-semibold tabular-nums">
+            {order.shippingCents > 0 ? formatCurrency(order.shippingCents) : 'Free'}
+          </dd>
+        </div>
+        <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm font-bold text-[#0F172A]">
+          <dt>
+            {order.paymentMethod === 'cash' && order.paymentStatus === 'pending'
+              ? 'Due on Delivery (GH₵)'
+              : 'Total (GH₵)'}
+          </dt>
+          <dd className="tabular-nums text-[#EE2D7A]">
+            {formatCurrency(order.totalCents)}
+          </dd>
+        </div>
+        {order.channel === 'pos' && (
+          <>
+            <div className="flex justify-between pt-1 text-[#64748B]">
+              <dt>Amount Tendered</dt>
+              <dd className="tabular-nums">{formatCurrency(order.amountTenderedCents)}</dd>
+            </div>
+            <div className="flex justify-between text-[#64748B]">
+              <dt>Change Due</dt>
+              <dd className="tabular-nums">{formatCurrency(order.changeDueCents)}</dd>
+            </div>
+          </>
+        )}
+      </dl>
+    </div>
+    </div>
+  );
 }
 
 export function OrderDetailPrintModal({
@@ -92,8 +286,18 @@ export function OrderDetailPrintModal({
     const html = document.documentElement;
     html.dataset.printMode = printMode;
 
+    // The page size has to be set per print job: A4 for invoices, a narrow roll for receipts.
+    const pageStyle = document.createElement('style');
+    pageStyle.id = 'print-page-style';
+    pageStyle.textContent =
+      printMode === 'invoice'
+        ? '@page { size: A4 portrait; margin: 12mm; }'
+        : '@page { size: 80mm auto; margin: 4mm; }';
+    document.head.appendChild(pageStyle);
+
     const cleanup = () => {
       delete html.dataset.printMode;
+      pageStyle.remove();
       window.removeEventListener('afterprint', cleanup);
     };
 
@@ -140,14 +344,14 @@ export function OrderDetailPrintModal({
               <h2 className="text-base font-bold text-[#0F172A] font-mono-tabular">
                 {order.orderNumber}
               </h2>
-              <span className="text-xs font-bold uppercase text-[#EE2D7A]">
+              <span className="text-sm font-bold uppercase text-[#EE2D7A]">
                 {order.channel}
               </span>
-              <span className="text-xs font-semibold uppercase text-[#64748B]">
+              <span className="text-sm font-semibold uppercase text-[#64748B]">
                 · {order.paymentMethod} ({order.paymentStatus})
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <p className="mt-0.5 text-sm text-[#64748B]">
               {new Date(order.createdAt).toLocaleString()}
               {order.cashierName ? ` · Cashier: ${order.cashierName}` : ''}
               {order.courierName ? ` · Courier: ${order.courierName}` : ''}
@@ -160,7 +364,7 @@ export function OrderDetailPrintModal({
                 aria-label="Order status"
                 value={order.status}
                 onChange={(e) => onStatusChange(order.id, e.target.value as OrderDTO['status'])}
-                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] focus:border-[#EE2D7A] focus:outline-none"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0F172A] focus:border-[#EE2D7A] focus:outline-none"
               >
                 <option value="pending">pending</option>
                 <option value="paid">paid</option>
@@ -188,7 +392,7 @@ export function OrderDetailPrintModal({
               <button
                 type="button"
                 onClick={() => setFormat('tracking')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                   format === 'tracking'
                     ? 'bg-[#EE2D7A] text-white'
                     : 'text-[#64748B] hover:text-[#0F172A]'
@@ -201,7 +405,7 @@ export function OrderDetailPrintModal({
             <button
               type="button"
               onClick={() => setFormat('receipt')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                 format === 'receipt'
                   ? 'bg-[#0F172A] text-white'
                   : 'text-[#64748B] hover:text-[#0F172A]'
@@ -213,7 +417,7 @@ export function OrderDetailPrintModal({
             <button
               type="button"
               onClick={() => setFormat('invoice')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                 format === 'invoice'
                   ? 'bg-[#0F172A] text-white'
                   : 'text-[#64748B] hover:text-[#0F172A]'
@@ -232,7 +436,7 @@ export function OrderDetailPrintModal({
                   type="button"
                   disabled={collectingCodId === order.id}
                   onClick={() => onCollectCodPayment(order.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50"
                 >
                   <Banknote className="h-4 w-4" />
                   <span>
@@ -244,7 +448,7 @@ export function OrderDetailPrintModal({
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F172A]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#0F172A]"
               >
                 <Printer className="h-4 w-4" />
                 <span>{format === 'receipt' ? 'Print 80mm Receipt' : 'Print A4 Invoice'}</span>
@@ -263,15 +467,15 @@ export function OrderDetailPrintModal({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4">
                   <div>
-                    <h3 className="text-sm font-bold text-[#0F172A]">
+                    <h3 className="text-base font-bold text-[#0F172A]">
                       Customer Delivery &amp; Courier Tracking
                     </h3>
-                    <p className="mt-0.5 text-xs text-[#64748B]">
+                    <p className="mt-0.5 text-sm text-[#64748B]">
                       Updates immediately appear on {order.customerName}&apos;s Account tracker.
                     </p>
                   </div>
                   {order.shippingAddress && (
-                    <p className="max-w-xs text-right text-xs text-[#475569]">
+                    <p className="max-w-xs text-right text-sm text-[#475569]">
                       Destination: <strong className="text-[#0F172A]">{order.shippingAddress}</strong>
                     </p>
                   )}
@@ -279,13 +483,13 @@ export function OrderDetailPrintModal({
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#475569]">
+                    <label className="mb-1 block text-sm font-bold text-[#475569]">
                       Delivery Stage
                     </label>
                     <select
                       value={trackStatus}
                       onChange={(e) => setTrackStatus(e.target.value as OrderDTO['status'])}
-                      className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#EE2D7A] focus:outline-none"
+                      className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-base font-semibold text-[#0F172A] focus:border-[#EE2D7A] focus:outline-none"
                     >
                       <option value="pending">Order Placed (pending)</option>
                       <option value="paid">Confirmed &amp; Paid (paid)</option>
@@ -297,7 +501,7 @@ export function OrderDetailPrintModal({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#475569]">
+                    <label className="mb-1 block text-sm font-bold text-[#475569]">
                       Estimated Delivery (ETA)
                     </label>
                     <input
@@ -305,12 +509,12 @@ export function OrderDetailPrintModal({
                       value={estimatedDelivery}
                       onChange={(e) => setEstimatedDelivery(e.target.value)}
                       placeholder="Today, 3:00 PM – 5:00 PM"
-                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-base focus:border-[#EE2D7A] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#475569]">
+                    <label className="mb-1 block text-sm font-bold text-[#475569]">
                       Courier / Rider Name
                     </label>
                     <input
@@ -318,12 +522,12 @@ export function OrderDetailPrintModal({
                       value={courierName}
                       onChange={(e) => setCourierName(e.target.value)}
                       placeholder="Kwame Boateng (SpeedRider)"
-                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-base focus:border-[#EE2D7A] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#475569]">
+                    <label className="mb-1 block text-sm font-bold text-[#475569]">
                       Courier Phone
                     </label>
                     <input
@@ -331,12 +535,12 @@ export function OrderDetailPrintModal({
                       value={courierPhone}
                       onChange={(e) => setCourierPhone(e.target.value)}
                       placeholder="+233 24 000 0000"
-                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 font-mono-tabular text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 font-mono-tabular text-base focus:border-[#EE2D7A] focus:outline-none"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-bold text-[#475569]">
+                    <label className="mb-1 block text-sm font-bold text-[#475569]">
                       Customer Delivery Note
                     </label>
                     <textarea
@@ -344,13 +548,13 @@ export function OrderDetailPrintModal({
                       value={trackingNote}
                       onChange={(e) => setTrackingNote(e.target.value)}
                       placeholder="Package packed at Osu boutique and handed to dispatch rider."
-                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="w-full rounded-xl border border-[#CBD5E1] px-3.5 py-2 text-base focus:border-[#EE2D7A] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#0F172A]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#0F172A]">
                     <input
                       type="checkbox"
                       checked={notifyCustomer}
@@ -363,7 +567,7 @@ export function OrderDetailPrintModal({
                   <button
                     type="submit"
                     disabled={savingTracking}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#0F172A] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#0F172A] disabled:opacity-50"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     <span>{savingTracking ? 'Saving Update...' : 'Save Delivery Update'}</span>
@@ -372,7 +576,7 @@ export function OrderDetailPrintModal({
 
                 {trackingFeedback && (
                   <p
-                    className={`mt-3 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                    className={`mt-3 rounded-xl border px-3.5 py-2 text-sm font-semibold ${
                       trackingFeedback.ok
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                         : 'border-red-200 bg-red-50 text-red-700'
@@ -385,12 +589,12 @@ export function OrderDetailPrintModal({
 
               {/* Tracking History */}
               <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                <h4 className="text-sm font-bold uppercase tracking-wider text-[#64748B]">
                   Customer-Visible Tracking Timeline ({order.trackingEvents?.length ?? 0})
                 </h4>
                 <ol className="mt-4 space-y-3 divide-y divide-[#F1F5F9]">
                   {(order.trackingEvents ?? []).map((ev) => (
-                    <li key={ev.id} className="pt-3 first:pt-0 text-xs">
+                    <li key={ev.id} className="pt-3 first:pt-0 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-[#0F172A]">{ev.title}</span>
                         <span className="font-mono-tabular text-[#64748B]">
@@ -399,7 +603,7 @@ export function OrderDetailPrintModal({
                       </div>
                       {ev.note && <p className="mt-1 text-[#475569]">{ev.note}</p>}
                       {(ev.courierName || ev.estimatedDelivery) && (
-                        <p className="mt-1 text-[11px] text-[#64748B]">
+                        <p className="mt-1 text-[13px] text-[#64748B]">
                           {ev.courierName
                             ? `Courier: ${ev.courierName}${ev.courierPhone ? ` (${ev.courierPhone})` : ''}`
                             : ''}
@@ -533,199 +737,27 @@ export function OrderDetailPrintModal({
               </div>
             </div>
           ) : (
-            <div
-              id="order-invoice-print-area"
+            <InvoiceSheet
+              order={order}
               className="mx-auto max-w-2xl rounded-xl border border-[#E2E8F0] bg-white p-8 text-[#0F172A] shadow-sm"
-            >
-              {/* Invoice Header */}
-              <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[#E2E8F0] pb-6">
-                <div>
-                  <img loading="lazy" decoding="async"
-                    src="/assets/imgs/logo/logo.png"
-                    alt="BeauTen"
-                    className="h-7 w-auto object-contain"
-                    referrerPolicy="no-referrer"
-                  />
-                  <p className="mt-3 text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                    BeauTen Cosmetics Ghana
-                  </p>
-                  <p className="mt-1 text-xs text-[#475569]">
-                    Osu Oxford Street, Accra · Adum Boutique, Kumasi
-                  </p>
-                  <p className="text-xs text-[#475569]">
-                    hello@beauten.com · +233 30 555 0194
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#EE2D7A]">
-                    Tax & Sales Invoice
-                  </p>
-                  <p className="mt-1 font-mono-tabular text-lg font-bold text-[#0F172A]">
-                    {order.orderNumber}
-                  </p>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    Issued: {new Date(order.createdAt).toLocaleString()}
-                  </p>
-                  <p className="mt-0.5 text-xs font-semibold uppercase text-[#475569]">
-                    Channel: {order.channel} · Status: {order.status}
-                  </p>
-                </div>
-              </div>
-
-              {/* Billing & Fulfillment Details */}
-              <div className="mt-6 grid gap-6 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                    Customer Details
-                  </p>
-                  <p className="mt-1.5 text-sm font-bold text-[#0F172A]">{order.customerName}</p>
-                  {order.customerEmail && (
-                    <p className="mt-0.5 text-xs text-[#475569]">{order.customerEmail}</p>
-                  )}
-                  {order.customerPhone && (
-                    <p className="mt-0.5 text-xs text-[#475569]">{order.customerPhone}</p>
-                  )}
-                  {order.shippingAddress && (
-                    <p className="mt-1.5 text-xs text-[#475569]">
-                      Delivery: {order.shippingAddress}
-                    </p>
-                  )}
-                </div>
-
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                    Payment & Staff Record
-                  </p>
-                  <dl className="mt-1.5 space-y-1 text-xs">
-                    <div className="flex justify-between">
-                      <dt className="text-[#64748B]">Method</dt>
-                      <dd className="font-bold uppercase text-[#0F172A]">{order.paymentMethod}</dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-[#64748B]">Payment Status</dt>
-                      <dd className="font-bold uppercase text-[#0F172A]">{order.paymentStatus}</dd>
-                    </div>
-                    {order.paymentReference && (
-                      <div className="flex justify-between">
-                        <dt className="text-[#64748B]">Reference</dt>
-                        <dd className="font-mono-tabular font-semibold text-[#0F172A]">
-                          {order.paymentReference}
-                        </dd>
-                      </div>
-                    )}
-                    {order.cashierName && (
-                      <div className="flex justify-between">
-                        <dt className="text-[#64748B]">Processed By</dt>
-                        <dd className="font-semibold text-[#0F172A]">{order.cashierName}</dd>
-                      </div>
-                    )}
-                  </dl>
-                </div>
-              </div>
-
-              {/* Line Items Table */}
-              <div className="mt-6 overflow-x-auto rounded-xl border border-[#E2E8F0]">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
-                    <tr>
-                      <th className="px-4 py-2.5 font-semibold">Item & Shade</th>
-                      <th className="px-4 py-2.5 text-right font-semibold">Qty</th>
-                      <th className="px-4 py-2.5 text-right font-semibold">Unit Price</th>
-                      <th className="px-4 py-2.5 text-right font-semibold">Discount</th>
-                      <th className="px-4 py-2.5 text-right font-semibold">Line Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
-                    {order.items.map((item) => (
-                      <tr key={item.id}>
-                        <td className="px-4 py-3">
-                          <p className="font-bold text-[#0F172A]">{item.productName}</p>
-                          <p className="text-[#64748B]">{item.shadeName}</p>
-                        </td>
-                        <td className="px-4 py-3 text-right font-semibold tabular-nums">
-                          {item.quantity}
-                        </td>
-                        <td className="px-4 py-3 text-right tabular-nums">
-                          {formatCurrency(item.unitPriceCents)}
-                        </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-[#64748B]">
-                          {item.discountCents > 0 ? `-${formatCurrency(item.discountCents)}` : '—'}
-                        </td>
-                        <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0F172A]">
-                          {formatCurrency(item.lineTotalCents)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Totals Summary */}
-              <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-                <div className="max-w-xs text-xs text-[#64748B]">
-                  {order.notes ? (
-                    <div>
-                      <p className="font-bold uppercase text-[#475569]">Order Notes</p>
-                      <p className="mt-1">{order.notes}</p>
-                    </div>
-                  ) : (
-                    <p>
-                      Thank you for choosing BeauTen Cosmetics. Retain this invoice for exchange
-                      or boutique support within 14 days.
-                    </p>
-                  )}
-                </div>
-
-                <dl className="w-full max-w-xs space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
-                  <div className="flex justify-between text-[#475569]">
-                    <dt>Subtotal</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {formatCurrency(order.subtotalCents)}
-                    </dd>
-                  </div>
-                  {order.discountCents > 0 && (
-                    <div className="flex justify-between text-emerald-700">
-                      <dt>Discount{order.promoCode ? ` (${order.promoCode})` : ''}</dt>
-                      <dd className="font-semibold tabular-nums">
-                        -{formatCurrency(order.discountCents)}
-                      </dd>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-[#475569]">
-                    <dt>Shipping / Delivery</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {order.shippingCents > 0 ? formatCurrency(order.shippingCents) : 'Free'}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm font-bold text-[#0F172A]">
-                    <dt>
-                      {order.paymentMethod === 'cash' && order.paymentStatus === 'pending'
-                        ? 'Due on Delivery (GH₵)'
-                        : 'Total (GH₵)'}
-                    </dt>
-                    <dd className="tabular-nums text-[#EE2D7A]">
-                      {formatCurrency(order.totalCents)}
-                    </dd>
-                  </div>
-                  {order.channel === 'pos' && (
-                    <>
-                      <div className="flex justify-between pt-1 text-[#64748B]">
-                        <dt>Amount Tendered</dt>
-                        <dd className="tabular-nums">{formatCurrency(order.amountTenderedCents)}</dd>
-                      </div>
-                      <div className="flex justify-between text-[#64748B]">
-                        <dt>Change Due</dt>
-                        <dd className="tabular-nums">{formatCurrency(order.changeDueCents)}</dd>
-                      </div>
-                    </>
-                  )}
-                </dl>
-              </div>
-            </div>
+            />
           )}
         </div>
       </div>
+      {/* A4 print copy: rendered straight into <body> (outside the modal's fixed, scroll-clipped
+          container) so the browser can flow it across pages. Hidden on screen. */}
+      {format === 'invoice' && typeof document !== 'undefined'
+        ? createPortal(
+            <div id="invoice-print-root" className="hidden print:block">
+              <InvoiceSheet
+                order={order}
+                id="order-invoice-print-area"
+                className="invoice-sheet bg-white text-[#0F172A]"
+              />
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 }
