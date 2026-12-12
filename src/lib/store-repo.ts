@@ -14,6 +14,7 @@ import {
   orders,
   orderTrackingEvents,
   products,
+  productImages,
   productVariants,
   promoCodes,
   reviews,
@@ -55,6 +56,7 @@ import type {
   StockMovementDTO,
   WeeklyGrowthPointDTO,
 } from './types';
+import type { PlannedImportRow } from './catalog-import';
 import { logError } from './logger';
 import { generateOrderNumber, slugify } from './utils';
 
@@ -152,6 +154,7 @@ function createInitialMemoryStore(): MemoryStore {
       trending: p.trending,
       bestSelling: p.bestSelling,
       active: true,
+      draft: false,
       imageUrl: p.imageUrl,
       galleryUrls: p.galleryUrls,
       variants,
@@ -340,7 +343,7 @@ export async function getCatalogData(options?: {
       if (db) {
         const catRows = await db.select().from(categories);
         const allProdRows = await db.select().from(products).orderBy(products.id);
-        const prodRows = includeInactive ? allProdRows : allProdRows.filter((p) => p.active);
+        const prodRows = includeInactive ? allProdRows : allProdRows.filter((p) => p.active && !p.draft);
         const variantRows = await db.select().from(productVariants).orderBy(productVariants.id);
 
         const catMap = new Map(catRows.map((c) => [c.id, c]));
@@ -375,6 +378,7 @@ export async function getCatalogData(options?: {
               trending: p.trending,
               bestSelling: p.bestSelling,
               active: p.active,
+              draft: p.draft,
               imageUrl: p.imageUrl,
               galleryUrls: Array.isArray(p.galleryUrls) ? p.galleryUrls : [p.imageUrl],
               variants: variantsByProduct.get(p.id) ?? [],
@@ -391,7 +395,7 @@ export async function getCatalogData(options?: {
   const mem = getMemoryStore();
   return {
     categories: mem.categories,
-    products: includeInactive ? mem.products : mem.products.filter((p) => p.active),
+    products: includeInactive ? mem.products : mem.products.filter((p) => p.active && !p.draft),
     dbConnected: false,
   };
 }
@@ -593,13 +597,14 @@ export async function createOnlineOrder(input: {
                 variant: productVariants,
                 productName: products.name,
                 productActive: products.active,
+                productDraft: products.draft,
               })
               .from(productVariants)
               .innerJoin(products, eq(productVariants.productId, products.id))
               .where(eq(productVariants.id, line.variantId))
               .limit(1);
 
-            if (!variantRow || !variantRow.productActive) {
+            if (!variantRow || !variantRow.productActive || variantRow.productDraft) {
               throw new Error('Selected product is no longer available.');
             }
             if (variantRow.variant.stock < line.quantity) {
@@ -756,7 +761,7 @@ export async function createOnlineOrder(input: {
         break;
       }
     }
-    if (!foundProduct || !foundVariant || !foundProduct.active) {
+    if (!foundProduct || !foundVariant || !foundProduct.active || foundProduct.draft) {
       return { success: false, error: 'Selected product is no longer available.' };
     }
     if (foundVariant.stock < line.quantity) {
@@ -1034,13 +1039,14 @@ export async function createPosSale(input: {
                 variant: productVariants,
                 productName: products.name,
                 productActive: products.active,
+                productDraft: products.draft,
               })
               .from(productVariants)
               .innerJoin(products, eq(productVariants.productId, products.id))
               .where(eq(productVariants.id, line.variantId))
               .limit(1);
 
-            if (!variantRow || !variantRow.productActive) {
+            if (!variantRow || !variantRow.productActive || variantRow.productDraft) {
               throw new Error('Selected product is disabled or unavailable.');
             }
 
@@ -1190,7 +1196,7 @@ export async function createPosSale(input: {
         break;
       }
     }
-    if (!foundProduct || !foundVariant || !foundProduct.active) {
+    if (!foundProduct || !foundVariant || !foundProduct.active || foundProduct.draft) {
       return { success: false, error: 'Selected product is disabled or unavailable.' };
     }
     if (foundVariant.stock < line.quantity) {
@@ -2715,6 +2721,12 @@ export async function createProductWithVariant(input: {
   barcode: string;
   imageUrl: string;
   shadeImageUrl?: string | null;
+  /** Show on the home page. Off unless the admin asks for it. */
+  featured?: boolean;
+  /** Show the "New" badge. */
+  newBadge?: boolean;
+  /** Save hidden until published. */
+  draft?: boolean;
   actor?: CatalogActor;
 }): Promise<{ success: boolean; product?: CatalogProduct; error?: string }> {
   const slug = `${slugify(input.name)}-${Math.floor(100 + Math.random() * 900)}`;
@@ -2754,7 +2766,9 @@ export async function createProductWithVariant(input: {
               description: input.description,
               imageUrl: input.imageUrl,
               galleryUrls: [input.imageUrl],
-              featured: true,
+              featured: input.featured ?? false,
+              badgeText: input.newBadge === false ? null : 'New',
+              draft: input.draft ?? false,
             })
             .returning();
 
@@ -2797,7 +2811,7 @@ export async function createProductWithVariant(input: {
             collectionSlug: 'glow-beyond-beauty',
             genderTarget: prod.genderTarget,
             tag: prod.tag,
-            badgeText: 'New',
+            badgeText: prod.badgeText,
             description: prod.description,
             ingredients: prod.ingredients,
             rating: prod.rating,
@@ -2806,6 +2820,7 @@ export async function createProductWithVariant(input: {
             trending: prod.trending,
             bestSelling: prod.bestSelling,
             active: prod.active,
+            draft: prod.draft,
             imageUrl: prod.imageUrl,
             galleryUrls: prod.galleryUrls,
             variants: [variant],
@@ -2858,15 +2873,16 @@ export async function createProductWithVariant(input: {
     collectionSlug: 'glow-beyond-beauty',
     genderTarget: 'all',
     tag: cat?.name ?? 'Beauty',
-    badgeText: 'New',
+    badgeText: input.newBadge === false ? null : 'New',
     description: input.description,
     ingredients: '',
     rating: 5.0,
     reviewCount: 0,
-    featured: true,
+    featured: input.featured ?? false,
     trending: false,
     bestSelling: false,
     active: true,
+    draft: input.draft ?? false,
     imageUrl: input.imageUrl,
     galleryUrls: [input.imageUrl],
     variants: [variant],
@@ -2887,6 +2903,7 @@ export async function updateProductByAdmin(input: {
   trending?: boolean;
   bestSelling?: boolean;
   active?: boolean;
+  draft?: boolean;
 }): Promise<{ success: boolean; error?: string }> {
   if (isDatabaseConfigured()) {
     try {
@@ -2905,6 +2922,7 @@ export async function updateProductByAdmin(input: {
         if (input.trending !== undefined) updateValues.trending = input.trending;
         if (input.bestSelling !== undefined) updateValues.bestSelling = input.bestSelling;
         if (input.active !== undefined) updateValues.active = input.active;
+        if (input.draft !== undefined) updateValues.draft = input.draft;
 
         if (input.categorySlug !== undefined) {
           const [cat] = await db
@@ -2954,6 +2972,7 @@ export async function updateProductByAdmin(input: {
   if (input.trending !== undefined) prod.trending = input.trending;
   if (input.bestSelling !== undefined) prod.bestSelling = input.bestSelling;
   if (input.active !== undefined) prod.active = input.active;
+  if (input.draft !== undefined) prod.draft = input.draft;
   if (input.categorySlug !== undefined) {
     const cat = mem.categories.find((c) => c.slug === input.categorySlug);
     if (cat) {
@@ -3881,4 +3900,275 @@ export async function triggerCodOrderAdminAlert(
   };
   mem.adminAlerts.unshift(alert);
   return alert;
+}
+
+// ---------------------------------------------------------------------------
+// Uploaded product photos (stored in the database, served from /api/images/<id>)
+// ---------------------------------------------------------------------------
+
+declare global {
+  var _beautenMemoryImages: Map<number, { contentType: string; data: Buffer }> | undefined;
+}
+
+export const MAX_UPLOAD_IMAGE_BYTES = 1_500_000;
+export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+export async function saveProductImage(input: {
+  contentType: string;
+  data: Buffer;
+}): Promise<{ success: boolean; url?: string; error?: string }> {
+  if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(input.contentType)) {
+    return { success: false, error: 'Photos must be JPEG, PNG or WebP.' };
+  }
+  if (input.data.length === 0 || input.data.length > MAX_UPLOAD_IMAGE_BYTES) {
+    return { success: false, error: 'Photo is empty or larger than 1.5 MB.' };
+  }
+  if (isDatabaseConfigured()) {
+    try {
+      const db = await ensureSeededDb();
+      if (db) {
+        const [row] = await db
+          .insert(productImages)
+          .values({ contentType: input.contentType, data: input.data })
+          .returning({ id: productImages.id });
+        return { success: true, url: `/api/images/${row.id}` };
+      }
+    } catch {
+      return { success: false, error: 'Could not save the photo.' };
+    }
+  }
+  const store = (global._beautenMemoryImages ??= new Map());
+  const id = store.size + 1;
+  store.set(id, { contentType: input.contentType, data: input.data });
+  return { success: true, url: `/api/images/${id}` };
+}
+
+export async function getProductImage(
+  id: number
+): Promise<{ contentType: string; data: Buffer } | null> {
+  if (isDatabaseConfigured()) {
+    try {
+      const db = await ensureSeededDb();
+      if (db) {
+        const [row] = await db
+          .select()
+          .from(productImages)
+          .where(eq(productImages.id, id))
+          .limit(1);
+        return row ? { contentType: row.contentType, data: row.data } : null;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return global._beautenMemoryImages?.get(id) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Spreadsheet import (all rows are saved together, or none are)
+// ---------------------------------------------------------------------------
+
+export async function applyCatalogImport(
+  rows: PlannedImportRow[],
+  opts: { asDraft: boolean; actor?: CatalogActor }
+): Promise<{ success: boolean; error?: string }> {
+  const importNote = 'Spreadsheet import';
+
+  if (isDatabaseConfigured()) {
+    try {
+      const db = await ensureSeededDb();
+      if (db) {
+        await db.transaction(async (tx) => {
+          const created = new Map<string, { id: number; name: string }>();
+          const categoryRows = await tx.select().from(categories);
+
+          for (const row of rows) {
+            if (row.action === 'update_shade') {
+              const [cur] = await tx
+                .select({ variant: productVariants, productName: products.name })
+                .from(productVariants)
+                .innerJoin(products, eq(productVariants.productId, products.id))
+                .where(eq(productVariants.id, row.variantId!))
+                .limit(1);
+              if (!cur) throw new Error(`Row ${row.rowNumber}: shade ${row.sku} no longer exists.`);
+              const patch: Partial<typeof productVariants.$inferInsert> = {};
+              const sh = row.shade;
+              if (sh.shadeName !== undefined) patch.shadeName = sh.shadeName;
+              if (sh.shadeHex !== undefined) patch.shadeHex = sh.shadeHex;
+              if (sh.sizeLabel !== undefined) patch.sizeLabel = sh.sizeLabel;
+              if (sh.priceCents !== undefined) patch.priceCents = sh.priceCents;
+              if (sh.compareAtPriceCents !== undefined) patch.compareAtPriceCents = sh.compareAtPriceCents;
+              if (sh.stock !== undefined) patch.stock = sh.stock;
+              if (sh.barcode !== undefined) patch.barcode = sh.barcode;
+              if (sh.imageUrl !== undefined) patch.imageUrl = cleanVariantImage(sh.imageUrl);
+              if (Object.keys(patch).length === 0) continue;
+              const [next] = await tx
+                .update(productVariants)
+                .set(patch)
+                .where(eq(productVariants.id, cur.variant.id))
+                .returning();
+              if (sh.stock !== undefined && sh.stock !== cur.variant.stock) {
+                await recordStockMovement(tx, {
+                  variantId: next.id,
+                  sku: next.sku,
+                  productName: cur.productName,
+                  shadeName: next.shadeName,
+                  delta: next.stock - cur.variant.stock,
+                  stockAfter: next.stock,
+                  reason: 'manual',
+                  note: importNote,
+                  userId: opts.actor?.userId,
+                  userName: opts.actor?.userName,
+                });
+              }
+              continue;
+            }
+
+            let productId = row.productId;
+            let productName = '';
+            if (row.action === 'create_product' && row.product) {
+              const cat = categoryRows.find((c) => c.slug === row.product!.categorySlug);
+              const [prod] = await tx
+                .insert(products)
+                .values({
+                  name: row.product.name,
+                  slug: `${slugify(row.product.name)}-${Math.floor(1000 + Math.random() * 9000)}`,
+                  brand: row.product.brand,
+                  categoryId: cat?.id ?? null,
+                  tag: cat?.name ?? 'Beauty',
+                  description: row.product.description,
+                  imageUrl: row.product.imageUrl,
+                  galleryUrls: [row.product.imageUrl],
+                  featured: false,
+                  badgeText: 'New',
+                  draft: opts.asDraft,
+                })
+                .returning({ id: products.id, name: products.name });
+              created.set(row.groupKey, prod);
+              productId = prod.id;
+              productName = prod.name;
+            } else if (productId === null) {
+              const group = created.get(row.groupKey);
+              if (!group) throw new Error(`Row ${row.rowNumber}: product not found.`);
+              productId = group.id;
+              productName = group.name;
+            } else {
+              const [prod] = await tx
+                .select({ name: products.name })
+                .from(products)
+                .where(eq(products.id, productId))
+                .limit(1);
+              if (!prod) throw new Error(`Row ${row.rowNumber}: product no longer exists.`);
+              productName = prod.name;
+            }
+
+            const sh = row.shade;
+            const [variant] = await tx
+              .insert(productVariants)
+              .values({
+                productId,
+                shadeName: sh.shadeName!,
+                shadeHex: sh.shadeHex!,
+                sizeLabel: sh.sizeLabel!,
+                priceCents: sh.priceCents!,
+                compareAtPriceCents: sh.compareAtPriceCents ?? null,
+                stock: sh.stock ?? 0,
+                sku: row.sku,
+                barcode: sh.barcode!,
+                imageUrl: cleanVariantImage(sh.imageUrl),
+              })
+              .returning();
+            await recordStockMovement(tx, {
+              variantId: variant.id,
+              sku: variant.sku,
+              productName,
+              shadeName: variant.shadeName,
+              delta: variant.stock,
+              stockAfter: variant.stock,
+              reason: 'created',
+              note: importNote,
+              userId: opts.actor?.userId,
+              userName: opts.actor?.userName,
+            });
+          }
+        });
+        return { success: true };
+      }
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error && err.message ? err.message : 'Import failed. Nothing was saved.',
+      };
+    }
+  }
+
+  const mem = getMemoryStore();
+  const created = new Map<string, CatalogProduct>();
+  for (const row of rows) {
+    if (row.action === 'update_shade') {
+      const v = mem.products.flatMap((p) => p.variants).find((x) => x.id === row.variantId);
+      if (!v) return { success: false, error: `Row ${row.rowNumber}: shade ${row.sku} no longer exists.` };
+      const sh = row.shade;
+      if (sh.shadeName !== undefined) v.shadeName = sh.shadeName;
+      if (sh.shadeHex !== undefined) v.shadeHex = sh.shadeHex;
+      if (sh.sizeLabel !== undefined) v.sizeLabel = sh.sizeLabel;
+      if (sh.priceCents !== undefined) v.priceCents = sh.priceCents;
+      if (sh.compareAtPriceCents !== undefined) v.compareAtPriceCents = sh.compareAtPriceCents;
+      if (sh.stock !== undefined) v.stock = sh.stock;
+      if (sh.barcode !== undefined) v.barcode = sh.barcode;
+      if (sh.imageUrl !== undefined) v.imageUrl = cleanVariantImage(sh.imageUrl);
+      continue;
+    }
+    let prod: CatalogProduct | undefined;
+    if (row.action === 'create_product' && row.product) {
+      const cat = mem.categories.find((c) => c.slug === row.product!.categorySlug);
+      prod = {
+        id: mem.nextIds.product++,
+        name: row.product.name,
+        slug: `${slugify(row.product.name)}-${Math.floor(1000 + Math.random() * 9000)}`,
+        brand: row.product.brand,
+        categoryId: cat?.id ?? null,
+        categoryName: cat?.name ?? 'Beauty',
+        categorySlug: row.product.categorySlug,
+        collectionSlug: 'glow-beyond-beauty',
+        genderTarget: 'all',
+        tag: cat?.name ?? 'Beauty',
+        badgeText: 'New',
+        description: row.product.description,
+        ingredients: '',
+        rating: 5.0,
+        reviewCount: 0,
+        featured: false,
+        trending: false,
+        bestSelling: false,
+        active: true,
+        draft: opts.asDraft,
+        imageUrl: row.product.imageUrl,
+        galleryUrls: [row.product.imageUrl],
+        variants: [],
+      };
+      mem.products.unshift(prod);
+      created.set(row.groupKey, prod);
+    } else if (row.productId !== null) {
+      prod = mem.products.find((p) => p.id === row.productId);
+    } else {
+      prod = created.get(row.groupKey);
+    }
+    if (!prod) return { success: false, error: `Row ${row.rowNumber}: product not found.` };
+    const sh = row.shade;
+    prod.variants.push({
+      id: mem.nextIds.variant++,
+      productId: prod.id,
+      shadeName: sh.shadeName!,
+      shadeHex: sh.shadeHex!,
+      sizeLabel: sh.sizeLabel!,
+      priceCents: sh.priceCents!,
+      compareAtPriceCents: sh.compareAtPriceCents ?? null,
+      stock: sh.stock ?? 0,
+      sku: row.sku,
+      barcode: sh.barcode!,
+      imageUrl: cleanVariantImage(sh.imageUrl),
+    });
+  }
+  return { success: true };
 }

@@ -252,6 +252,20 @@ CREATE INDEX IF NOT EXISTS stock_movements_variant_idx ON stock_movements (varia
 ALTER TABLE stock_movements ENABLE ROW LEVEL SECURITY;
 `,
   },
+  {
+    name: '0005_drafts_and_product_images',
+    sql: `
+ALTER TABLE products ADD COLUMN IF NOT EXISTS draft BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS product_images (
+  id SERIAL PRIMARY KEY,
+  content_type TEXT NOT NULL,
+  data BYTEA NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+ALTER TABLE product_images ENABLE ROW LEVEL SECURITY;
+`,
+  },
 ];
 
 const MIGRATION_LOCK_ID = 7834913;

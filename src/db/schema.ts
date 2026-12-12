@@ -1,6 +1,7 @@
 import { relations } from 'drizzle-orm';
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -10,6 +11,12 @@ import {
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return 'bytea';
+  },
+});
 
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
@@ -58,6 +65,8 @@ export const products = pgTable('products', {
   trending: boolean('trending').notNull().default(false),
   bestSelling: boolean('best_selling').notNull().default(false),
   active: boolean('active').notNull().default(true),
+  // Drafts are saved but hidden from the shop and POS until published.
+  draft: boolean('draft').notNull().default(false),
   imageUrl: text('image_url').notNull(),
   galleryUrls: jsonb('gallery_urls').$type<string[]>().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -84,6 +93,13 @@ export const productVariants = pgTable(
   },
   (table) => [index('product_variants_barcode_idx').on(table.barcode)]
 );
+
+export const productImages = pgTable('product_images', {
+  id: serial('id').primaryKey(),
+  contentType: text('content_type').notNull(),
+  data: bytea('data').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
 
 export const stockMovements = pgTable(
   'stock_movements',

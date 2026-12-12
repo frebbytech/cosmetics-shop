@@ -101,6 +101,48 @@ describe.skipIf(!url)('database', () => {
     expect(kept.rows[0].n).toBe(1);
   });
 
+  it('imports a grouped spreadsheet all-or-nothing, hides drafts and stores uploaded photos', async () => {
+    const repo = await import('@/lib/store-repo');
+    const { planCatalogImport } = await import('@/lib/catalog-import');
+    const catalog = await repo.getCatalogData({ includeInactive: true });
+    const plan = planCatalogImport(
+      [
+        { rowNumber: 2, raw: { name: 'DB Import Gloss', shadeName: 'Clear', price: '30', sku: 'DBI-1', stock: '4' } },
+        { rowNumber: 3, raw: { name: 'DB Import Gloss', shadeName: 'Pink', price: '31', sku: 'DBI-2', stock: '6' } },
+      ],
+      catalog
+    );
+    expect(plan.errors).toEqual([]);
+    expect((await repo.applyCatalogImport(plan.rows, { asDraft: true })).success).toBe(true);
+
+    const all = await repo.getCatalogData({ includeInactive: true });
+    const imported = all.products.find((p) => p.name === 'DB Import Gloss')!;
+    expect(imported.variants).toHaveLength(2);
+    expect(imported.draft).toBe(true);
+    expect((await repo.getCatalogData()).products.some((p) => p.id === imported.id)).toBe(false);
+
+    // Publishing makes it visible.
+    expect((await repo.updateProductByAdmin({ productId: imported.id, draft: false })).success).toBe(true);
+    expect((await repo.getCatalogData()).products.some((p) => p.id === imported.id)).toBe(true);
+
+    // A second run updates by SKU instead of duplicating.
+    const again = planCatalogImport(
+      [{ rowNumber: 2, raw: { sku: 'DBI-1', stock: '10' } }],
+      await repo.getCatalogData({ includeInactive: true })
+    );
+    expect(again.summary.updatedShades).toBe(1);
+    await repo.applyCatalogImport(again.rows, { asDraft: true });
+    const { rows } = await pool.query("SELECT stock FROM product_variants WHERE sku = 'DBI-1'");
+    expect(rows[0].stock).toBe(10);
+
+    const saved = await repo.saveProductImage({ contentType: 'image/jpeg', data: Buffer.from([1, 2, 3]) });
+    expect(saved.success).toBe(true);
+    const id = Number(saved.url!.split('/').pop());
+    const img = await repo.getProductImage(id);
+    expect(img?.data.length).toBe(3);
+    expect(img?.contentType).toBe('image/jpeg');
+  });
+
   it('shares rate-limit counters through Postgres', async () => {
     const { checkRateLimit } = await import('@/lib/rate-limit');
     const key = `db-test:${Math.random()}`;

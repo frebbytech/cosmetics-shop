@@ -67,6 +67,117 @@ type AdminTab =
   | 'promos'
   | 'staff';
 
+/** Shrinks a photo in the browser (max 1200px, JPEG) so uploads stay small and the shop stays fast. */
+async function compressPhoto(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not read the photo.');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.85)
+  );
+  if (!blob) throw new Error('Could not process the photo.');
+  return blob;
+}
+
+/** A photo address box with an Upload button and a small preview. */
+function PhotoField({
+  label,
+  value,
+  onChange,
+  bearerToken,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (url: string) => void;
+  bearerToken?: string | null;
+  placeholder?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    setErr(null);
+    setBusy(true);
+    try {
+      const blob = await compressPhoto(file);
+      const form = new FormData();
+      form.append('file', new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+      const headers: HeadersInit = {};
+      if (bearerToken) headers.Authorization = `Bearer ${bearerToken}`;
+      const res = await fetch('/api/admin/upload', { method: 'POST', headers, body: form });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErr(data?.error || 'Upload failed.');
+        return;
+      }
+      onChange(data.url);
+    } catch {
+      setErr('Could not upload this photo. Try a smaller JPEG or PNG.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-bold text-[#464646]">{label}</label>
+      <div className="flex items-center gap-2">
+        {value ? (
+          <img
+            src={value}
+            alt=""
+            className="h-10 w-10 shrink-0 rounded-lg border border-[#E6E6E6] object-cover"
+            referrerPolicy="no-referrer"
+          />
+        ) : null}
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="min-w-0 flex-1 rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+        />
+        <label
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#DADADA] bg-white px-3 py-2 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A] ${
+            busy ? 'pointer-events-none opacity-50' : ''
+          }`}
+        >
+          <Upload className="h-3.5 w-3.5" />
+          <span>{busy ? 'Uploading' : 'Upload'}</span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              void handleFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        {value ? (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="shrink-0 text-sm font-bold text-[#5B5B5B] hover:text-red-600"
+          >
+            Clear
+          </button>
+        ) : null}
+      </div>
+      {err && <p className="mt-1 text-sm font-semibold text-red-600">{err}</p>}
+    </div>
+  );
+}
+
 function AdminDashboardInner() {
   const { user, bearerToken, logout } = useAuth();
   const [tab, setTab] = useState<AdminTab>('overview');
@@ -160,6 +271,9 @@ function AdminDashboardInner() {
     barcode: '',
     imageUrl: '/assets/imgs/trending-product/trending-product-thumb1_1.jpg',
     shadeImageUrl: '',
+    featured: false,
+    newBadge: true,
+    draft: false,
   });
   const [creatingProduct, setCreatingProduct] = useState(false);
   const [productModalError, setProductModalError] = useState<string | null>(null);
@@ -170,12 +284,14 @@ function AdminDashboardInner() {
   const [importingBulk, setImportingBulk] = useState(false);
   const [downloadingTemplate, setDownloadingTemplate] = useState<'csv' | 'xlsx' | null>(null);
   const [bulkImportResult, setBulkImportResult] = useState<{
-    success: boolean;
+    saved: boolean;
     totalRows: number;
-    importedCount: number;
+    summary: { newProducts: number; newShades: number; updatedShades: number };
     failedCount: number;
     errors: Array<{ row: number; sku?: string; name?: string; error: string }>;
+    preview: Array<{ row: number; action: string; sku: string; label: string }>;
   } | null>(null);
+  const [importAsDraft, setImportAsDraft] = useState(true);
   const [bulkImportError, setBulkImportError] = useState<string | null>(null);
 
   // Promo form
@@ -744,6 +860,9 @@ function AdminDashboardInner() {
           barcode,
           imageUrl: newProd.imageUrl.trim(),
           shadeImageUrl: newProd.shadeImageUrl.trim() || null,
+          featured: newProd.featured,
+          newBadge: newProd.newBadge,
+          draft: newProd.draft,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -762,6 +881,7 @@ function AdminDashboardInner() {
         sku: '',
         barcode: '',
         shadeImageUrl: '',
+        draft: false,
       });
       await loadAllData();
       showNotice(true, 'New product & shade variant added to catalog.');
@@ -807,8 +927,7 @@ function AdminDashboardInner() {
     }
   };
 
-  const handleBulkImportSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleBulkImportSubmit = async (mode: 'preview' | 'apply') => {
     if (!bulkImportFile) {
       setBulkImportError('Select a .csv or .xlsx file first.');
       return;
@@ -816,11 +935,13 @@ function AdminDashboardInner() {
 
     setImportingBulk(true);
     setBulkImportError(null);
-    setBulkImportResult(null);
+    if (mode === 'preview') setBulkImportResult(null);
 
     try {
       const formData = new FormData();
       formData.append('file', bulkImportFile);
+      formData.append('mode', mode);
+      formData.append('asDraft', String(importAsDraft));
 
       const headers: HeadersInit = {};
       if (bearerToken) {
@@ -834,22 +955,20 @@ function AdminDashboardInner() {
       });
       const data = await res.json();
 
-      if (typeof data.importedCount === 'number') {
+      if (data.summary) {
         setBulkImportResult({
-          success: Boolean(data.success),
+          saved: Boolean(data.saved),
           totalRows: data.totalRows ?? 0,
-          importedCount: data.importedCount ?? 0,
+          summary: data.summary,
           failedCount: data.failedCount ?? 0,
           errors: Array.isArray(data.errors) ? data.errors : [],
+          preview: Array.isArray(data.preview) ? data.preview : [],
         });
-        if (data.importedCount > 0) {
+        if (data.saved) {
           await loadAllData();
-          showNotice(
-            true,
-            `Imported ${data.importedCount} product(s)${data.failedCount ? ` (${data.failedCount} skipped)` : ''}.`
-          );
-        } else {
-          showNotice(false, 'No products were imported. Check row validation errors.');
+          showNotice(true, `Import complete: ${data.importedCount} row(s) saved.`);
+        } else if (data.error) {
+          setBulkImportError(data.error);
         }
       } else {
         setBulkImportError(data.error || 'Bulk import failed.');
@@ -1081,6 +1200,28 @@ function AdminDashboardInner() {
       showNotice(false, 'Could not create promo code.');
     } finally {
       setCreatingPromo(false);
+    }
+  };
+
+  const handlePublishProduct = async (product: CatalogProduct) => {
+    setTogglingProductId(product.id);
+    try {
+      const res = await fetch('/api/catalog', {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ productId: product.id, draft: false }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showNotice(false, data.error || 'Could not publish the product.');
+        return;
+      }
+      setProducts((prev) => prev.map((p) => (p.id === product.id ? { ...p, draft: false } : p)));
+      showNotice(true, `${product.name} is published${product.active ? ' and visible in /shop' : ' (still disabled)'}.`);
+    } catch {
+      showNotice(false, 'Failed to publish the product.');
+    } finally {
+      setTogglingProductId(null);
     }
   };
 
@@ -1703,12 +1844,18 @@ function AdminDashboardInner() {
                                     </p>
                                     <p
                                       className={`mt-0.5 text-[13px] font-bold ${
-                                        product.active ? 'text-emerald-700' : 'text-red-600'
+                                        product.draft
+                                          ? 'text-amber-700'
+                                          : product.active
+                                            ? 'text-emerald-700'
+                                            : 'text-red-600'
                                       }`}
                                     >
-                                      {product.active
-                                        ? 'Enabled (Visible in /shop)'
-                                        : 'Disabled (Hidden in /shop)'}
+                                      {product.draft
+                                        ? 'Draft (hidden until published)'
+                                        : product.active
+                                          ? 'Enabled (Visible in /shop)'
+                                          : 'Disabled (Hidden in /shop)'}
                                     </p>
                                   </div>
                                 </div>
@@ -1805,6 +1952,17 @@ function AdminDashboardInner() {
                                     <History className="h-3.5 w-3.5" />
                                     <span>History</span>
                                   </button>
+                                  {product.draft && (
+                                    <button
+                                      type="button"
+                                      disabled={togglingProductId === product.id}
+                                      onClick={() => handlePublishProduct(product)}
+                                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                    >
+                                      <Check className="h-3.5 w-3.5" />
+                                      <span>Publish</span>
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     disabled={togglingProductId === product.id}
@@ -3089,16 +3247,49 @@ function AdminDashboardInner() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-bold text-[#464646]">
-                  Shade photo (optional)
-                </label>
-                <input
-                  type="text"
-                  value={newProd.shadeImageUrl}
-                  onChange={(e) => setNewProd({ ...newProd, shadeImageUrl: e.target.value })}
-                  placeholder="Leave empty to use the product photo"
-                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                <PhotoField
+                  label="Main product photo"
+                  value={newProd.imageUrl}
+                  onChange={(url) => setNewProd({ ...newProd, imageUrl: url })}
+                  bearerToken={bearerToken}
+                  placeholder="Photo address, or use Upload"
                 />
+              </div>
+              <div className="sm:col-span-2">
+                <PhotoField
+                  label="Shade photo (optional)"
+                  value={newProd.shadeImageUrl}
+                  onChange={(url) => setNewProd({ ...newProd, shadeImageUrl: url })}
+                  bearerToken={bearerToken}
+                  placeholder="Empty = use the main product photo"
+                />
+              </div>
+
+              <div className="sm:col-span-2 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#464646]">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={newProd.featured}
+                    onChange={(e) => setNewProd({ ...newProd, featured: e.target.checked })}
+                  />
+                  Show on the home page (Featured)
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={newProd.newBadge}
+                    onChange={(e) => setNewProd({ ...newProd, newBadge: e.target.checked })}
+                  />
+                  Show &quot;New&quot; badge
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={newProd.draft}
+                    onChange={(e) => setNewProd({ ...newProd, draft: e.target.checked })}
+                  />
+                  Save as draft (hidden until published)
+                </label>
               </div>
 
               {productModalError && (
@@ -3240,15 +3431,12 @@ function AdminDashboardInner() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-bold text-[#464646]">
-                  Shade photo (optional)
-                </label>
-                <input
-                  type="text"
+                <PhotoField
+                  label="Shade photo (optional)"
                   value={shadeForm.imageUrl}
-                  onChange={(e) => setShadeForm({ ...shadeForm, imageUrl: e.target.value })}
-                  placeholder="Leave empty to use the product's main photo"
-                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                  onChange={(url) => setShadeForm({ ...shadeForm, imageUrl: url })}
+                  bearerToken={bearerToken}
+                  placeholder="Empty = use the product's main photo"
                 />
               </div>
               {shadeForm.variantId !== null && (
@@ -3401,7 +3589,9 @@ function AdminDashboardInner() {
                   Bulk Import Products (CSV / Excel)
                 </h2>
                 <p className="mt-0.5 text-sm text-[#5B5B5B]">
-                  Upload a .csv or .xlsx spreadsheet to add multiple products and SKUs at once.
+                  Rows with the same product name become one product with several shades. A SKU that
+                  already exists is updated (empty cells keep the current value). The file is checked
+                  first, and nothing is saved unless every row is valid.
                 </p>
               </div>
               <button
@@ -3421,7 +3611,7 @@ function AdminDashboardInner() {
                   </p>
                   <p className="mt-0.5 text-[13px] text-[#5B5B5B]">
                     Columns: name, brand, categorySlug, description, shadeName, shadeHex,
-                    sizeLabel, price (GH₵), stock, sku, barcode, imageUrl
+                    sizeLabel, price (GH₵), stock, sku, barcode, imageUrl, shadeImageUrl, compareAtPrice
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -3449,7 +3639,13 @@ function AdminDashboardInner() {
               </div>
             </div>
 
-            <form onSubmit={handleBulkImportSubmit} className="mt-4 space-y-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleBulkImportSubmit(bulkImportResult && bulkImportResult.errors.length === 0 && !bulkImportResult.saved ? 'apply' : 'preview');
+              }}
+              className="mt-4 space-y-4"
+            >
               <div>
                 <label className="mb-1.5 block text-sm font-bold text-[#464646]">
                   Select Spreadsheet (.csv or .xlsx, max 5 MB / 1,000 rows)
@@ -3461,6 +3657,7 @@ function AdminDashboardInner() {
                     const picked = e.target.files?.[0] ?? null;
                     setBulkImportFile(picked);
                     setBulkImportError(null);
+                    setBulkImportResult(null);
                   }}
                   className="block w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2.5 text-sm text-[#0C0C0C] file:mr-3 file:rounded-lg file:border-0 file:bg-[#0C0C0C] file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white hover:file:bg-[#EE2D7A]"
                 />
@@ -3478,33 +3675,76 @@ function AdminDashboardInner() {
                 </p>
               )}
 
+              <label className="flex items-center gap-2 text-sm font-semibold text-[#464646]">
+                <input
+                  type="checkbox"
+                  checked={importAsDraft}
+                  onChange={(e) => {
+                    setImportAsDraft(e.target.checked);
+                    setBulkImportResult((r) => (r?.saved ? r : null));
+                  }}
+                />
+                Save new products as drafts (hidden until you publish them)
+              </label>
+
               {bulkImportResult && (
                 <div className="space-y-3 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4">
                   <div className="flex flex-wrap items-center gap-4 text-sm font-bold">
-                    <span className="text-[#0C0C0C]">
-                      Rows processed: {bulkImportResult.totalRows}
+                    <span className="text-[#0C0C0C]">Rows read: {bulkImportResult.totalRows}</span>
+                    <span className="text-emerald-700">
+                      New products: {bulkImportResult.summary.newProducts}
                     </span>
                     <span className="text-emerald-700">
-                      Imported: {bulkImportResult.importedCount}
+                      Shades added: {bulkImportResult.summary.newShades}
+                    </span>
+                    <span className="text-[#0C0C0C]">
+                      Shades updated: {bulkImportResult.summary.updatedShades}
                     </span>
                     {bulkImportResult.failedCount > 0 && (
-                      <span className="text-red-600">
-                        Skipped / Failed: {bulkImportResult.failedCount}
-                      </span>
+                      <span className="text-red-600">Problems: {bulkImportResult.failedCount}</span>
                     )}
                   </div>
 
+                  {bulkImportResult.saved ? (
+                    <p className="text-sm font-bold text-emerald-700">
+                      Saved. {importAsDraft ? 'New products are drafts: publish them from the catalog.' : ''}
+                    </p>
+                  ) : bulkImportResult.errors.length === 0 ? (
+                    <p className="text-sm font-bold text-emerald-700">
+                      The file is valid. Click &quot;Import now&quot; to save it.
+                    </p>
+                  ) : (
+                    <p className="text-sm font-bold text-red-700">
+                      Fix the problems below and upload again. Nothing is saved until every row is valid.
+                    </p>
+                  )}
+
                   {bulkImportResult.errors.length > 0 && (
                     <div className="max-h-48 overflow-y-auto rounded-lg border border-red-200 bg-white p-3">
-                      <p className="mb-2 text-[13px] font-bold uppercase text-red-700">
-                        Row Validation Issues
-                      </p>
                       <ul className="space-y-1.5 text-sm text-[#464646]">
                         {bulkImportResult.errors.map((errItem, idx) => (
                           <li key={`${errItem.row}-${idx}`}>
                             <strong className="text-[#0C0C0C]">Row {errItem.row}</strong>
                             {errItem.sku ? ` (${errItem.sku})` : ''}
                             {errItem.name ? ` — ${errItem.name}` : ''}: {errItem.error}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {bulkImportResult.preview.length > 0 && bulkImportResult.errors.length === 0 && (
+                    <div className="max-h-40 overflow-y-auto rounded-lg border border-[#E6E6E6] bg-white p-3">
+                      <ul className="space-y-1 text-sm text-[#464646]">
+                        {bulkImportResult.preview.map((p) => (
+                          <li key={`${p.row}-${p.sku}`}>
+                            <strong className="text-[#0C0C0C]">Row {p.row}</strong> ·{' '}
+                            {{
+                              create_product: 'New product',
+                              add_shade: 'New shade',
+                              update_shade: 'Update',
+                            }[p.action] ?? p.action}{' '}
+                            · {p.label} ({p.sku})
                           </li>
                         ))}
                       </ul>
@@ -3527,7 +3767,13 @@ function AdminDashboardInner() {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE2D7A] px-5 py-2 text-sm font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  <span>{importingBulk ? 'Importing Products...' : 'Upload & Import Products'}</span>
+                  <span>
+                    {importingBulk
+                      ? 'Working...'
+                      : bulkImportResult && bulkImportResult.errors.length === 0 && !bulkImportResult.saved
+                        ? 'Import now'
+                        : 'Check file'}
+                  </span>
                 </button>
               </div>
             </form>
@@ -3598,12 +3844,11 @@ function AdminDashboardInner() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-bold text-[#464646]">Image URL</label>
-                <input
-                  type="text"
+                <PhotoField
+                  label="Main product photo"
                   value={editProdForm.imageUrl}
-                  onChange={(e) => setEditProdForm({ ...editProdForm, imageUrl: e.target.value })}
-                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                  onChange={(url) => setEditProdForm({ ...editProdForm, imageUrl: url })}
+                  bearerToken={bearerToken}
                 />
               </div>
 

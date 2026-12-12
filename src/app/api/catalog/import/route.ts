@@ -1,35 +1,15 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { getServerSession, verifyRequestOrigin } from '@/lib/auth';
 import {
   buildProductTemplateBuffer,
   type ExportFormat,
   parseProductImportFile,
 } from '@/lib/spreadsheet';
-import {
-  createProductWithVariant,
-  getCatalogData,
-  isUserAccountActive,
-} from '@/lib/store-repo';
-import { sanitizeImageUrl } from '@/lib/utils';
+import { planCatalogImport } from '@/lib/catalog-import';
+import { applyCatalogImport, getCatalogData, isUserAccountActive } from '@/lib/store-repo';
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_IMPORT_ROWS = 1000;
-
-const productImportRowSchema = z.object({
-  name: z.string().min(2, 'Product name must be at least 2 characters.').max(120),
-  brand: z.string().min(1).max(80),
-  categorySlug: z.string().min(1, 'Category slug is required.'),
-  description: z.string().min(5).max(1200),
-  shadeName: z.string().min(1).max(60),
-  shadeHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Shade Hex must be a valid #RRGGBB code.'),
-  sizeLabel: z.string().min(1).max(40),
-  priceCents: z.number().int().min(100, 'Price must be at least GH₵1.00.'),
-  stock: z.number().int().min(0, 'Stock cannot be negative.'),
-  sku: z.string().min(2, 'SKU must be at least 2 characters.').max(40),
-  barcode: z.string().min(4, 'Barcode must be at least 4 characters.').max(40),
-  imageUrl: z.string(),
-});
 
 export async function GET(req: Request) {
   const session = await getServerSession();
@@ -80,6 +60,8 @@ export async function POST(req: Request) {
   try {
     const formData = await req.formData();
     const file = formData.get('file');
+    const mode = formData.get('mode') === 'apply' ? 'apply' : 'preview';
+    const asDraft = formData.get('asDraft') !== 'false';
 
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -87,14 +69,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-
     if (file.size === 0) {
-      return NextResponse.json(
-        { success: false, error: 'The uploaded file is empty.' },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: 'The uploaded file is empty.' }, { status: 400 });
     }
-
     if (file.size > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
         { success: false, error: 'File exceeds the 5 MB upload limit.' },
@@ -102,16 +79,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const arrayBuf = await file.arrayBuffer();
-    const rawRows = await parseProductImportFile(file.name, Buffer.from(arrayBuf));
-
+    const rawRows = await parseProductImportFile(file.name, Buffer.from(await file.arrayBuffer()));
     if (rawRows.length === 0) {
       return NextResponse.json(
         { success: false, error: 'No product data rows found in the uploaded file.' },
         { status: 400 }
       );
     }
-
     if (rawRows.length > MAX_IMPORT_ROWS) {
       return NextResponse.json(
         {
@@ -122,99 +96,52 @@ export async function POST(req: Request) {
       );
     }
 
-    const { categories } = await getCatalogData({ includeInactive: true });
-    const categorySlugLookup = new Map<string, string>();
-    for (const cat of categories) {
-      categorySlugLookup.set(cat.slug.toLowerCase(), cat.slug);
-      categorySlugLookup.set(cat.name.toLowerCase(), cat.slug);
-    }
-    const defaultCategorySlug = categories[0]?.slug || 'lipsticks-balms';
+    const catalog = await getCatalogData({ includeInactive: true });
+    const plan = planCatalogImport(rawRows, catalog);
+    const body = {
+      mode,
+      totalRows: plan.summary.totalRows,
+      summary: plan.summary,
+      errors: plan.errors,
+      failedCount: plan.errors.length,
+      preview: plan.rows.slice(0, 200).map((r) => ({
+        row: r.rowNumber,
+        action: r.action,
+        sku: r.sku,
+        label: r.label,
+      })),
+    };
 
-    let importedCount = 0;
-    const errors: Array<{ row: number; sku?: string; name?: string; error: string }> = [];
-
-    for (const { rowNumber, raw } of rawRows) {
-      const name = (raw.name ?? '').trim();
-      const brand = (raw.brand ?? '').trim() || 'BeauTen';
-      const rawCat = (raw.categorySlug ?? '').trim().toLowerCase();
-      const categorySlug = rawCat
-        ? (categorySlugLookup.get(rawCat) ?? raw.categorySlug.trim())
-        : defaultCategorySlug;
-
-      const description =
-        (raw.description ?? '').trim() || `${name || 'Beauty product'} by ${brand}.`;
-      const shadeName = (raw.shadeName ?? '').trim() || 'Standard';
-
-      let shadeHex = (raw.shadeHex ?? '').trim() || '#EE2D7A';
-      if (shadeHex && !shadeHex.startsWith('#') && /^[0-9a-fA-F]{6}$/.test(shadeHex)) {
-        shadeHex = `#${shadeHex}`;
-      }
-
-      const sizeLabel = (raw.sizeLabel ?? '').trim() || 'Standard';
-
-      const cleanPriceStr = (raw.price ?? '').replace(/[^0-9.-]/g, '');
-      const cleanCentsStr = (raw.priceCents ?? '').replace(/[^0-9-]/g, '');
-      const priceCents =
-        cleanCentsStr.length > 0 && cleanPriceStr.length === 0
-          ? Math.round(Number(cleanCentsStr))
-          : Math.round(Number(cleanPriceStr) * 100);
-
-      const cleanStockStr = (raw.stock ?? '').replace(/[^0-9-]/g, '');
-      const stock = cleanStockStr.length > 0 ? Math.round(Number(cleanStockStr)) : 0;
-
-      const sku = (raw.sku ?? '').trim().toUpperCase();
-      const barcode = (raw.barcode ?? '').trim() || (sku.length >= 4 ? sku : '');
-      const imageUrl = sanitizeImageUrl(raw.imageUrl);
-
-      const candidate = {
-        name,
-        brand,
-        categorySlug,
-        description,
-        shadeName,
-        shadeHex,
-        sizeLabel,
-        priceCents,
-        stock,
-        sku,
-        barcode,
-        imageUrl,
-      };
-
-      const validated = productImportRowSchema.safeParse(candidate);
-      if (!validated.success) {
-        errors.push({
-          row: rowNumber,
-          sku: sku || undefined,
-          name: name || undefined,
-          error: validated.error.issues[0]?.message || 'Invalid row values.',
-        });
-        continue;
-      }
-
-      const created = await createProductWithVariant(validated.data);
-      if (!created.success) {
-        errors.push({
-          row: rowNumber,
-          sku: validated.data.sku,
-          name: validated.data.name,
-          error: created.error || 'Could not import row.',
-        });
-        continue;
-      }
-
-      importedCount++;
+    if (mode === 'preview') {
+      return NextResponse.json({ success: plan.errors.length === 0, saved: false, ...body });
     }
 
+    // All-or-nothing: any problem row stops the whole import.
+    if (plan.errors.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          saved: false,
+          error: 'Fix the rows listed below and upload again. Nothing was saved.',
+          ...body,
+        },
+        { status: 400 }
+      );
+    }
+
+    const applied = await applyCatalogImport(plan.rows, {
+      asDraft,
+      actor: { userId: session.userId, userName: session.name },
+    });
+    if (!applied.success) {
+      return NextResponse.json(
+        { success: false, saved: false, error: applied.error, ...body },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
-      {
-        success: importedCount > 0 || errors.length === 0,
-        totalRows: rawRows.length,
-        importedCount,
-        failedCount: errors.length,
-        errors,
-      },
-      { status: importedCount > 0 ? 201 : 400 }
+      { success: true, saved: true, importedCount: plan.rows.length, asDraft, ...body },
+      { status: 201 }
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Bulk import failed.';

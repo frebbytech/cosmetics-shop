@@ -39,6 +39,9 @@ const createProductSchema = z.object({
     .max(40, 'Barcode must be 40 characters or less.'),
   imageUrl: z.string().optional(),
   shadeImageUrl: z.string().max(1000).nullable().optional(),
+  featured: z.boolean().optional(),
+  newBadge: z.boolean().optional(),
+  draft: z.boolean().optional(),
 });
 
 const updateProductSchema = z.object({
@@ -61,6 +64,7 @@ const updateProductSchema = z.object({
   trending: z.boolean().optional(),
   bestSelling: z.boolean().optional(),
   active: z.boolean().optional(),
+  draft: z.boolean().optional(),
 });
 
 export async function GET(req: Request) {

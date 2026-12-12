@@ -56,6 +56,8 @@ export interface CatalogProduct {
   trending: boolean;
   bestSelling: boolean;
   active: boolean;
+  /** Draft products are hidden from the shop and POS until published. */
+  draft: boolean;
   imageUrl: string;
   galleryUrls: string[];
   variants: CatalogVariant[];
