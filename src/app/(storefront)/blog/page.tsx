@@ -30,10 +30,10 @@ export default function BlogPage() {
     <div className="bg-white">
       <BreadcrumbBanner title="Beauty Journal" current="Blog" />
 
-      <section className="mx-auto max-w-[1350px] px-4 py-14 sm:px-6">
+      <section className="rr-container py-14">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E2DC] pb-6">
           <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE2D7A]">
+            <span className="section-heading__subtitle">
               Editorial Notes
             </span>
             <h2 className="mt-1 font-display text-3xl font-bold text-[#0C0C0C]">
@@ -47,10 +47,10 @@ export default function BlogPage() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                className={`pill-tab !text-base ${
                   selectedCategory === cat
-                    ? 'bg-[#EE2D7A] text-white'
-                    : 'bg-[#FAF9F6] text-[#0C0C0C] border border-[#E5E2DC] hover:border-[#EE2D7A]'
+                    ? 'is-active'
+                    : ''
                 }`}
               >
                 {cat}
@@ -60,7 +60,7 @@ export default function BlogPage() {
         </div>
 
         {/* Active Story Reader */}
-        <article className="mt-10 grid items-center gap-10 rounded-3xl border border-[#E5E2DC] bg-[#FAF9F6] p-6 sm:p-10 lg:grid-cols-12">
+        <article className="mt-10 grid items-center gap-10 panel !rounded-[20px] sm:!p-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <img
               src={featuredPost.imageUrl}
@@ -70,7 +70,7 @@ export default function BlogPage() {
             />
           </div>
           <div className="lg:col-span-7">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#EE2D7A]">
+            <p className="font-display text-base font-medium text-[#EE2D7A]">
               {featuredPost.category} · {featuredPost.publishedAt} · {featuredPost.readTime}
             </p>
             <h3 className="mt-3 font-display text-3xl font-bold text-[#0C0C0C]">
@@ -84,7 +84,7 @@ export default function BlogPage() {
               ))}
             </div>
             <Link href="/shop" className="beauten-btn-primary mt-6">
-              <span>Shop Featured Rituals</span>
+              <span>Shop featured products</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -95,34 +95,30 @@ export default function BlogPage() {
           {filteredPosts.map((post) => (
             <div
               key={post.slug}
-              className={`flex flex-col overflow-hidden rounded-2xl border transition-colors ${
-                featuredPost.slug === post.slug
-                  ? 'border-[#EE2D7A] bg-[#FFEFF2]/30'
-                  : 'border-[#E5E2DC] bg-white'
+              className={`blog1-card flex flex-col overflow-hidden rounded-[20px] transition-shadow ${
+                featuredPost.slug === post.slug ? 'ring-2 ring-[#EE2D7A]' : ''
               }`}
             >
-              <img
-                src={post.imageUrl}
-                alt={post.title}
-                className="h-56 w-full object-cover"
-                referrerPolicy="no-referrer"
-              />
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="blog1-card__thumb">
+                <img src={post.imageUrl} alt="" className="h-56 w-full object-cover" referrerPolicy="no-referrer" />
+              </div>
+              <div className="blog1-card__content flex flex-1 flex-col justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-[#5B5B5B]">
-                    {post.category} · {post.publishedAt} · {post.readTime}
+                  <span className="blog1-card__tag !text-sm">{post.category}</span>
+                  <p className="mt-3 text-sm text-[#5B5B5B]">
+                    {post.publishedAt} · {post.readTime}
                   </p>
-                  <h4 className="mt-2 font-display text-xl font-bold text-[#0C0C0C]">
+                  <h4 className="mt-2 font-display text-2xl font-bold leading-snug text-[#0C0C0C]">
                     {post.title}
                   </h4>
-                  <p className="mt-2 text-sm text-[#5B5B5B]">{post.excerpt}</p>
+                  <p className="mt-2 text-base text-[#5B5B5B]">{post.excerpt}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveSlug(post.slug)}
                   className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#EE2D7A] hover:text-[#0C0C0C]"
                 >
-                  <span>Read Full Guide</span>
+                  <span>Read the full guide</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>

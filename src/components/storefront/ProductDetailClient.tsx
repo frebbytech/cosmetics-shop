@@ -116,11 +116,11 @@ export function ProductDetailClient({
   return (
     <div className="bg-white">
       <section className="py-12 lg:py-16">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
+        <div className="rr-container">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
             {/* Sticky Gallery Left */}
             <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
-              <div className="relative aspect-[4/4.2] overflow-hidden rounded-3xl bg-[#FAF9F6] border border-[#EFECE6]">
+              <div className="relative aspect-[4/4.2] overflow-hidden rounded-[20px] bg-[#FFEFF2]">
                 <img
                   src={gallery[selectedImageIdx] ?? product.imageUrl}
                   alt={product.name}
@@ -128,13 +128,13 @@ export function ProductDetailClient({
                   referrerPolicy="no-referrer"
                 />
                 <span
-                  className={`absolute left-5 top-5 rounded-md px-3 py-1 text-xs font-bold uppercase ${
+                  className={`absolute left-5 top-5 rounded-full px-4 py-1 text-sm ${
                     outOfStock
                       ? 'bg-[#0C0C0C] text-white'
-                      : 'bg-white/95 text-[#16A34A] border border-[#16A34A]/20'
+                      : 'bg-[#F2C94C] text-[#0C0C0C]'
                   }`}
                 >
-                  {outOfStock ? 'Out of Stock' : `In Stock · ${variant.stock} left`}
+                  {outOfStock ? 'Out of stock' : `${variant.stock} in stock`}
                 </span>
               </div>
 
@@ -145,7 +145,7 @@ export function ProductDetailClient({
                       key={`${src}-${idx}`}
                       type="button"
                       onClick={() => setSelectedImageIdx(idx)}
-                      className={`overflow-hidden rounded-xl border-2 transition-all ${
+                      className={`overflow-hidden rounded-lg border-2 transition-all ${
                         idx === selectedImageIdx
                           ? 'border-[#EE2D7A]'
                           : 'border-transparent opacity-75 hover:opacity-100'
@@ -154,7 +154,7 @@ export function ProductDetailClient({
                       <img
                         src={src}
                         alt={`${product.name} view ${idx + 1}`}
-                        className="aspect-square w-full object-cover bg-[#FAF9F6]"
+                        className="aspect-square w-full object-cover bg-[#FFEFF2]"
                         referrerPolicy="no-referrer"
                       />
                     </button>
@@ -166,17 +166,17 @@ export function ProductDetailClient({
             {/* Contiguous Purchase Module Right */}
             <div className="lg:col-span-6 space-y-6">
               <div>
-                <p className="text-sm font-bold uppercase tracking-wider text-[#EE2D7A]">
+                <p className="font-display text-lg font-medium text-[#EE2D7A]">
                   {product.brand} · {product.categoryName}
                 </p>
-                <h1 className="mt-2 font-display text-3xl font-bold text-[#0C0C0C] sm:text-5xl">
+                <h2 className="mt-2 font-display text-4xl font-bold leading-[1.1] tracking-[-0.5px] text-[#0C0C0C] sm:text-5xl">
                   {product.name}
-                </h1>
+                </h2>
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
                 <div className="flex items-baseline gap-2.5">
-                  <span className="text-3xl font-bold text-[#0C0C0C] tabular-nums">
+                  <span className="font-display text-3xl font-bold text-[#0C0C0C] tabular-nums">
                     {formatCurrency(variant.priceCents)}
                   </span>
                   {variant.compareAtPriceCents && (
@@ -187,8 +187,8 @@ export function ProductDetailClient({
                 </div>
 
                 {discountPct && (
-                  <span className="rounded-md bg-[#FFEFF2] px-2.5 py-1 text-xs font-bold text-[#EE2D7A]">
-                    {discountPct}% OFF
+                  <span className="rounded-full bg-[#EE2D7A] px-3 py-1 text-sm text-white">
+                    {discountPct}% off
                   </span>
                 )}
 
@@ -204,9 +204,9 @@ export function ProductDetailClient({
               <p className="text-base leading-relaxed text-[#5B5B5B]">{product.description}</p>
 
               {/* Shade Swatch Selector */}
-              <div className="border-y border-[#EFECE6] py-5 space-y-3">
+              <div className="border-y border-[#E6E6E6] py-5 space-y-3">
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="font-semibold text-[#5B5B5B]">Selected Shade:</span>
+                  <span className="font-semibold text-[#5B5B5B]">Shade:</span>
                   <span
                     className="inline-block h-3.5 w-3.5 rounded-full border border-black/15"
                     style={{ backgroundColor: variant.shadeHex }}
@@ -240,22 +240,22 @@ export function ProductDetailClient({
               {/* Quantity & Purchase Controls */}
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center rounded-full border border-[#DADADA] bg-[#FAF9F6] px-2">
+                  <div className="qty-pill !bg-[#FFEFF2] !gap-2 !py-2.5">
                     <button
                       type="button"
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
                       aria-label="Decrease quantity"
-                      className="flex h-11 w-9 items-center justify-center text-[#0C0C0C]"
+                      className="qty-btn !h-8 !w-8"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="w-10 text-center text-sm font-bold tabular-nums">{qty}</span>
+                    <span className="w-10 text-center font-medium tabular-nums" aria-live="polite">{qty}</span>
                     <button
                       type="button"
                       onClick={() => setQty((q) => Math.min(Math.max(1, variant.stock), q + 1))}
                       disabled={outOfStock || qty >= variant.stock}
                       aria-label="Increase quantity"
-                      className="flex h-11 w-9 items-center justify-center text-[#0C0C0C] disabled:opacity-40"
+                      className="qty-btn !h-8 !w-8"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -265,16 +265,17 @@ export function ProductDetailClient({
                     type="button"
                     disabled={outOfStock}
                     onClick={() => handleAddToCart(false)}
-                    className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 rounded-full bg-[#0C0C0C] px-8 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#EE2D7A] disabled:opacity-50"
+                    className="rr-btn-button min-w-[200px] flex-1 disabled:opacity-50"
                   >
-                    <span>{outOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
-                    {!outOfStock && <ArrowRight className="h-4 w-4" />}
+                    <span>{outOfStock ? 'Out of stock' : 'Add to cart'}</span>
+                    <ArrowRight aria-hidden="true" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => toggleWishlist(product.slug)}
-                    aria-label="Toggle wishlist"
+                    aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+                    aria-pressed={isWishlisted}
                     className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${
                       isWishlisted
                         ? 'border-[#EE2D7A] bg-[#FFEFF2] text-[#EE2D7A]'
@@ -289,15 +290,15 @@ export function ProductDetailClient({
                   type="button"
                   disabled={outOfStock}
                   onClick={() => handleAddToCart(true)}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#EE2D7A] px-8 py-4 text-sm font-bold text-white transition-colors hover:bg-[#0C0C0C] disabled:opacity-50"
+                  className="rr-btn-button btn-block disabled:opacity-50"
                 >
-                  <span>Buy Now</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <span>Buy now</span>
+                  <ArrowRight aria-hidden="true" />
                 </button>
               </div>
 
               {/* Metadata */}
-              <div className="rounded-2xl bg-[#FAF9F6] border border-[#EFECE6] p-5 text-sm space-y-2">
+              <div className="panel text-base space-y-2">
                 <div className="flex justify-between">
                   <span className="text-[#5B5B5B]">SKU</span>
                   <span className="font-mono-tabular font-semibold text-[#0C0C0C]">
@@ -312,7 +313,7 @@ export function ProductDetailClient({
                   <span className="text-[#5B5B5B]">Category</span>
                   <span className="font-semibold text-[#0C0C0C]">{product.categoryName}</span>
                 </div>
-                <div className="flex items-center gap-2 pt-2 border-t border-[#E5E2DC] text-xs text-[#5B5B5B]">
+                <div className="flex items-center gap-2 pt-2 border-t border-[#E6E6E6] text-sm text-[#5B5B5B]">
                   <ShieldCheck className="h-4 w-4 text-[#16A34A]" />
                   <span>Cruelty-free certified · Synchronized online &amp; in-store stock</span>
                 </div>
@@ -323,22 +324,22 @@ export function ProductDetailClient({
       </section>
 
       {/* Product Tabs: Description / Ingredients / Reviews */}
-      <section className="border-t border-[#EFECE6] bg-[#FAF9F6] py-14">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
-          <div className="flex flex-wrap gap-2 border-b border-[#E5E2DC] pb-4 mb-8">
+      <section className="bg-[#FFEFF2] section-spacing">
+        <div className="rr-container">
+          <div className="flex flex-wrap gap-2.5 mb-8">
             {([
               { id: 'description', label: 'Description' },
-              { id: 'ingredients', label: 'Ingredients & Care' },
+              { id: 'ingredients', label: 'Ingredients and care' },
               { id: 'reviews', label: `Reviews (${reviewsList.length})` },
             ] as const).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-full px-5 py-2.5 text-sm font-bold transition-colors ${
+                className={`pill-tab !text-lg ${
                   activeTab === tab.id
-                    ? 'bg-[#0C0C0C] text-white'
-                    : 'bg-white text-[#5B5B5B] border border-[#E5E2DC] hover:text-[#0C0C0C]'
+                    ? 'is-active'
+                    : ''
                 }`}
               >
                 {tab.label}
@@ -348,7 +349,7 @@ export function ProductDetailClient({
 
           {activeTab === 'description' && (
             <div className="max-w-3xl space-y-4 text-base leading-relaxed text-[#464646]">
-              <h2 className="font-display text-2xl font-bold text-[#0C0C0C]">
+              <h2 className="page-title-sm">
                 Formulated for Luminous, Breathable Wear
               </h2>
               <p>{product.description}</p>
@@ -361,7 +362,7 @@ export function ProductDetailClient({
 
           {activeTab === 'ingredients' && (
             <div className="max-w-3xl space-y-4 text-base leading-relaxed text-[#464646]">
-              <h2 className="font-display text-2xl font-bold text-[#0C0C0C]">
+              <h2 className="page-title-sm">
                 Key Botanicals &amp; Active Ingredients
               </h2>
               <p>{product.ingredients || 'Botanical oils, mineral pigments, and Vitamin E.'}</p>
@@ -380,14 +381,14 @@ export function ProductDetailClient({
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7 space-y-4">
                 {reviewsList.length === 0 ? (
-                  <p className="rounded-2xl bg-white p-6 text-sm text-[#5B5B5B] border border-[#EFECE6]">
+                  <p className="panel-white !border-0 text-base text-[#5B5B5B]">
                     No reviews yet. Be the first to share your thoughts on {product.name}.
                   </p>
                 ) : (
                   reviewsList.map((rev) => (
                     <div
                       key={rev.id}
-                      className="rounded-2xl border border-[#EFECE6] bg-white p-6 space-y-2"
+                      className="panel-white !border-0 space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -421,11 +422,11 @@ export function ProductDetailClient({
               <div className="lg:col-span-5">
                 <form
                   onSubmit={handleReviewSubmit}
-                  className="rounded-2xl border border-[#EFECE6] bg-white p-6 space-y-4"
+                  className="panel-white !border-0 space-y-4"
                 >
-                  <h3 className="font-display text-xl font-bold text-[#0C0C0C]">Add a Review</h3>
+                  <h3 className="page-title-sm">Write a review</h3>
                   <div>
-                    <label className="block text-xs font-bold text-[#0C0C0C] mb-1">
+                    <label className="field-label !text-sm !mb-1">
                       Your Name
                     </label>
                     <input
@@ -434,12 +435,12 @@ export function ProductDetailClient({
                       value={revName}
                       onChange={(e) => setRevName(e.target.value)}
                       placeholder="Enter your name"
-                      className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="field !py-2.5 !text-sm"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-[#0C0C0C] mb-1">
+                      <label className="field-label !text-sm !mb-1">
                         Email (Optional)
                       </label>
                       <input
@@ -447,15 +448,15 @@ export function ProductDetailClient({
                         value={revEmail}
                         onChange={(e) => setRevEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                        className="field !py-2.5 !text-sm"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0C0C0C] mb-1">Rating</label>
+                      <label className="field-label !text-sm !mb-1">Rating</label>
                       <select
                         value={revRating}
                         onChange={(e) => setRevRating(Number(e.target.value))}
-                        className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                        className="field !py-2.5 !text-sm"
                       >
                         <option value={5}>5 Stars</option>
                         <option value={4}>4 Stars</option>
@@ -466,7 +467,7 @@ export function ProductDetailClient({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0C0C0C] mb-1">
+                    <label className="field-label !text-sm !mb-1">
                       Review Headline
                     </label>
                     <input
@@ -474,11 +475,11 @@ export function ProductDetailClient({
                       value={revTitle}
                       onChange={(e) => setRevTitle(e.target.value)}
                       placeholder="Smooth velvet finish"
-                      className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="field !py-2.5 !text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0C0C0C] mb-1">
+                    <label className="field-label !text-sm !mb-1">
                       Your Review
                     </label>
                     <textarea
@@ -487,7 +488,7 @@ export function ProductDetailClient({
                       value={revComment}
                       onChange={(e) => setRevComment(e.target.value)}
                       placeholder="Share how this formula wore for you..."
-                      className="w-full rounded-xl border border-[#DADADA] px-3.5 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="field !py-2.5 !text-sm"
                     />
                   </div>
                   {revFeedback && (
@@ -496,9 +497,9 @@ export function ProductDetailClient({
                   <button
                     type="submit"
                     disabled={revSubmitting}
-                    className="w-full rounded-full bg-[#EE2D7A] py-3 text-sm font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
+                    className="rr-btn-button btn-block disabled:opacity-50"
                   >
-                    {revSubmitting ? 'Submitting...' : 'Submit Review'}
+                    {revSubmitting ? 'Submitting…' : 'Submit review'}
                   </button>
                 </form>
               </div>
@@ -508,10 +509,10 @@ export function ProductDetailClient({
       </section>
 
       {/* Related Products */}
-      <section className="py-16 bg-white">
-        <div className="mx-auto max-w-[1350px] px-4 sm:px-6">
-          <h2 className="mb-8 font-display text-3xl font-bold text-[#0C0C0C]">
-            Featured Products
+      <section className="section-spacing">
+        <div className="rr-container">
+          <h2 className="section-heading__title mb-8">
+            You may also like
           </h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {relatedProducts.slice(0, 4).map((p) => (

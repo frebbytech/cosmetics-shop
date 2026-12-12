@@ -219,7 +219,6 @@
   font-size: 16px;
   line-height: 18px;
   letter-spacing: 0;
-  text-transform: capitalize;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--dur-fast), color var(--dur-fast),
@@ -232,6 +231,7 @@
   border-color: var(--primary-two);
 }
 .rr-btn-button .icon,
+.rr-btn-button > svg:last-child,
 .beauten-btn-primary > svg:last-child,
 .beauten-btn-light > svg:last-child {
   width: 36px;
@@ -243,18 +243,21 @@
   color: #fff;
   transition: rotate var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
 }
-.rr-btn-button .icon {
+.rr-btn-button .icon,
+.rr-btn-button > .icon {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
 }
 .rr-btn-button:hover .icon,
+.rr-btn-button:hover > svg:last-child,
 .beauten-btn-primary:hover > svg:last-child,
 .beauten-btn-light:hover > svg:last-child {
   rotate: -45deg;
 }
 .rr-btn-button:hover .icon,
+.rr-btn-button:hover > svg:last-child,
 .beauten-btn-primary:hover > svg:last-child {
   background: #fff;
   color: var(--primary-two);
@@ -281,7 +284,6 @@
   font-size: 16px;
   line-height: 22px;
   letter-spacing: 0;
-  text-transform: capitalize;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
@@ -933,4 +935,158 @@
   .no-print {
     display: none !important;
   }
+}
+
+/* ==========================================================================
+   Forms, panels and controls shared by shop / product / cart / checkout /
+   contact (ported from _shop.scss, _cart.scss, _checkout.scss, _contact.scss)
+   ========================================================================== */
+.field {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid var(--border-color2);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-color-one);
+  font-size: 16px;
+  letter-spacing: 0;
+  outline: none;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.field::placeholder { color: var(--text-color-two); }
+.field:focus {
+  border-color: var(--primary-two);
+  box-shadow: 0 0 0 2px rgba(238, 45, 122, 0.1);
+}
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-playfair), serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--text-color-one);
+}
+.field-hint { font-size: 14px; color: var(--text-color-two); }
+
+/* Blush panel: sidebar widgets, cart table, order summary */
+.panel {
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--primary);
+}
+.panel-white {
+  padding: 24px;
+  border: 1px solid var(--text-color-four);
+  border-radius: 16px;
+  background: #fff;
+}
+@media (max-width: 575px) {
+  .panel, .panel-white { padding: 16px; }
+}
+.panel-title {
+  position: relative;
+  margin-bottom: 20px;
+  padding-left: 12px;
+  font-family: var(--font-playfair), serif;
+  font-weight: 500;
+  font-size: 20px;
+  text-transform: capitalize;
+}
+.panel-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--primary-two);
+}
+.page-title-sm {
+  font-family: var(--font-playfair), serif;
+  font-weight: 700;
+  font-size: 24px;
+  text-transform: capitalize;
+}
+.divider-line { border-color: var(--text-color-four); }
+
+/* Quantity stepper */
+.qty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff;
+}
+.qty-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--primary-100);
+  color: var(--primary-two);
+  transition: all var(--dur-fast) ease;
+}
+.qty-btn:hover:not(:disabled) { background: var(--primary-two); color: #fff; transform: scale(1.1); }
+.qty-btn:active:not(:disabled) { transform: scale(0.95); }
+.qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Filter / sort trigger: black → pink, lifts on hover */
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--text-color-one);
+  color: #fff;
+  font-family: var(--font-playfair), serif;
+  font-weight: 500;
+  font-size: 16px;
+  transition: all var(--dur-fast) ease;
+}
+.filter-btn:hover,
+.filter-btn[aria-expanded="true"] {
+  background: var(--primary-two);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(238, 45, 122, 0.3);
+}
+.sort-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 50;
+  min-width: 200px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--text-color-four);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  animation: slideInUp 0.25s both;
+}
+.sort-option {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text-color-one);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.sort-option:not(:last-child) { border-bottom: 1px solid var(--text-color-four); }
+.sort-option:hover,
+.sort-option[aria-selected="true"] { background: var(--primary); color: var(--primary-two); }
+
+/* Full-width rose CTA used inside forms and summaries */
+.btn-block { width: 100%; justify-content: center !important; }
+.rr-btn-button.btn-block { padding: 14px 24px; }
+
+@keyframes drawerIn {
+  from { transform: translateX(100%); }
+  to   { transform: none; }
 }

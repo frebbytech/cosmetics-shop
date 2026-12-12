@@ -28,8 +28,8 @@ interface OrderDeliveryTrackerProps {
 }
 
 const DELIVERY_STEPS = [
-  { key: 'placed', label: 'Order Placed', icon: Clock },
-  { key: 'processing', label: 'Preparing Order', icon: Package },
+  { key: 'placed', label: 'Order placed', icon: Clock },
+  { key: 'processing', label: 'Preparing order', icon: Package },
   { key: 'shipped', label: 'Out for Delivery', icon: Truck },
   { key: 'completed', label: 'Delivered', icon: CheckCircle2 },
 ] as const;
@@ -56,11 +56,11 @@ export function getCustomerDeliveryStatusLabel(order: OrderDTO): string {
   }
   switch (order.status) {
     case 'pending':
-      return 'Order Placed';
+      return 'Order placed';
     case 'paid':
       return 'Confirmed & Paid';
     case 'processing':
-      return 'Preparing Order';
+      return 'Preparing order';
     case 'shipped':
       return 'Out for Delivery';
     case 'completed':
@@ -145,13 +145,13 @@ export function OrderDeliveryTracker({
                 {order.orderNumber}
               </p>
               <span className="text-xs text-[#C8C3BA]">·</span>
-              <span className={`text-xs font-bold uppercase tracking-wide ${getStatusAccentClass(order.status)}`}>
+              <span className={`font-display text-sm font-medium ${getStatusAccentClass(order.status)}`}>
                 {statusLabel}
               </span>
             </div>
             <p className="mt-1 text-xs text-[#5B5B5B]">
               {formatEventTimestamp(order.createdAt)} ·{' '}
-              {order.channel === 'online' ? 'Online Delivery' : 'In-Store POS'} ·{' '}
+              {order.channel === 'online' ? 'Online delivery' : 'In-Store POS'} ·{' '}
               {order.paymentMethod === 'cash' && order.channel === 'online'
                 ? 'Cash on Delivery'
                 : order.paymentMethod.toUpperCase()}{' '}
@@ -188,7 +188,7 @@ export function OrderDeliveryTracker({
                 onClick={() => setExpanded((prev) => !prev)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C0C0C] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#EE2D7A]"
               >
-                <span>{expanded ? 'Hide Tracking' : 'Track Delivery'}</span>
+                <span>{expanded ? 'Hide tracking' : 'Track delivery'}</span>
                 {expanded ? (
                   <ChevronUp className="h-3.5 w-3.5" />
                 ) : (
@@ -222,7 +222,7 @@ export function OrderDeliveryTracker({
             <div className="flex items-start gap-3 border-b border-[#E5E2DC] pb-5">
               <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
               <div>
-                <p className="text-sm font-bold text-[#0C0C0C]">Order Cancelled</p>
+                <p className="text-sm font-bold text-[#0C0C0C]">Order cancelled</p>
                 <p className="mt-0.5 text-xs text-[#5B5B5B]">
                   {order.trackingNote ||
                     'This order has been cancelled. Contact our boutique concierge if you need assistance.'}
@@ -242,7 +242,7 @@ export function OrderDeliveryTracker({
           ) : (
             <div className="border-b border-[#E5E2DC] pb-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                <p className="font-display text-sm font-medium text-[#5B5B5B]">
                   Delivery Progress
                 </p>
                 {order.trackingUpdatedAt && (
@@ -312,11 +312,11 @@ export function OrderDeliveryTracker({
             </div>
           )}
 
-          {/* Courier, ETA & Delivery Address Grid */}
+          {/* Courier, ETA & Delivery address Grid */}
           {isOnlineDelivery && (
             <div className="grid gap-4 border-b border-[#E5E2DC] py-5 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5B5B5B]">
+                <p className="flex items-center gap-1.5 font-display text-sm font-medium text-[#5B5B5B]">
                   <UserCheck className="h-3.5 w-3.5 text-[#EE2D7A]" />
                   <span>Courier / Rider</span>
                 </p>
@@ -326,9 +326,9 @@ export function OrderDeliveryTracker({
               </div>
 
               <div>
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5B5B5B]">
+                <p className="flex items-center gap-1.5 font-display text-sm font-medium text-[#5B5B5B]">
                   <Phone className="h-3.5 w-3.5 text-[#EE2D7A]" />
-                  <span>Courier Phone</span>
+                  <span>Courier phone</span>
                 </p>
                 {order.courierPhone ? (
                   <a
@@ -343,9 +343,9 @@ export function OrderDeliveryTracker({
               </div>
 
               <div>
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5B5B5B]">
+                <p className="flex items-center gap-1.5 font-display text-sm font-medium text-[#5B5B5B]">
                   <CalendarClock className="h-3.5 w-3.5 text-[#EE2D7A]" />
-                  <span>Estimated Delivery</span>
+                  <span>Estimated delivery</span>
                 </p>
                 <p className="mt-1 text-sm font-bold text-[#0C0C0C]">
                   {order.estimatedDelivery || 'Confirmed when dispatched'}
@@ -353,9 +353,9 @@ export function OrderDeliveryTracker({
               </div>
 
               <div>
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5B5B5B]">
+                <p className="flex items-center gap-1.5 font-display text-sm font-medium text-[#5B5B5B]">
                   <MapPin className="h-3.5 w-3.5 text-[#EE2D7A]" />
-                  <span>Delivery Address</span>
+                  <span>Delivery address</span>
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#0C0C0C]">
                   {order.shippingAddress || 'Accra / Kumasi delivery'}
@@ -367,7 +367,7 @@ export function OrderDeliveryTracker({
           {/* Latest Courier / Store Delivery Note */}
           {order.trackingNote && isOnlineDelivery && !isCancelled && (
             <div className="border-b border-[#E5E2DC] py-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B5B5B]">
+              <p className="font-display text-sm font-medium text-[#5B5B5B]">
                 Latest Delivery Update
               </p>
               <p className="mt-1 text-sm text-[#0C0C0C]">{order.trackingNote}</p>
@@ -376,7 +376,7 @@ export function OrderDeliveryTracker({
 
           {/* Chronological Tracking Activity Log */}
           <div className="pt-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+            <p className="font-display text-sm font-medium text-[#5B5B5B]">
               Tracking History
             </p>
             <ol className="mt-4 space-y-4">

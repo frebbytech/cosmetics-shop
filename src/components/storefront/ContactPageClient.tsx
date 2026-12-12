@@ -8,7 +8,7 @@ import { ContactMapSection } from '@/components/storefront/ContactMapSection';
 export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Shade Consultation');
+  const [topic, setTopic] = useState('Shade consultation');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -22,10 +22,10 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
     <div className="bg-white">
       <BreadcrumbBanner title="Contact & Boutiques" current="Contact" />
 
-      <section className="mx-auto max-w-[1350px] px-4 py-14 sm:px-6">
+      <section className="rr-container py-14">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE2D7A]">
+            <span className="section-heading__subtitle">
               Beauty Concierge
             </span>
             <h2 className="font-display text-4xl font-bold text-[#0C0C0C]">
@@ -45,7 +45,7 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
                 },
                 {
                   icon: Phone,
-                  label: 'Concierge Phone',
+                  label: 'Phone',
                   value: '+233 30 555 0194 · +233 32 555 0248',
                 },
                 {
@@ -63,13 +63,13 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
                 return (
                   <div
                     key={item.label}
-                    className="flex items-start gap-4 rounded-2xl border border-[#E5E2DC] bg-[#FAF9F6] p-4"
+                    className="flex items-start gap-4 panel !p-4"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFEFF2] text-[#EE2D7A]">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                      <p className="font-display text-sm font-medium text-[#5B5B5B]">
                         {item.label}
                       </p>
                       <p className="mt-1 text-sm font-semibold text-[#0C0C0C]">{item.value}</p>
@@ -81,7 +81,7 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-[#E5E2DC] bg-[#FAF9F6] p-6 sm:p-10">
+            <div className="panel !rounded-[20px] sm:!p-10">
               {submitted ? (
                 <div className="py-10 text-center">
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
@@ -113,7 +113,7 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
                   </h3>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                      <label className="field-label">
                         Your Name *
                       </label>
                       <input
@@ -122,11 +122,11 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Efua Mensah"
-                        className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-3 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                        className="field"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                      <label className="field-label">
                         Email Address *
                       </label>
                       <input
@@ -135,29 +135,29 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="efua@example.com"
-                        className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-3 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                        className="field"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                    <label className="field-label">
                       Inquiry Topic
                     </label>
                     <select
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
-                      className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-3 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="field"
                     >
-                      <option value="Shade Consultation">Shade Consultation</option>
-                      <option value="Online Order Support">Online Order Support</option>
+                      <option value="Shade consultation">Shade consultation</option>
+                      <option value="Online order support">Online order support</option>
                       <option value="In-Store Appointment">In-Store Appointment</option>
-                      <option value="Press & Partnerships">Press & Partnerships</option>
+                      <option value="Press and partnerships">Press and partnerships</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                    <label className="field-label">
                       Message *
                     </label>
                     <textarea
@@ -166,13 +166,13 @@ export function ContactPageClient({ mapsApiKey }: { mapsApiKey: string }) {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="How can our artistry team help you?"
-                      className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-3 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                      className="field"
                     />
                   </div>
 
                   <button type="submit" className="beauten-btn-primary">
                     <Send className="h-4 w-4" />
-                    <span>Send Message</span>
+                    <span>Send message</span>
                   </button>
                 </form>
               )}

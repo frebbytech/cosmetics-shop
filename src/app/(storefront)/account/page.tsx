@@ -157,7 +157,7 @@ export default function AccountPage() {
     <div className="bg-white">
       <BreadcrumbBanner title="My Account & Order Tracking" current="Account" />
 
-      <section className="mx-auto max-w-[1350px] px-4 py-14 sm:px-6">
+      <section className="rr-container py-14">
         {loading ? (
           <div className="py-12 text-center text-sm text-[#5B5B5B]">Checking your session...</div>
         ) : !user ? (
@@ -195,7 +195,7 @@ export default function AccountPage() {
                 {mode === 'register' && (
                   <>
                     <div>
-                      <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                      <label className="field-label !text-sm !mb-1">
                         Full Name
                       </label>
                       <input
@@ -205,11 +205,11 @@ export default function AccountPage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Nusrat Jahan"
-                        className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                        className="field !py-2.5"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                      <label className="field-label !text-sm !mb-1">
                         Phone (Optional)
                       </label>
                       <input
@@ -217,14 +217,14 @@ export default function AccountPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+233 24 555 0194"
-                        className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                        className="field !py-2.5"
                       />
                     </div>
                   </>
                 )}
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                  <label className="field-label !text-sm !mb-1">
                     Email Address
                   </label>
                   <input
@@ -233,12 +233,12 @@ export default function AccountPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                    className="field !py-2.5"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                  <label className="field-label !text-sm !mb-1">
                     Password
                   </label>
                   <input
@@ -248,7 +248,7 @@ export default function AccountPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 6 characters"
-                    className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                    className="field !py-2.5"
                   />
                 </div>
 
@@ -267,8 +267,8 @@ export default function AccountPage() {
                     {submitting
                       ? 'Please wait...'
                       : mode === 'login'
-                        ? 'Sign In to BeauTen'
-                        : 'Register Account'}
+                        ? 'Sign in'
+                        : 'Create account'}
                   </span>
                 </button>
               </form>
@@ -293,7 +293,7 @@ export default function AccountPage() {
 
               <form onSubmit={handleTrackOrderSubmit} className="mt-6 grid gap-4 sm:grid-cols-12">
                 <div className="sm:col-span-5">
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                  <label className="field-label !text-sm !mb-1">
                     Order Number
                   </label>
                   <input
@@ -302,11 +302,11 @@ export default function AccountPage() {
                     value={trackOrderNumber}
                     onChange={(e) => setTrackOrderNumber(e.target.value)}
                     placeholder="BT-2026-1001"
-                    className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-2.5 font-mono-tabular text-sm focus:border-[#EE2D7A] focus:outline-none"
+                    className="field font-mono-tabular !py-2.5"
                   />
                 </div>
                 <div className="sm:col-span-7">
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                  <label className="field-label !text-sm !mb-1">
                     Checkout Phone or Email
                   </label>
                   <input
@@ -315,7 +315,7 @@ export default function AccountPage() {
                     value={trackContact}
                     onChange={(e) => setTrackContact(e.target.value)}
                     placeholder="+233 24... or you@example.com"
-                    className="w-full rounded-xl border border-[#DADADA] bg-white px-4 py-2.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
+                    className="field !py-2.5"
                   />
                 </div>
 
@@ -330,10 +330,10 @@ export default function AccountPage() {
                   <button
                     type="submit"
                     disabled={trackingLoading}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0C0C0C] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#EE2D7A] disabled:opacity-60"
+                    className="rr-btn-button4 !py-2.5 disabled:opacity-60"
                   >
                     <Search className="h-3.5 w-3.5" />
-                    <span>{trackingLoading ? 'Checking...' : 'Track Delivery'}</span>
+                    <span>{trackingLoading ? 'Checking...' : 'Track delivery'}</span>
                   </button>
                 </div>
               </form>
@@ -375,7 +375,7 @@ export default function AccountPage() {
                     >
                       <span className="inline-flex items-center gap-2">
                         <Shield className="h-4 w-4" />
-                        <span>Open Staff Portal & POS</span>
+                        <span>Open staff portal</span>
                       </span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -387,7 +387,7 @@ export default function AccountPage() {
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E5E2DC] bg-white px-4 py-2.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                   >
                     <LogOut className="h-4 w-4" />
-                    <span>Sign Out</span>
+                    <span>Sign out</span>
                   </button>
                 </div>
               </div>
@@ -406,7 +406,7 @@ export default function AccountPage() {
                 </p>
                 <form onSubmit={handleTrackOrderSubmit} className="mt-4 space-y-3">
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#5B5B5B]">
+                    <label className="field-label !text-sm !mb-1">
                       Order Number
                     </label>
                     <input
@@ -415,11 +415,11 @@ export default function AccountPage() {
                       value={trackOrderNumber}
                       onChange={(e) => setTrackOrderNumber(e.target.value)}
                       placeholder="BT-2026-1001"
-                      className="w-full rounded-xl border border-[#DADADA] bg-white px-3.5 py-2 font-mono-tabular text-xs focus:border-[#EE2D7A] focus:outline-none"
+                      className="field font-mono-tabular !py-2 !text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#5B5B5B]">
+                    <label className="field-label !text-sm !mb-1">
                       Phone or Email
                     </label>
                     <input
@@ -440,7 +440,7 @@ export default function AccountPage() {
                     className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0C0C0C] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#EE2D7A] disabled:opacity-60"
                   >
                     <Search className="h-3.5 w-3.5" />
-                    <span>{trackingLoading ? 'Looking up...' : 'Track Order'}</span>
+                    <span>{trackingLoading ? 'Looking up...' : 'Track order'}</span>
                   </button>
                 </form>
               </div>
