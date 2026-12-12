@@ -268,7 +268,7 @@ async function ensureSeededDb() {
       .then(() => undefined)
       .catch((err) => {
         global._beautenDbSeedPromise = undefined;
-        console.error('Database auto-seed error:', err);
+        console.error('Database auto-seed error:', (err as Error)?.message, (err as { code?: string })?.code);
       });
   }
   await global._beautenDbSeedPromise;
@@ -2984,7 +2984,13 @@ export async function authenticateUserAccount(input: {
 
         return { success: false, error: 'Invalid email or password.' };
       }
-    } catch {
+    } catch (err) {
+      const e = err as { message?: string; code?: string; cause?: { message?: string; code?: string } };
+      console.error('[auth] sign-in database error:', {
+        message: e?.message,
+        code: e?.code ?? e?.cause?.code,
+        cause: e?.cause?.message,
+      });
       return { success: false, error: 'Authentication failed.' };
     }
   }
