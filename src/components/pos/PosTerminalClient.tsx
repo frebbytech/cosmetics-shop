@@ -335,8 +335,8 @@ function PosTerminalInner() {
             />
             <span className="h-5 w-px bg-[#E6E6E6]" />
             <div>
-              <p className="text-sm font-bold text-[#0C0C0C]">In-Store Mini POS</p>
-              <p className="text-xs text-[#5B5B5B]">
+              <p className="text-base font-bold text-[#0C0C0C]">In-Store Mini POS</p>
+              <p className="text-sm text-[#5B5B5B]">
                 Cashier: <strong className="text-[#0C0C0C]">{user?.name}</strong> ({user?.role})
               </p>
             </div>
@@ -346,7 +346,7 @@ function PosTerminalInner() {
             <button
               type="button"
               onClick={fetchCatalog}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Sync Stock</span>
@@ -354,7 +354,7 @@ function PosTerminalInner() {
             <button
               type="button"
               onClick={handleOpenShiftSummary}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A]"
             >
               <ClipboardList className="h-3.5 w-3.5" />
               <span>Shift Summary</span>
@@ -362,7 +362,7 @@ function PosTerminalInner() {
             {user?.role === 'admin' && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0C0C] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#EE2D7A]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0C0C] px-3.5 py-2 text-sm font-bold text-white transition-colors hover:bg-[#EE2D7A]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Back to Admin</span>
@@ -370,7 +370,7 @@ function PosTerminalInner() {
             )}
             <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-xs font-bold text-[#5B5B5B] hover:text-[#0C0C0C]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-sm font-bold text-[#5B5B5B] hover:text-[#0C0C0C]"
             >
               <span>Shop</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -378,7 +378,7 @@ function PosTerminalInner() {
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-xs font-bold text-[#5B5B5B] hover:text-[#DC2626]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#E6E6E6] bg-white px-3 py-2 text-sm font-bold text-[#5B5B5B] hover:text-[#DC2626]"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -401,12 +401,12 @@ function PosTerminalInner() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Scan barcode or type SKU / product / shade (press Enter to add)..."
-                  className="w-full rounded-xl border border-[#DADADA] py-2.5 pl-10 pr-4 text-sm text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DADADA] py-2.5 pl-10 pr-4 text-base text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0C0C] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#EE2D7A]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0C0C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#EE2D7A]"
               >
                 <Search className="h-4 w-4" />
                 <span>Add / Find</span>
@@ -415,7 +415,7 @@ function PosTerminalInner() {
 
             {scanNotice && (
               <p
-                className={`mt-2.5 text-xs font-bold ${
+                className={`mt-2.5 text-sm font-bold ${
                   scanNotice.ok ? 'text-emerald-700' : 'text-red-600'
                 }`}
               >
@@ -427,7 +427,7 @@ function PosTerminalInner() {
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                   selectedCategory === 'all'
                     ? 'bg-[#EE2D7A] text-white'
                     : 'bg-[#FAF9F6] text-[#464646] hover:bg-[#E6E6E6]'
@@ -440,7 +440,7 @@ function PosTerminalInner() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.slug)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                     selectedCategory === cat.slug
                       ? 'bg-[#EE2D7A] text-white'
                       : 'bg-[#FAF9F6] text-[#464646] hover:bg-[#E6E6E6]'
@@ -455,7 +455,7 @@ function PosTerminalInner() {
           {/* Scrollable Product Variant Tiles */}
           <div className="max-h-[60vh] overflow-y-auto pr-1 lg:max-h-none lg:min-h-0 lg:flex-1">
             {loadingCatalog ? (
-              <div className="rounded-2xl border border-[#E6E6E6] bg-white p-12 text-center text-sm text-[#5B5B5B]">
+              <div className="rounded-2xl border border-[#E6E6E6] bg-white p-12 text-center text-base text-[#5B5B5B]">
                 Loading register catalog...
               </div>
             ) : (
@@ -490,23 +490,23 @@ function PosTerminalInner() {
                         referrerPolicy="no-referrer"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-[#0C0C0C]">{product.name}</p>
-                        <div className="mt-1 flex items-center gap-1.5 text-xs text-[#5B5B5B]">
+                        <p className="truncate text-base font-bold text-[#0C0C0C]">{product.name}</p>
+                        <div className="mt-1 flex items-center gap-1.5 text-sm text-[#5B5B5B]">
                           <span
                             className="h-3 w-3 shrink-0 rounded-full border border-black/15"
                             style={{ backgroundColor: variant.shadeHex }}
                           />
                           <span className="truncate">{variant.shadeName}</span>
                         </div>
-                        <p className="mt-0.5 font-mono-tabular text-[11px] text-[#5B5B5B]">
+                        <p className="mt-0.5 font-mono-tabular text-[13px] text-[#5B5B5B]">
                           {variant.sku} · {variant.barcode}
                         </p>
                         <div className="mt-2 flex items-center justify-between">
-                          <span className="text-sm font-bold text-[#0C0C0C] tabular-nums">
+                          <span className="text-base font-bold text-[#0C0C0C] tabular-nums">
                             {formatCurrency(variant.priceCents)}
                           </span>
                           <span
-                            className={`text-xs font-bold tabular-nums ${
+                            className={`text-sm font-bold tabular-nums ${
                               out
                                 ? 'text-red-600'
                                 : variant.stock <= 10
@@ -537,7 +537,7 @@ function PosTerminalInner() {
                     <button
                       type="button"
                       onClick={() => switchCart(cart.id)}
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                      className={`rounded-lg px-2.5 py-1.5 text-sm font-bold transition-colors ${
                         cart.id === activeCart?.id
                           ? 'bg-[#0C0C0C] text-white'
                           : 'bg-[#F5EBE2] text-[#464646] hover:bg-[#E6E6E6]'
@@ -562,7 +562,7 @@ function PosTerminalInner() {
               <button
                 type="button"
                 onClick={parkAndCreateNewCart}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E6E6E6] px-2.5 py-1.5 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E6E6E6] px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
               >
                 <PauseCircle className="h-3.5 w-3.5" />
                 <span>Park / New</span>
@@ -576,7 +576,7 @@ function PosTerminalInner() {
                 value={activeCart?.customerName ?? ''}
                 onChange={(e) => setCustomer(e.target.value, activeCart?.customerPhone ?? '')}
                 placeholder="Walk-in Customer"
-                className="rounded-lg border border-[#DADADA] px-3 py-1.5 text-xs focus:border-[#EE2D7A] focus:outline-none"
+                className="rounded-lg border border-[#DADADA] px-3 py-1.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
               />
               <input
                 type="tel"
@@ -585,7 +585,7 @@ function PosTerminalInner() {
                   setCustomer(activeCart?.customerName ?? 'Walk-in Customer', e.target.value)
                 }
                 placeholder="Phone (optional)"
-                className="rounded-lg border border-[#DADADA] px-3 py-1.5 text-xs focus:border-[#EE2D7A] focus:outline-none"
+                className="rounded-lg border border-[#DADADA] px-3 py-1.5 text-sm focus:border-[#EE2D7A] focus:outline-none"
               />
             </div>
 
@@ -594,7 +594,7 @@ function PosTerminalInner() {
               {!activeCart || activeCart.items.length === 0 ? (
                 <div className="py-12 text-center">
                   <ShoppingBag className="mx-auto h-8 w-8 text-[#DADADA]" />
-                  <p className="mt-2 text-xs font-semibold text-[#5B5B5B]">
+                  <p className="mt-2 text-sm font-semibold text-[#5B5B5B]">
                     Scan a barcode or tap any product tile to ring up an item.
                   </p>
                 </div>
@@ -603,10 +603,10 @@ function PosTerminalInner() {
                   <div key={item.variantId} className="py-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#0C0C0C]">
+                        <p className="truncate text-sm font-bold text-[#0C0C0C]">
                           {item.productName}
                         </p>
-                        <p className="text-[11px] text-[#5B5B5B]">
+                        <p className="text-[13px] text-[#5B5B5B]">
                           {item.shadeName} · {item.sku} ·{' '}
                           <span className="tabular-nums">{formatCurrency(item.unitPriceCents)}</span>
                         </p>
@@ -629,7 +629,7 @@ function PosTerminalInner() {
                         >
                           <Minus className="h-3 w-3" />
                         </button>
-                        <span className="w-7 text-center text-xs font-bold tabular-nums">
+                        <span className="w-7 text-center text-sm font-bold tabular-nums">
                           {item.quantity}
                         </span>
                         <button
@@ -642,7 +642,7 @@ function PosTerminalInner() {
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#5B5B5B]">
+                      <div className="flex items-center gap-1.5 text-[13px] text-[#5B5B5B]">
                         <span>Disc GH₵</span>
                         <input
                           type="number"
@@ -656,11 +656,11 @@ function PosTerminalInner() {
                               Math.round((Number(e.target.value) || 0) * 100)
                             )
                           }
-                          className="w-14 rounded-md border border-[#DADADA] px-1.5 py-0.5 text-right font-mono-tabular text-xs text-[#0C0C0C]"
+                          className="w-14 rounded-md border border-[#DADADA] px-1.5 py-0.5 text-right font-mono-tabular text-sm text-[#0C0C0C]"
                         />
                       </div>
 
-                      <span className="text-xs font-bold text-[#0C0C0C] tabular-nums">
+                      <span className="text-sm font-bold text-[#0C0C0C] tabular-nums">
                         {formatCurrency(
                           Math.max(0, item.unitPriceCents * item.quantity - item.discountCents)
                         )}
@@ -674,7 +674,7 @@ function PosTerminalInner() {
             {/* Cart Discount & Notes */}
             <div className="space-y-2.5 border-t border-[#E6E6E6] bg-[#FAF9F6] p-4">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#464646]">Cart Discount:</span>
+                <span className="text-sm font-bold text-[#464646]">Cart Discount:</span>
                 <select
                   value={activeCart?.cartDiscountType ?? 'fixed'}
                   onChange={(e) =>
@@ -683,7 +683,7 @@ function PosTerminalInner() {
                       activeCart?.cartDiscountValue ?? 0
                     )
                   }
-                  className="rounded-lg border border-[#DADADA] bg-white px-2 py-1 text-xs font-semibold"
+                  className="rounded-lg border border-[#DADADA] bg-white px-2 py-1 text-sm font-semibold"
                 >
                   <option value="fixed">GH₵ Fixed</option>
                   <option value="percentage">% Percent</option>
@@ -708,7 +708,7 @@ function PosTerminalInner() {
                         : Math.min(100, Math.round(num));
                     setCartDiscount(activeCart?.cartDiscountType ?? 'fixed', value);
                   }}
-                  className="w-20 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1 text-right font-mono-tabular text-xs font-bold"
+                  className="w-20 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1 text-right font-mono-tabular text-sm font-bold"
                 />
               </div>
 
@@ -717,10 +717,10 @@ function PosTerminalInner() {
                 value={activeCart?.notes ?? ''}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Order note or gift message..."
-                className="w-full rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-xs"
+                className="w-full rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-sm"
               />
 
-              <dl className="space-y-1.5 pt-2 text-xs">
+              <dl className="space-y-1.5 pt-2 text-sm">
                 <div className="flex justify-between text-[#5B5B5B]">
                   <dt>Subtotal</dt>
                   <dd className="tabular-nums font-semibold text-[#0C0C0C]">
@@ -748,7 +748,7 @@ function PosTerminalInner() {
                   type="button"
                   disabled={!activeCart || activeCart.items.length === 0}
                   onClick={clearActiveCart}
-                  className="rounded-xl border border-[#DADADA] bg-white px-3.5 py-3 text-xs font-bold text-[#5B5B5B] hover:text-red-600 disabled:opacity-40"
+                  className="rounded-xl border border-[#DADADA] bg-white px-3.5 py-3 text-sm font-bold text-[#5B5B5B] hover:text-red-600 disabled:opacity-40"
                 >
                   Clear
                 </button>
@@ -756,7 +756,7 @@ function PosTerminalInner() {
                   type="button"
                   disabled={!activeCart || activeCart.items.length === 0}
                   onClick={openCheckoutModal}
-                  className="flex-1 rounded-xl bg-[#EE2D7A] py-3 text-sm font-bold text-white transition-colors hover:bg-[#0C0C0C] disabled:opacity-40"
+                  className="flex-1 rounded-xl bg-[#EE2D7A] py-3 text-base font-bold text-white transition-colors hover:bg-[#0C0C0C] disabled:opacity-40"
                 >
                   Charge {formatCurrency(cartTotals.totalCents)}
                 </button>
@@ -773,7 +773,7 @@ function PosTerminalInner() {
             <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
               <div>
                 <h2 className="text-lg font-bold text-[#0C0C0C]">Complete Walk-In Sale</h2>
-                <p className="text-xs text-[#5B5B5B]">
+                <p className="text-sm text-[#5B5B5B]">
                   Total Due:{' '}
                   <strong className="text-[#EE2D7A] tabular-nums">
                     {formatCurrency(cartTotals.totalCents)}
@@ -800,7 +800,7 @@ function PosTerminalInner() {
                       key={m.id}
                       type="button"
                       onClick={() => setPaymentMethod(m.id)}
-                      className={`flex flex-col items-center gap-1.5 rounded-xl border py-3 text-xs font-bold transition-colors ${
+                      className={`flex flex-col items-center gap-1.5 rounded-xl border py-3 text-sm font-bold transition-colors ${
                         active
                           ? 'border-[#EE2D7A] bg-[#FFEFF2] text-[#EE2D7A]'
                           : 'border-[#E6E6E6] text-[#464646]'
@@ -821,7 +821,7 @@ function PosTerminalInner() {
                       onClick={() =>
                         setAmountTenderedDollars((cartTotals.totalCents / 100).toFixed(2))
                       }
-                      className="rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-xs font-bold hover:border-[#EE2D7A]"
+                      className="rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-sm font-bold hover:border-[#EE2D7A]"
                     >
                       Exact
                     </button>
@@ -830,7 +830,7 @@ function PosTerminalInner() {
                         key={amt}
                         type="button"
                         onClick={() => setAmountTenderedDollars(amt.toFixed(2))}
-                        className="rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-xs font-bold tabular-nums hover:border-[#EE2D7A]"
+                        className="rounded-lg border border-[#DADADA] bg-white px-3 py-1.5 text-sm font-bold tabular-nums hover:border-[#EE2D7A]"
                       >
                         GH₵{amt}
                       </button>
@@ -839,7 +839,7 @@ function PosTerminalInner() {
 
                   <div className="grid grid-cols-2 gap-3 pt-1">
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#464646]">
+                      <label className="mb-1 block text-sm font-bold text-[#464646]">
                         Cash Tendered (GH₵)
                       </label>
                       <input
@@ -848,11 +848,11 @@ function PosTerminalInner() {
                         min="0"
                         value={amountTenderedDollars}
                         onChange={(e) => setAmountTenderedDollars(e.target.value)}
-                        className="w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2 font-mono-tabular text-sm font-bold"
+                        className="w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2 font-mono-tabular text-base font-bold"
                       />
                     </div>
                     <div className="rounded-xl border border-[#E6E6E6] bg-white p-2.5">
-                      <p className="text-[11px] font-bold uppercase text-[#5B5B5B]">Change Due</p>
+                      <p className="text-[13px] font-bold uppercase text-[#5B5B5B]">Change Due</p>
                       <p className="mt-0.5 text-lg font-bold text-emerald-700 tabular-nums">
                         {formatCurrency(changeDueCents)}
                       </p>
@@ -864,7 +864,7 @@ function PosTerminalInner() {
               {paymentMethod === 'split' && (
                 <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#464646]">
+                    <label className="mb-1 block text-sm font-bold text-[#464646]">
                       Cash Portion (GH₵)
                     </label>
                     <input
@@ -873,11 +873,11 @@ function PosTerminalInner() {
                       min="0"
                       value={splitCashDollars}
                       onChange={(e) => setSplitCashDollars(e.target.value)}
-                      className="w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2 font-mono-tabular text-sm font-bold"
+                      className="w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2 font-mono-tabular text-base font-bold"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#464646]">
+                    <label className="mb-1 block text-sm font-bold text-[#464646]">
                       MoMo / Card (GH₵)
                     </label>
                     <input
@@ -886,14 +886,14 @@ function PosTerminalInner() {
                       min="0"
                       value={splitDigitalDollars}
                       onChange={(e) => setSplitDigitalDollars(e.target.value)}
-                      className="w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2 font-mono-tabular text-sm font-bold"
+                      className="w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2 font-mono-tabular text-base font-bold"
                     />
                   </div>
                 </div>
               )}
 
               {(paymentMethod === 'momo' || paymentMethod === 'card') && (
-                <div className="rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4 text-xs text-[#464646]">
+                <div className="rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4 text-sm text-[#464646]">
                   Confirm {paymentMethod.toUpperCase()} terminal approval for{' '}
                   <strong className="text-[#0C0C0C] tabular-nums">
                     {formatCurrency(cartTotals.totalCents)}
@@ -903,7 +903,7 @@ function PosTerminalInner() {
               )}
 
               {checkoutError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-bold text-red-700">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">
                   {checkoutError}
                 </div>
               )}
@@ -912,14 +912,14 @@ function PosTerminalInner() {
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(false)}
-                  className="rounded-xl border border-[#E6E6E6] px-4 py-2.5 text-xs font-bold text-[#5B5B5B]"
+                  className="rounded-xl border border-[#E6E6E6] px-4 py-2.5 text-sm font-bold text-[#5B5B5B]"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={processingSale || tenderedCents < cartTotals.totalCents}
-                  className="rounded-xl bg-[#EE2D7A] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
+                  className="rounded-xl bg-[#EE2D7A] px-6 py-2.5 text-base font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                 >
                   {processingSale ? 'Finalizing...' : 'Complete Sale & Print Receipt'}
                 </button>
@@ -1047,7 +1047,7 @@ function PosTerminalInner() {
                 <h2 className="text-lg font-bold text-[#0C0C0C]">
                   {user?.role === 'cashier' ? 'My Shift Summary' : 'Shift Summary'}
                 </h2>
-                <p className="text-xs text-[#5B5B5B]">
+                <p className="text-sm text-[#5B5B5B]">
                   {user?.role === 'cashier'
                     ? `Cashier: ${user.name}`
                     : shiftScope === 'overall'
@@ -1074,7 +1074,7 @@ function PosTerminalInner() {
                   setShiftDate(nextDate);
                   loadShiftSummary(nextDate, selectedShiftCashierId);
                 }}
-                className="rounded-xl border border-[#DADADA] px-3 py-1.5 text-xs font-semibold text-[#0C0C0C]"
+                className="rounded-xl border border-[#DADADA] px-3 py-1.5 text-sm font-semibold text-[#0C0C0C]"
               />
               {user?.role === 'admin' && (
                 <select
@@ -1084,7 +1084,7 @@ function PosTerminalInner() {
                     setSelectedShiftCashierId(nextVal);
                     loadShiftSummary(shiftDate, nextVal);
                   }}
-                  className="flex-1 min-w-[180px] rounded-xl border border-[#DADADA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0C0C0C]"
+                  className="flex-1 min-w-[180px] rounded-xl border border-[#DADADA] bg-white px-3 py-1.5 text-sm font-semibold text-[#0C0C0C]"
                 >
                   <option value="overall">Overall Store Summary</option>
                   {cashierSummaries.map((cs) => (
@@ -1097,12 +1097,12 @@ function PosTerminalInner() {
             </div>
 
             {loadingShift || !shiftSummary ? (
-              <p className="py-8 text-center text-sm text-[#5B5B5B]">Loading shift totals...</p>
+              <p className="py-8 text-center text-base text-[#5B5B5B]">Loading shift totals...</p>
             ) : (
-              <div className="mt-4 space-y-4 text-sm">
+              <div className="mt-4 space-y-4 text-base">
                 <div className={`grid gap-3 ${shiftScope === 'overall' ? 'grid-cols-2' : 'grid-cols-1'}`}>
                   <div className="rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-3">
-                    <p className="text-xs text-[#5B5B5B]">
+                    <p className="text-sm text-[#5B5B5B]">
                       {shiftScope === 'overall' ? 'All POS Sales' : 'My POS Sales'} ({shiftSummary.posOrdersCount})
                     </p>
                     <p className="mt-1 text-lg font-bold text-[#EE2D7A] tabular-nums">
@@ -1111,7 +1111,7 @@ function PosTerminalInner() {
                   </div>
                   {shiftScope === 'overall' && (
                     <div className="rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-3">
-                      <p className="text-xs text-[#5B5B5B]">
+                      <p className="text-sm text-[#5B5B5B]">
                         Online ({shiftSummary.onlineOrdersCount})
                       </p>
                       <p className="mt-1 text-lg font-bold text-[#0C0C0C] tabular-nums">
@@ -1121,7 +1121,7 @@ function PosTerminalInner() {
                   )}
                 </div>
 
-                <dl className="space-y-2 rounded-xl border border-[#E6E6E6] p-4 text-xs">
+                <dl className="space-y-2 rounded-xl border border-[#E6E6E6] p-4 text-sm">
                   <div className="flex justify-between">
                     <dt className="text-[#5B5B5B]">Cash Drawer Total</dt>
                     <dd className="font-bold tabular-nums">
@@ -1156,17 +1156,17 @@ function PosTerminalInner() {
 
                 {shiftSummary.recentPosOrders && shiftSummary.recentPosOrders.length > 0 && (
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5B5B5B]">
+                    <p className="mb-2 text-sm font-bold uppercase tracking-wider text-[#5B5B5B]">
                       Shift Receipts ({shiftSummary.recentPosOrders.length})
                     </p>
-                    <div className="max-h-40 overflow-y-auto divide-y divide-[#F5EBE2] rounded-xl border border-[#E6E6E6] text-xs">
+                    <div className="max-h-40 overflow-y-auto divide-y divide-[#F5EBE2] rounded-xl border border-[#E6E6E6] text-sm">
                       {shiftSummary.recentPosOrders.map((ord) => (
                         <div key={ord.id} className="flex items-center justify-between px-3 py-2">
                           <div>
                             <p className="font-mono-tabular font-bold text-[#0C0C0C]">
                               {ord.orderNumber}
                             </p>
-                            <p className="text-[11px] text-[#5B5B5B]">
+                            <p className="text-[13px] text-[#5B5B5B]">
                               {ord.customerName} · {ord.paymentMethod.toUpperCase()}
                             </p>
                           </div>
