@@ -878,6 +878,7 @@
 
 /* Thermal receipt (58mm roll, 48mm printable) & full A4 invoice print styles.
    The @page rule is injected per print job by printDocument() in src/lib/print.ts. */
+.receipt-fit { container-type: inline-size; width: 100%; max-width: 80mm; min-width: 48mm; }
 .thermal-receipt {
   box-sizing: border-box;
   width: 100%;
@@ -888,13 +889,14 @@
   color: #000;
   /* Fonts with the widest glyph coverage first; the generic monospace is the last resort. */
   font-family: Consolas, 'Courier New', 'DejaVu Sans Mono', monospace;
-  font-size: 8.5pt;
+  /* Type scales with the paper: 11px on 48mm up to 15px on 80mm. */
+  font-size: clamp(11px, 4.5cqw, 15px);
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 .thermal-receipt p { margin: 0; }
 .thermal-receipt .receipt-head { text-align: center; padding-bottom: 2mm; border-bottom: 1px dashed #000; }
-.thermal-receipt .receipt-title { font-size: 11pt; font-weight: 700; letter-spacing: 0.02em; }
+.thermal-receipt .receipt-title { font-size: 1.25em; font-weight: 700; letter-spacing: 0.02em; }
 .thermal-receipt .receipt-section { padding: 2mm 0; border-bottom: 1px dashed #000; }
 .thermal-receipt .receipt-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 2mm; }
 .thermal-receipt .receipt-label { flex: 0 0 auto; white-space: nowrap; }
@@ -902,10 +904,11 @@
 .thermal-receipt .receipt-bold { font-weight: 700; }
 .thermal-receipt .receipt-wrap { overflow-wrap: anywhere; }
 .thermal-receipt .receipt-item + .receipt-item { margin-top: 1.5mm; }
-.thermal-receipt .receipt-total { font-size: 10.5pt; padding-top: 1mm; }
+.thermal-receipt .receipt-total { font-size: 1.2em; padding-top: 1mm; }
 .thermal-receipt .receipt-foot { text-align: center; padding-top: 2mm; }
 .thermal-receipt .uppercase { text-transform: uppercase; }
-.thermal-receipt.receipt-screen { width: 72mm; border: 1px dashed #cbd5e1; }
+.receipt-fit:has(.receipt-screen) { width: 72mm; }
+.thermal-receipt.receipt-screen { width: 100%; border: 1px dashed #cbd5e1; }
 
 @media print {
   /* Receipt: print only the receipt copy. display:none (not visibility) so the hidden app takes no

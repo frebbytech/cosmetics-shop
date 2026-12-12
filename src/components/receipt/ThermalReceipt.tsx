@@ -40,6 +40,7 @@ export function ThermalReceipt({
   const method =
     order.channel === 'online' && order.paymentMethod === 'cash' ? 'Cash on Delivery' : order.paymentMethod;
   return (
+    <div className="receipt-fit">
     <div id={id} className={`thermal-receipt ${className}`}>
       <div className="receipt-head">
         <p className="receipt-title">BEAUTEN BEAUTY BAR</p>
@@ -65,7 +66,7 @@ export function ThermalReceipt({
         {order.items.map((item) => (
           <div key={item.id} className="receipt-item">
             <p className="receipt-bold receipt-wrap">{item.productName}</p>
-            {item.shadeName && <p className="receipt-wrap">{item.shadeName}</p>}
+            {item.shadeName && <p className="receipt-wrap">({item.shadeName})</p>}
             <div className="receipt-row">
               <span className="receipt-label">
                 {item.quantity} x {plain(item.unitPriceCents)}
@@ -101,6 +102,7 @@ export function ThermalReceipt({
 
       {order.notes && <p className="receipt-section receipt-wrap">Note: {order.notes}</p>}
       <p className="receipt-foot">Thank you for glowing with BeauTen!</p>
+    </div>
     </div>
   );
 }
