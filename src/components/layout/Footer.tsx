@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Reveal } from '@/components/ui/Reveal';
 import { Mail, MapPin, Phone } from 'lucide-react';
 
 export function Footer() {
@@ -8,61 +9,61 @@ export function Footer() {
       style={{ backgroundImage: 'url(/assets/imgs/footer/footer-bg1.jpg)' }}
     >
       <div className="bg-black/65">
-        <div className="mx-auto max-w-[1350px] px-4 py-16 sm:px-6 lg:py-20">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
-            {/* Customer Support */}
+        <div className="rr-container py-16 lg:py-[100px]">
+          <Reveal className="footer1-divider grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+            {/* Help */}
             <div className="lg:col-span-2">
-              <h3 className="font-display text-lg font-bold text-white mb-5">
-                Customer Support
+              <h3 className="footer1-widget__title">
+                Help
               </h3>
-              <ul className="space-y-3 text-sm text-[#CDCDCD]">
+              <ul className="space-y-4">
                 <li>
-                  <Link href="/shop" className="hover:text-[#EE2D7A] transition-colors">
-                    Shop All Products
+                  <Link href="/shop" className="footer1-link">
+                    Shop all products
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" className="hover:text-[#EE2D7A] transition-colors">
+                  <Link href="/about" className="footer1-link">
                     Our Story
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-[#EE2D7A] transition-colors">
-                    Opening Hours
+                  <Link href="/contact" className="footer1-link">
+                    Opening hours
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-[#EE2D7A] transition-colors">
-                    Return Policy
+                  <Link href="/contact" className="footer1-link">
+                    Returns
                   </Link>
                 </li>
               </ul>
             </div>
 
-            {/* Customer Care */}
+            {/* My account */}
             <div className="lg:col-span-2">
-              <h3 className="font-display text-lg font-bold text-white mb-5">
-                Customer Care
+              <h3 className="footer1-widget__title">
+                My account
               </h3>
-              <ul className="space-y-3 text-sm text-[#CDCDCD]">
+              <ul className="space-y-4">
                 <li>
-                  <Link href="/account" className="hover:text-[#EE2D7A] transition-colors">
-                    Order History
+                  <Link href="/account" className="footer1-link">
+                    Order history
                   </Link>
                 </li>
                 <li>
-                  <Link href="/wishlist" className="hover:text-[#EE2D7A] transition-colors">
-                    Saved Wishlist
+                  <Link href="/wishlist" className="footer1-link">
+                    Wishlist
                   </Link>
                 </li>
                 <li>
-                  <Link href="/cart" className="hover:text-[#EE2D7A] transition-colors">
-                    Shopping Bag
+                  <Link href="/cart" className="footer1-link">
+                    Cart
                   </Link>
                 </li>
                 <li>
-                  <Link href="/admin" className="hover:text-[#EE2D7A] transition-colors">
-                    Admin & POS Portal
+                  <Link href="/admin" className="footer1-link">
+                    Staff portal
                   </Link>
                 </li>
               </ul>
@@ -70,8 +71,8 @@ export function Footer() {
 
             {/* Contact Info */}
             <div className="lg:col-span-4">
-              <h3 className="font-display text-lg font-bold text-white mb-5">
-                Get In Touch
+              <h3 className="footer1-widget__title">
+                Contact us
               </h3>
               <div className="space-y-4 text-sm text-[#CDCDCD]">
                 <a
@@ -105,23 +106,23 @@ export function Footer() {
               />
               <p className="text-sm leading-relaxed text-[#CDCDCD]">
                 Clean, cruelty-free, and glow-boosting beauty crafted for every skin tone.
-                Seamless online shopping synchronized in real time with our boutique register.
+                Shop online or visit our boutique — stock is always up to date.
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
 
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-[1350px] flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-[#CDCDCD] sm:flex-row sm:px-6">
-            <p>© 2026 BeauTen. All Rights Reserved.</p>
+          <div className="rr-container flex flex-col items-center justify-between gap-4 py-6 text-sm text-[#CDCDCD] sm:flex-row">
+            <p>© 2026 BeauTen. All rights reserved.</p>
             <div className="flex items-center gap-6">
               <Link href="/contact" className="hover:text-white transition-colors">
-                Terms of Service
+                Terms of service
               </Link>
               <Link href="/contact" className="hover:text-white transition-colors">
-                Privacy Policy
+                Privacy policy
               </Link>
-              <Link href="/admin/pos" className="hover:text-[#EE2D7A] transition-colors">
+              <Link href="/admin/pos" className="footer1-link">
                 In-Store POS
               </Link>
             </div>

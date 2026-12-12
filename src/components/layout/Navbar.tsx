@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react';
+import { Heart, Search, ShoppingBag, User, X } from 'lucide-react';
 import type { CatalogProduct } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { useCartStore } from '@/store/cart-store';
@@ -16,6 +16,7 @@ export function Navbar({ products = [] }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -27,10 +28,30 @@ export function Navbar({ products = [] }: NavbarProps) {
   const totalCount = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 18);
+      // Original behaviour: slide away while scrolling down past 500px, return on scroll up
+      if (y > last && y > 500) setHidden(true);
+      else if (y < last) setHidden(false);
+      last = y;
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!searchOpen && !mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [searchOpen, mobileOpen]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,37 +85,29 @@ export function Navbar({ products = [] }: NavbarProps) {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 transition-colors duration-200 ${
-          scrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-[#E5E2DC] shadow-sm'
-            : 'bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-transparent'
+        className={`header-area no-print ${scrolled ? 'is-stuck' : ''} ${
+          hidden && !searchOpen && !mobileOpen ? 'is-hidden' : ''
         }`}
       >
-        <div className="mx-auto flex max-w-[1350px] items-center justify-between gap-8 px-4 py-4 sm:px-6">
-          {/* Zone 1: Brand Logo */}
-          <Link href="/" className="shrink-0 whitespace-nowrap flex items-center gap-2">
+        <div className="rr-container flex items-center justify-between gap-8 py-4 max-sm:py-3">
+          <Link href="/" className="shrink-0">
             <img
               src="/assets/imgs/logo/logo.png"
-              alt="BeauTen"
-              className="h-9 w-auto object-contain"
+              alt="BeauTen home"
+              className="h-auto w-[120px] object-contain max-md:w-[100px] max-sm:w-[90px]"
               referrerPolicy="no-referrer"
             />
           </Link>
 
-          {/* Zone 2: Single-line Primary Navigation */}
-          <nav className="hidden lg:flex items-center gap-8">
+          <nav aria-label="Primary" className="hidden xl:flex items-center gap-10 2xl:gap-10">
             {navLinks.map((link) => {
-              const active =
-                link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+              const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`whitespace-nowrap shrink-0 text-[15px] font-semibold transition-colors ${
-                    active
-                      ? 'text-[#EE2D7A]'
-                      : 'text-[#0C0C0C] hover:text-[#EE2D7A]'
-                  }`}
+                  aria-current={active ? 'page' : undefined}
+                  className={`main-menu-link ${active ? 'is-active' : ''}`}
                 >
                   {link.label}
                 </Link>
@@ -102,55 +115,48 @@ export function Navbar({ products = [] }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Utility Actions */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-[18px] shrink-0 max-md:gap-3">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Open product search"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
+              aria-label="Search products"
+              className="action-btn"
             >
               <Search className="h-5 w-5" />
             </button>
 
-            <Link
-              href="/account"
-              aria-label="Customer account"
-              className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
-            >
+            <Link href="/account" aria-label="My account" className="action-btn hidden md:inline-flex">
               <User className="h-5 w-5" />
             </Link>
 
             <Link
               href="/wishlist"
-              aria-label="Wishlist"
-              className="relative hidden md:flex h-10 w-10 items-center justify-center rounded-full text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
+              aria-label={`Wishlist, ${wishlistSlugs.length} saved`}
+              className="action-btn hidden lg:inline-flex"
             >
               <Heart className="h-5 w-5" />
-              {wishlistSlugs.length > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#0C0C0C] px-1 text-[10px] font-bold text-white tabular-nums">
-                  {wishlistSlugs.length}
-                </span>
-              )}
+              {wishlistSlugs.length > 0 && <span className="action-badge tabular-nums">{wishlistSlugs.length}</span>}
             </Link>
 
             <button
               type="button"
               onClick={openDrawer}
-              aria-label="Open shopping cart"
-              className="relative flex h-10 items-center gap-2 rounded-full bg-[#0C0C0C] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#EE2D7A] whitespace-nowrap shrink-0"
+              aria-label={`Open cart, ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`}
+              className="action-btn"
             >
-              <ShoppingBag className="h-4 w-4" />
-              <span className="tabular-nums">{totalCount}</span>
+              <ShoppingBag className="h-5 w-5" />
+              {totalCount > 0 && <span className="action-badge tabular-nums">{totalCount}</span>}
             </button>
 
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              aria-label="Open mobile menu"
-              className="flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[#E5E2DC] text-[#0C0C0C]"
+              aria-label="Open menu"
+              className="bar-icon xl:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <span />
+              <span />
+              <span />
             </button>
           </div>
         </div>
@@ -159,15 +165,16 @@ export function Navbar({ products = [] }: NavbarProps) {
       {/* Predictive Search Overlay */}
       {searchOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-xs pt-20 px-4"
+          className="search-veil fixed inset-0 z-[200] flex items-start justify-center pt-20 px-4"
+          onClick={(e) => e.target === e.currentTarget && setSearchOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label="Search BeauTen catalog"
         >
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl border border-[#E5E2DC]">
+          <div className="search-field-holder w-full max-w-2xl rounded-[20px] bg-white p-6 shadow-[0_10px_40px_rgba(0,0,0,0.08)] border border-[#E5E2DC]">
             <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-4">
               <span className="font-display text-xl font-bold text-[#0C0C0C]">
-                Search Beauty & Skincare
+                Search BeauTen
               </span>
               <button
                 type="button"
@@ -185,12 +192,12 @@ export function Navbar({ products = [] }: NavbarProps) {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search lipsticks, cushions, shades, or brands..."
-                className="flex-1 rounded-xl border border-[#DADADA] px-4 py-3 text-sm text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
+                placeholder="Search by product, shade or brand"
+                className="flex-1 rounded-full border border-[#DADADA] px-4 py-3 text-sm text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-[#EE2D7A] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#0C0C0C] whitespace-nowrap"
+                className="rr-btn-button4 !px-6 !py-3 !text-sm"
               >
                 Search
               </button>
@@ -200,7 +207,7 @@ export function Navbar({ products = [] }: NavbarProps) {
               <div className="mt-5 divide-y divide-[#F1EFEA]">
                 {searchResults.length === 0 ? (
                   <p className="py-6 text-center text-sm text-[#5B5B5B]">
-                    No products matched &ldquo;{query}&rdquo;.
+                    No results for &ldquo;{query}&rdquo;. Try a shade name, a brand, or a category like lipstick.
                   </p>
                 ) : (
                   searchResults.map((p) => {
@@ -244,7 +251,7 @@ export function Navbar({ products = [] }: NavbarProps) {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs lg:hidden">
+        <div className="fixed inset-0 z-[200] flex justify-end bg-black/50 backdrop-blur-xs xl:hidden" onClick={(e) => e.target === e.currentTarget && setMobileOpen(false)}>
           <div className="flex h-full w-80 max-w-full flex-col justify-between bg-white p-6 shadow-xl">
             <div>
               <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-4">
@@ -270,7 +277,7 @@ export function Navbar({ products = [] }: NavbarProps) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-3 py-2.5 text-base font-semibold text-[#0C0C0C] hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
+                    className="rounded-lg px-3 py-2.5 font-display text-base font-medium text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
                   >
                     {link.label}
                   </Link>
@@ -278,23 +285,23 @@ export function Navbar({ products = [] }: NavbarProps) {
                 <Link
                   href="/wishlist"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-base font-semibold text-[#0C0C0C] hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
+                  className="rounded-lg px-3 py-2.5 font-display text-base font-medium text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
                 >
                   Wishlist ({wishlistSlugs.length})
                 </Link>
                 <Link
                   href="/account"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-base font-semibold text-[#0C0C0C] hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
+                  className="rounded-lg px-3 py-2.5 font-display text-base font-medium text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
                 >
                   My Account
                 </Link>
                 <Link
                   href="/cart"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-base font-semibold text-[#0C0C0C] hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
+                  className="rounded-lg px-3 py-2.5 font-display text-base font-medium text-[#0C0C0C] transition-colors hover:bg-[#FFEFF2] hover:text-[#EE2D7A]"
                 >
-                  Shopping Cart ({totalCount})
+                  Cart ({totalCount})
                 </Link>
               </nav>
             </div>
@@ -305,7 +312,7 @@ export function Navbar({ products = [] }: NavbarProps) {
                 onClick={() => setMobileOpen(false)}
                 className="block rounded-lg border border-[#E5E2DC] px-4 py-2.5 text-center text-sm font-semibold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
               >
-                Staff Portal & Mini POS
+                Staff portal & POS
               </Link>
             </div>
           </div>
