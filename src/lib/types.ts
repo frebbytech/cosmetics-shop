@@ -18,6 +18,22 @@ export interface CatalogVariant {
   stock: number;
   sku: string;
   barcode: string;
+  /** Optional photo for this shade. Falls back to the product's main photo when null. */
+  imageUrl: string | null;
+}
+
+export interface StockMovementDTO {
+  id: number;
+  variantId: number | null;
+  sku: string;
+  productName: string;
+  shadeName: string;
+  delta: number;
+  stockAfter: number;
+  reason: 'sale' | 'restock_cancel' | 'manual' | 'created' | 'deleted';
+  note: string | null;
+  userName: string | null;
+  createdAt: string;
 }
 
 export interface CatalogProduct {
@@ -40,6 +56,8 @@ export interface CatalogProduct {
   trending: boolean;
   bestSelling: boolean;
   active: boolean;
+  /** Draft products are hidden from the shop and POS until published. */
+  draft: boolean;
   imageUrl: string;
   galleryUrls: string[];
   variants: CatalogVariant[];

@@ -35,7 +35,7 @@ export function ProductCard({ product }: ProductCardProps) {
       sizeLabel: variant.sizeLabel,
       sku: variant.sku,
       priceCents: variant.priceCents,
-      imageUrl: product.imageUrl,
+      imageUrl: variant.imageUrl || product.imageUrl,
       maxStock: variant.stock,
     });
   };
@@ -45,7 +45,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="trending-product-card__thumb aspect-[4/4.2] bg-[#FAF9F6]">
         <Link href={`/products/${product.slug}`} className="block h-full w-full" aria-label={product.name}>
           <img loading="lazy" decoding="async"
-            src={product.imageUrl}
+            src={variant.imageUrl || product.imageUrl}
             alt={product.name}
             className="h-full w-full object-cover"
             referrerPolicy="no-referrer"

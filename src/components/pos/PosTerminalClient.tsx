@@ -192,7 +192,7 @@ function PosTerminalInner() {
       barcode: target.variant.barcode,
       unitPriceCents: target.variant.priceCents,
       maxStock: target.variant.stock,
-      imageUrl: target.product.imageUrl,
+      imageUrl: target.variant.imageUrl || target.product.imageUrl,
     });
     if (res.ok) {
       notifyScan(true, `Added ${target.product.name} (${target.variant.shadeName})`);
@@ -479,14 +479,14 @@ function PosTerminalInner() {
                           barcode: variant.barcode,
                           unitPriceCents: variant.priceCents,
                           maxStock: variant.stock,
-                          imageUrl: product.imageUrl,
+                          imageUrl: variant.imageUrl || product.imageUrl,
                         });
                         if (!res.ok && res.error) notifyScan(false, res.error);
                       }}
                       className="flex items-start gap-3 rounded-2xl border border-[#E6E6E6] bg-white p-3.5 text-left transition-all hover:border-[#EE2D7A] hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <img loading="lazy" decoding="async"
-                        src={product.imageUrl}
+                        src={variant.imageUrl || product.imageUrl}
                         alt={product.name}
                         className="h-16 w-16 shrink-0 rounded-xl object-cover border border-[#E6E6E6]"
                         referrerPolicy="no-referrer"

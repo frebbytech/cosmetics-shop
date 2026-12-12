@@ -301,6 +301,8 @@ export const PRODUCT_TEMPLATE_HEADERS = [
   'sku',
   'barcode',
   'imageUrl',
+  'shadeImageUrl',
+  'compareAtPrice',
 ] as const;
 
 export async function buildProductTemplateBuffer(
@@ -310,6 +312,8 @@ export async function buildProductTemplateBuffer(
   const firstCat = categories[0]?.slug || 'lipsticks-balms';
   const secondCat = categories[1]?.slug || firstCat;
 
+  // Rows with the same product name + brand become ONE product with several shades.
+  // A SKU that already exists updates that shade (blank cells keep the current value).
   const sampleRows = [
     {
       name: 'Velvet Rose Matte Lipstick',
@@ -324,6 +328,24 @@ export async function buildProductTemplateBuffer(
       sku: 'BT-BULK-001',
       barcode: '8901002000011',
       imageUrl: '/assets/imgs/trending-product/trending-product-thumb1_1.jpg',
+      shadeImageUrl: '',
+      compareAtPrice: 150.0,
+    },
+    {
+      name: 'Velvet Rose Matte Lipstick',
+      brand: 'BeauTen',
+      categorySlug: '',
+      description: '',
+      shadeName: 'Berry Kiss',
+      shadeHex: '#8E2A55',
+      sizeLabel: '3.8g',
+      price: 125.0,
+      stock: 18,
+      sku: 'BT-BULK-001B',
+      barcode: '8901002000012',
+      imageUrl: '',
+      shadeImageUrl: '',
+      compareAtPrice: 0,
     },
     {
       name: 'Luminous Silk Skin Tint',
@@ -338,6 +360,8 @@ export async function buildProductTemplateBuffer(
       sku: 'BT-BULK-002',
       barcode: '8901002000028',
       imageUrl: '/assets/imgs/trending-product/trending-product-thumb1_2.jpg',
+      shadeImageUrl: '',
+      compareAtPrice: 0,
     },
   ];
 
@@ -357,6 +381,8 @@ export async function buildProductTemplateBuffer(
         { value: r.sku },
         { value: r.barcode },
         { value: r.imageUrl },
+        { value: r.shadeImageUrl },
+        { value: r.compareAtPrice ? r.compareAtPrice.toFixed(2) : '', numeric: true },
       ]),
     ];
     return serializeCsvRows(csvRows);
@@ -375,6 +401,8 @@ export async function buildProductTemplateBuffer(
     { width: 18 },
     { width: 18 },
     { width: 42 },
+    { width: 42 },
+    { width: 14 },
   ];
 
   const productData: Row[] = [
@@ -393,6 +421,10 @@ export async function buildProductTemplateBuffer(
         { value: r.sku, type: String },
         { value: r.barcode, type: String },
         { value: r.imageUrl, type: String },
+        { value: r.shadeImageUrl, type: String },
+        r.compareAtPrice
+          ? { value: r.compareAtPrice, type: Number, format: '0.00' }
+          : { value: '', type: String },
       ]
     ),
   ];
@@ -463,6 +495,12 @@ const HEADER_ALIASES: Record<string, string> = {
   ean: 'barcode',
   imageurl: 'imageUrl',
   image: 'imageUrl',
+  shadeimageurl: 'shadeImageUrl',
+  shadeimage: 'shadeImageUrl',
+  shadephoto: 'shadeImageUrl',
+  compareatprice: 'compareAtPrice',
+  wasprice: 'compareAtPrice',
+  compareat: 'compareAtPrice',
 };
 
 function normalizeHeaderName(raw: string): string {

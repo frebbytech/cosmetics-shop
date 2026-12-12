@@ -17,6 +17,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Filter,
+  History,
   LogOut,
   MonitorSmartphone,
   Package,
@@ -42,11 +43,13 @@ import { ShiftFilterTab } from '@/components/admin/ShiftFilterTab';
 import { StaffAuthGate } from '@/components/admin/StaffAuthGate';
 import { useAuth } from '@/components/providers/AuthProvider';
 import type {
+  StockMovementDTO,
   AdminAlertDTO,
   AdminUserDTO,
   CashierShiftSummaryDTO,
   CatalogCategory,
   CatalogProduct,
+  CatalogVariant,
   NotificationSettingsDTO,
   OrderDTO,
   PromoCodeDTO,
@@ -63,6 +66,117 @@ type AdminTab =
   | 'alerts'
   | 'promos'
   | 'staff';
+
+/** Shrinks a photo in the browser (max 1200px, JPEG) so uploads stay small and the shop stays fast. */
+async function compressPhoto(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not read the photo.');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.85)
+  );
+  if (!blob) throw new Error('Could not process the photo.');
+  return blob;
+}
+
+/** A photo address box with an Upload button and a small preview. */
+function PhotoField({
+  label,
+  value,
+  onChange,
+  bearerToken,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (url: string) => void;
+  bearerToken?: string | null;
+  placeholder?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    setErr(null);
+    setBusy(true);
+    try {
+      const blob = await compressPhoto(file);
+      const form = new FormData();
+      form.append('file', new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+      const headers: HeadersInit = {};
+      if (bearerToken) headers.Authorization = `Bearer ${bearerToken}`;
+      const res = await fetch('/api/admin/upload', { method: 'POST', headers, body: form });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErr(data?.error || 'Upload failed.');
+        return;
+      }
+      onChange(data.url);
+    } catch {
+      setErr('Could not upload this photo. Try a smaller JPEG or PNG.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-bold text-[#464646]">{label}</label>
+      <div className="flex items-center gap-2">
+        {value ? (
+          <img
+            src={value}
+            alt=""
+            className="h-10 w-10 shrink-0 rounded-lg border border-[#E6E6E6] object-cover"
+            referrerPolicy="no-referrer"
+          />
+        ) : null}
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="min-w-0 flex-1 rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+        />
+        <label
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#DADADA] bg-white px-3 py-2 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A] ${
+            busy ? 'pointer-events-none opacity-50' : ''
+          }`}
+        >
+          <Upload className="h-3.5 w-3.5" />
+          <span>{busy ? 'Uploading' : 'Upload'}</span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              void handleFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        {value ? (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            className="shrink-0 text-sm font-bold text-[#5B5B5B] hover:text-red-600"
+          >
+            Clear
+          </button>
+        ) : null}
+      </div>
+      {err && <p className="mt-1 text-sm font-semibold text-red-600">{err}</p>}
+    </div>
+  );
+}
 
 function AdminDashboardInner() {
   const { user, bearerToken, logout } = useAuth();
@@ -156,6 +270,10 @@ function AdminDashboardInner() {
     sku: '',
     barcode: '',
     imageUrl: '/assets/imgs/trending-product/trending-product-thumb1_1.jpg',
+    shadeImageUrl: '',
+    featured: false,
+    newBadge: true,
+    draft: false,
   });
   const [creatingProduct, setCreatingProduct] = useState(false);
   const [productModalError, setProductModalError] = useState<string | null>(null);
@@ -166,12 +284,14 @@ function AdminDashboardInner() {
   const [importingBulk, setImportingBulk] = useState(false);
   const [downloadingTemplate, setDownloadingTemplate] = useState<'csv' | 'xlsx' | null>(null);
   const [bulkImportResult, setBulkImportResult] = useState<{
-    success: boolean;
+    saved: boolean;
     totalRows: number;
-    importedCount: number;
+    summary: { newProducts: number; newShades: number; updatedShades: number };
     failedCount: number;
     errors: Array<{ row: number; sku?: string; name?: string; error: string }>;
+    preview: Array<{ row: number; action: string; sku: string; label: string }>;
   } | null>(null);
+  const [importAsDraft, setImportAsDraft] = useState(true);
   const [bulkImportError, setBulkImportError] = useState<string | null>(null);
 
   // Promo form
@@ -500,6 +620,180 @@ function AdminDashboardInner() {
     }
   };
 
+  // Add / edit a shade on an existing product
+  type ShadeForm = {
+    variantId: number | null;
+    productId: number;
+    productName: string;
+    shadeName: string;
+    shadeHex: string;
+    sizeLabel: string;
+    priceDollars: string;
+    compareAtDollars: string;
+    stock: string;
+    sku: string;
+    barcode: string;
+    imageUrl: string;
+    stockNote: string;
+  };
+  const [shadeForm, setShadeForm] = useState<ShadeForm | null>(null);
+  const [shadeError, setShadeError] = useState<string | null>(null);
+  const [savingShade, setSavingShade] = useState(false);
+  const [confirmDeleteShade, setConfirmDeleteShade] = useState(false);
+  const [historyTarget, setHistoryTarget] = useState<{ title: string; variantId: number } | null>(null);
+  const [historyRows, setHistoryRows] = useState<StockMovementDTO[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  const openAddShade = (product: CatalogProduct, base?: CatalogVariant) => {
+    setShadeError(null);
+    setConfirmDeleteShade(false);
+    setShadeForm({
+      variantId: null,
+      productId: product.id,
+      productName: product.name,
+      shadeName: '',
+      shadeHex: base?.shadeHex ?? '#EE2D7A',
+      sizeLabel: base?.sizeLabel ?? 'Standard',
+      priceDollars: base ? (base.priceCents / 100).toFixed(2) : '',
+      compareAtDollars: '',
+      stock: '0',
+      sku: '',
+      barcode: '',
+      imageUrl: '',
+      stockNote: '',
+    });
+  };
+
+  const openEditShade = (product: CatalogProduct, v: CatalogVariant) => {
+    setShadeError(null);
+    setConfirmDeleteShade(false);
+    setShadeForm({
+      variantId: v.id,
+      productId: product.id,
+      productName: product.name,
+      shadeName: v.shadeName,
+      shadeHex: v.shadeHex,
+      sizeLabel: v.sizeLabel,
+      priceDollars: (v.priceCents / 100).toFixed(2),
+      compareAtDollars: v.compareAtPriceCents ? (v.compareAtPriceCents / 100).toFixed(2) : '',
+      stock: String(v.stock),
+      sku: v.sku,
+      barcode: v.barcode,
+      imageUrl: v.imageUrl ?? '',
+      stockNote: '',
+    });
+  };
+
+  const handleSubmitShade = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shadeForm) return;
+    setShadeError(null);
+
+    const priceCents = Math.round(Number(shadeForm.priceDollars) * 100);
+    const compareAtCents = shadeForm.compareAtDollars.trim()
+      ? Math.round(Number(shadeForm.compareAtDollars) * 100)
+      : null;
+    const stock = Math.round(Number(shadeForm.stock));
+
+    if (!shadeForm.shadeName.trim()) return setShadeError('Shade name is required.');
+    if (!Number.isFinite(priceCents) || priceCents < 100) {
+      return setShadeError('Price must be at least GH₵1.00.');
+    }
+    if (compareAtCents !== null && (!Number.isFinite(compareAtCents) || compareAtCents <= priceCents)) {
+      return setShadeError('The "was" price must be higher than the selling price (or leave it empty).');
+    }
+    if (!Number.isFinite(stock) || stock < 0) return setShadeError('Stock must be 0 or more.');
+    if (shadeForm.sku.trim().length < 2) return setShadeError('SKU must be at least 2 characters.');
+    if (shadeForm.barcode.trim().length < 4) {
+      return setShadeError('Barcode must be at least 4 characters.');
+    }
+
+    const payload = {
+      shadeName: shadeForm.shadeName.trim(),
+      shadeHex: shadeForm.shadeHex,
+      sizeLabel: shadeForm.sizeLabel.trim() || 'Standard',
+      priceCents,
+      compareAtPriceCents: compareAtCents,
+      stock,
+      sku: shadeForm.sku.trim(),
+      barcode: shadeForm.barcode.trim(),
+      imageUrl: shadeForm.imageUrl.trim() || null,
+    };
+
+    setSavingShade(true);
+    try {
+      const isEdit = shadeForm.variantId !== null;
+      const res = await fetch('/api/catalog/variant', {
+        method: isEdit ? 'PATCH' : 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(
+          isEdit
+            ? {
+                variantId: shadeForm.variantId,
+                ...payload,
+                stockNote: shadeForm.stockNote.trim() || undefined,
+              }
+            : { productId: shadeForm.productId, ...payload }
+        ),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        const msg = data?.error || 'Could not save the shade.';
+        setShadeError(msg);
+        return;
+      }
+      setShadeForm(null);
+      await loadAllData();
+      showNotice(true, isEdit ? 'Shade updated.' : 'New shade added to the product.');
+    } catch {
+      setShadeError('Network error. Please try again.');
+    } finally {
+      setSavingShade(false);
+    }
+  };
+
+  const handleDeleteShade = async () => {
+    if (!shadeForm?.variantId) return;
+    setSavingShade(true);
+    try {
+      const res = await fetch('/api/catalog/variant', {
+        method: 'DELETE',
+        headers: authHeaders(),
+        body: JSON.stringify({ variantId: shadeForm.variantId }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setShadeError(data?.error || 'Could not delete the shade.');
+        setConfirmDeleteShade(false);
+        return;
+      }
+      setShadeForm(null);
+      await loadAllData();
+      showNotice(true, 'Shade deleted.');
+    } catch {
+      setShadeError('Network error. Please try again.');
+    } finally {
+      setSavingShade(false);
+    }
+  };
+
+  const openStockHistory = async (product: CatalogProduct, v: CatalogVariant) => {
+    setHistoryTarget({ title: `${product.name} · ${v.shadeName} (${v.sizeLabel})`, variantId: v.id });
+    setHistoryRows([]);
+    setHistoryLoading(true);
+    try {
+      const res = await fetch(`/api/catalog/variant?variantId=${v.id}&limit=50`, {
+        headers: authHeaders(),
+      });
+      const data = await res.json().catch(() => null);
+      setHistoryRows(res.ok && data?.success ? data.history : []);
+    } catch {
+      setHistoryRows([]);
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     setProductModalError(null);
@@ -565,6 +859,10 @@ function AdminDashboardInner() {
           sku,
           barcode,
           imageUrl: newProd.imageUrl.trim(),
+          shadeImageUrl: newProd.shadeImageUrl.trim() || null,
+          featured: newProd.featured,
+          newBadge: newProd.newBadge,
+          draft: newProd.draft,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -582,6 +880,8 @@ function AdminDashboardInner() {
         description: '',
         sku: '',
         barcode: '',
+        shadeImageUrl: '',
+        draft: false,
       });
       await loadAllData();
       showNotice(true, 'New product & shade variant added to catalog.');
@@ -627,8 +927,7 @@ function AdminDashboardInner() {
     }
   };
 
-  const handleBulkImportSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleBulkImportSubmit = async (mode: 'preview' | 'apply') => {
     if (!bulkImportFile) {
       setBulkImportError('Select a .csv or .xlsx file first.');
       return;
@@ -636,11 +935,13 @@ function AdminDashboardInner() {
 
     setImportingBulk(true);
     setBulkImportError(null);
-    setBulkImportResult(null);
+    if (mode === 'preview') setBulkImportResult(null);
 
     try {
       const formData = new FormData();
       formData.append('file', bulkImportFile);
+      formData.append('mode', mode);
+      formData.append('asDraft', String(importAsDraft));
 
       const headers: HeadersInit = {};
       if (bearerToken) {
@@ -654,22 +955,20 @@ function AdminDashboardInner() {
       });
       const data = await res.json();
 
-      if (typeof data.importedCount === 'number') {
+      if (data.summary) {
         setBulkImportResult({
-          success: Boolean(data.success),
+          saved: Boolean(data.saved),
           totalRows: data.totalRows ?? 0,
-          importedCount: data.importedCount ?? 0,
+          summary: data.summary,
           failedCount: data.failedCount ?? 0,
           errors: Array.isArray(data.errors) ? data.errors : [],
+          preview: Array.isArray(data.preview) ? data.preview : [],
         });
-        if (data.importedCount > 0) {
+        if (data.saved) {
           await loadAllData();
-          showNotice(
-            true,
-            `Imported ${data.importedCount} product(s)${data.failedCount ? ` (${data.failedCount} skipped)` : ''}.`
-          );
-        } else {
-          showNotice(false, 'No products were imported. Check row validation errors.');
+          showNotice(true, `Import complete: ${data.importedCount} row(s) saved.`);
+        } else if (data.error) {
+          setBulkImportError(data.error);
         }
       } else {
         setBulkImportError(data.error || 'Bulk import failed.');
@@ -901,6 +1200,28 @@ function AdminDashboardInner() {
       showNotice(false, 'Could not create promo code.');
     } finally {
       setCreatingPromo(false);
+    }
+  };
+
+  const handlePublishProduct = async (product: CatalogProduct) => {
+    setTogglingProductId(product.id);
+    try {
+      const res = await fetch('/api/catalog', {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ productId: product.id, draft: false }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showNotice(false, data.error || 'Could not publish the product.');
+        return;
+      }
+      setProducts((prev) => prev.map((p) => (p.id === product.id ? { ...p, draft: false } : p)));
+      showNotice(true, `${product.name} is published${product.active ? ' and visible in /shop' : ' (still disabled)'}.`);
+    } catch {
+      showNotice(false, 'Failed to publish the product.');
+    } finally {
+      setTogglingProductId(null);
     }
   };
 
@@ -1509,7 +1830,7 @@ function AdminDashboardInner() {
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-3">
                                   <img loading="lazy" decoding="async"
-                                    src={product.imageUrl}
+                                    src={variant.imageUrl || product.imageUrl}
                                     alt={product.name}
                                     className={`h-10 w-10 rounded-lg object-cover border border-[#E6E6E6] ${
                                       product.active ? '' : 'grayscale'
@@ -1523,12 +1844,18 @@ function AdminDashboardInner() {
                                     </p>
                                     <p
                                       className={`mt-0.5 text-[13px] font-bold ${
-                                        product.active ? 'text-emerald-700' : 'text-red-600'
+                                        product.draft
+                                          ? 'text-amber-700'
+                                          : product.active
+                                            ? 'text-emerald-700'
+                                            : 'text-red-600'
                                       }`}
                                     >
-                                      {product.active
-                                        ? 'Enabled (Visible in /shop)'
-                                        : 'Disabled (Hidden in /shop)'}
+                                      {product.draft
+                                        ? 'Draft (hidden until published)'
+                                        : product.active
+                                          ? 'Enabled (Visible in /shop)'
+                                          : 'Disabled (Hidden in /shop)'}
                                     </p>
                                   </div>
                                 </div>
@@ -1583,7 +1910,7 @@ function AdminDashboardInner() {
                                 />
                               </td>
                               <td className="px-4 py-3 text-right">
-                                <div className="inline-flex items-center justify-end gap-1.5">
+                                <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                                   <button
                                     type="button"
                                     disabled={savingVariantId === variant.id}
@@ -1599,8 +1926,43 @@ function AdminDashboardInner() {
                                     className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
-                                    <span>Edit</span>
+                                    <span>Product</span>
                                   </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditShade(product, variant)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                    <span>Shade</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openAddShade(product, variant)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                    <span>Add shade</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openStockHistory(product, variant)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                  >
+                                    <History className="h-3.5 w-3.5" />
+                                    <span>History</span>
+                                  </button>
+                                  {product.draft && (
+                                    <button
+                                      type="button"
+                                      disabled={togglingProductId === product.id}
+                                      onClick={() => handlePublishProduct(product)}
+                                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                    >
+                                      <Check className="h-3.5 w-3.5" />
+                                      <span>Publish</span>
+                                    </button>
+                                  )}
                                   <button
                                     type="button"
                                     disabled={togglingProductId === product.id}
@@ -2884,6 +3246,52 @@ function AdminDashboardInner() {
                 />
               </div>
 
+              <div className="sm:col-span-2">
+                <PhotoField
+                  label="Main product photo"
+                  value={newProd.imageUrl}
+                  onChange={(url) => setNewProd({ ...newProd, imageUrl: url })}
+                  bearerToken={bearerToken}
+                  placeholder="Photo address, or use Upload"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <PhotoField
+                  label="Shade photo (optional)"
+                  value={newProd.shadeImageUrl}
+                  onChange={(url) => setNewProd({ ...newProd, shadeImageUrl: url })}
+                  bearerToken={bearerToken}
+                  placeholder="Empty = use the main product photo"
+                />
+              </div>
+
+              <div className="sm:col-span-2 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#464646]">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={newProd.featured}
+                    onChange={(e) => setNewProd({ ...newProd, featured: e.target.checked })}
+                  />
+                  Show on the home page (Featured)
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={newProd.newBadge}
+                    onChange={(e) => setNewProd({ ...newProd, newBadge: e.target.checked })}
+                  />
+                  Show &quot;New&quot; badge
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={newProd.draft}
+                    onChange={(e) => setNewProd({ ...newProd, draft: e.target.checked })}
+                  />
+                  Save as draft (hidden until published)
+                </label>
+              </div>
+
               {productModalError && (
                 <div
                   role="alert"
@@ -2918,6 +3326,259 @@ function AdminDashboardInner() {
         </div>
       )}
 
+      {/* Add / Edit Shade Modal */}
+      {shadeForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#0C0C0C]">
+                  {shadeForm.variantId ? 'Edit shade' : 'Add a shade or size'}
+                </h2>
+                <p className="text-sm text-[#5B5B5B]">{shadeForm.productName}</p>
+              </div>
+              <button type="button" onClick={() => setShadeForm(null)} aria-label="Close">
+                <X className="h-5 w-5 text-[#5B5B5B]" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitShade} className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Shade name</label>
+                <input
+                  type="text"
+                  required
+                  value={shadeForm.shadeName}
+                  onChange={(e) => setShadeForm({ ...shadeForm, shadeName: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Swatch color</label>
+                <input
+                  type="color"
+                  value={shadeForm.shadeHex}
+                  onChange={(e) => setShadeForm({ ...shadeForm, shadeHex: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-[#DADADA] p-1"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Size</label>
+                <input
+                  type="text"
+                  value={shadeForm.sizeLabel}
+                  onChange={(e) => setShadeForm({ ...shadeForm, sizeLabel: e.target.value })}
+                  placeholder="30ml"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Price (GH₵)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  value={shadeForm.priceDollars}
+                  onChange={(e) => setShadeForm({ ...shadeForm, priceDollars: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">
+                  &quot;Was&quot; price (GH₵, optional)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  value={shadeForm.compareAtDollars}
+                  onChange={(e) => setShadeForm({ ...shadeForm, compareAtDollars: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">
+                  {shadeForm.variantId ? 'Stock (units)' : 'Opening stock'}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={shadeForm.stock}
+                  onChange={(e) => setShadeForm({ ...shadeForm, stock: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">SKU</label>
+                <input
+                  type="text"
+                  required
+                  value={shadeForm.sku}
+                  onChange={(e) => setShadeForm({ ...shadeForm, sku: e.target.value.toUpperCase() })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base font-mono-tabular"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Barcode (EAN)</label>
+                <input
+                  type="text"
+                  required
+                  value={shadeForm.barcode}
+                  onChange={(e) => setShadeForm({ ...shadeForm, barcode: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base font-mono-tabular"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <PhotoField
+                  label="Shade photo (optional)"
+                  value={shadeForm.imageUrl}
+                  onChange={(url) => setShadeForm({ ...shadeForm, imageUrl: url })}
+                  bearerToken={bearerToken}
+                  placeholder="Empty = use the product's main photo"
+                />
+              </div>
+              {shadeForm.variantId !== null && (
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-sm font-bold text-[#464646]">
+                    Reason for stock change (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={shadeForm.stockNote}
+                    onChange={(e) => setShadeForm({ ...shadeForm, stockNote: e.target.value })}
+                    placeholder="Delivery received, damaged, recount..."
+                    className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                  />
+                </div>
+              )}
+
+              {shadeError && (
+                <div
+                  role="alert"
+                  className="sm:col-span-2 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{shadeError}</span>
+                </div>
+              )}
+
+              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div>
+                  {shadeForm.variantId !== null &&
+                    (confirmDeleteShade ? (
+                      <span className="inline-flex items-center gap-2 text-sm font-bold text-red-700">
+                        Delete this shade?
+                        <button
+                          type="button"
+                          disabled={savingShade}
+                          onClick={handleDeleteShade}
+                          className="rounded-lg bg-red-600 px-3 py-1.5 text-white disabled:opacity-50"
+                        >
+                          Yes, delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteShade(false)}
+                          className="rounded-lg border border-[#DADADA] px-3 py-1.5 text-[#5B5B5B]"
+                        >
+                          No
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteShade(true)}
+                        className="text-sm font-bold text-red-600 hover:underline"
+                      >
+                        Delete shade
+                      </button>
+                    ))}
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShadeForm(null)}
+                    className="rounded-xl border border-[#E6E6E6] px-4 py-2 text-sm font-bold text-[#5B5B5B]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingShade}
+                    className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-sm font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
+                  >
+                    {savingShade ? 'Saving...' : shadeForm.variantId ? 'Save shade' : 'Add shade'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Stock History Modal */}
+      {historyTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#0C0C0C]">Stock history</h2>
+                <p className="text-sm text-[#5B5B5B]">{historyTarget.title}</p>
+              </div>
+              <button type="button" onClick={() => setHistoryTarget(null)} aria-label="Close">
+                <X className="h-5 w-5 text-[#5B5B5B]" />
+              </button>
+            </div>
+            {historyLoading ? (
+              <p className="py-8 text-center text-[#5B5B5B]">Loading...</p>
+            ) : historyRows.length === 0 ? (
+              <p className="py-8 text-center text-[#5B5B5B]">No stock changes recorded yet.</p>
+            ) : (
+              <table className="mt-3 w-full text-left text-sm">
+                <thead className="text-[#5B5B5B]">
+                  <tr>
+                    <th className="py-2 font-semibold">When</th>
+                    <th className="py-2 font-semibold">Change</th>
+                    <th className="py-2 font-semibold">Left</th>
+                    <th className="py-2 font-semibold">What happened</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F5EBE2]">
+                  {historyRows.map((row) => (
+                    <tr key={row.id}>
+                      <td className="py-2 pr-3 whitespace-nowrap text-[#464646]">
+                        {new Date(row.createdAt).toLocaleString()}
+                      </td>
+                      <td
+                        className={`py-2 pr-3 font-bold tabular-nums ${
+                          row.delta < 0 ? 'text-red-600' : 'text-emerald-700'
+                        }`}
+                      >
+                        {row.delta > 0 ? `+${row.delta}` : row.delta}
+                      </td>
+                      <td className="py-2 pr-3 tabular-nums">{row.stockAfter}</td>
+                      <td className="py-2 text-[#464646]">
+                        {{
+                          sale: 'Sold',
+                          restock_cancel: 'Returned (order cancelled)',
+                          manual: 'Manual change',
+                          created: 'Created',
+                          deleted: 'Deleted',
+                        }[row.reason]}
+                        {row.note ? ` · ${row.note}` : ''}
+                        {row.userName ? ` · ${row.userName}` : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Bulk Product Import (CSV / Excel) Modal */}
       {showBulkImportModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -2928,7 +3589,9 @@ function AdminDashboardInner() {
                   Bulk Import Products (CSV / Excel)
                 </h2>
                 <p className="mt-0.5 text-sm text-[#5B5B5B]">
-                  Upload a .csv or .xlsx spreadsheet to add multiple products and SKUs at once.
+                  Rows with the same product name become one product with several shades. A SKU that
+                  already exists is updated (empty cells keep the current value). The file is checked
+                  first, and nothing is saved unless every row is valid.
                 </p>
               </div>
               <button
@@ -2948,7 +3611,7 @@ function AdminDashboardInner() {
                   </p>
                   <p className="mt-0.5 text-[13px] text-[#5B5B5B]">
                     Columns: name, brand, categorySlug, description, shadeName, shadeHex,
-                    sizeLabel, price (GH₵), stock, sku, barcode, imageUrl
+                    sizeLabel, price (GH₵), stock, sku, barcode, imageUrl, shadeImageUrl, compareAtPrice
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -2976,7 +3639,13 @@ function AdminDashboardInner() {
               </div>
             </div>
 
-            <form onSubmit={handleBulkImportSubmit} className="mt-4 space-y-4">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleBulkImportSubmit(bulkImportResult && bulkImportResult.errors.length === 0 && !bulkImportResult.saved ? 'apply' : 'preview');
+              }}
+              className="mt-4 space-y-4"
+            >
               <div>
                 <label className="mb-1.5 block text-sm font-bold text-[#464646]">
                   Select Spreadsheet (.csv or .xlsx, max 5 MB / 1,000 rows)
@@ -2988,6 +3657,7 @@ function AdminDashboardInner() {
                     const picked = e.target.files?.[0] ?? null;
                     setBulkImportFile(picked);
                     setBulkImportError(null);
+                    setBulkImportResult(null);
                   }}
                   className="block w-full rounded-xl border border-[#DADADA] bg-white px-3 py-2.5 text-sm text-[#0C0C0C] file:mr-3 file:rounded-lg file:border-0 file:bg-[#0C0C0C] file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-white hover:file:bg-[#EE2D7A]"
                 />
@@ -3005,33 +3675,76 @@ function AdminDashboardInner() {
                 </p>
               )}
 
+              <label className="flex items-center gap-2 text-sm font-semibold text-[#464646]">
+                <input
+                  type="checkbox"
+                  checked={importAsDraft}
+                  onChange={(e) => {
+                    setImportAsDraft(e.target.checked);
+                    setBulkImportResult((r) => (r?.saved ? r : null));
+                  }}
+                />
+                Save new products as drafts (hidden until you publish them)
+              </label>
+
               {bulkImportResult && (
                 <div className="space-y-3 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4">
                   <div className="flex flex-wrap items-center gap-4 text-sm font-bold">
-                    <span className="text-[#0C0C0C]">
-                      Rows processed: {bulkImportResult.totalRows}
+                    <span className="text-[#0C0C0C]">Rows read: {bulkImportResult.totalRows}</span>
+                    <span className="text-emerald-700">
+                      New products: {bulkImportResult.summary.newProducts}
                     </span>
                     <span className="text-emerald-700">
-                      Imported: {bulkImportResult.importedCount}
+                      Shades added: {bulkImportResult.summary.newShades}
+                    </span>
+                    <span className="text-[#0C0C0C]">
+                      Shades updated: {bulkImportResult.summary.updatedShades}
                     </span>
                     {bulkImportResult.failedCount > 0 && (
-                      <span className="text-red-600">
-                        Skipped / Failed: {bulkImportResult.failedCount}
-                      </span>
+                      <span className="text-red-600">Problems: {bulkImportResult.failedCount}</span>
                     )}
                   </div>
 
+                  {bulkImportResult.saved ? (
+                    <p className="text-sm font-bold text-emerald-700">
+                      Saved. {importAsDraft ? 'New products are drafts: publish them from the catalog.' : ''}
+                    </p>
+                  ) : bulkImportResult.errors.length === 0 ? (
+                    <p className="text-sm font-bold text-emerald-700">
+                      The file is valid. Click &quot;Import now&quot; to save it.
+                    </p>
+                  ) : (
+                    <p className="text-sm font-bold text-red-700">
+                      Fix the problems below and upload again. Nothing is saved until every row is valid.
+                    </p>
+                  )}
+
                   {bulkImportResult.errors.length > 0 && (
                     <div className="max-h-48 overflow-y-auto rounded-lg border border-red-200 bg-white p-3">
-                      <p className="mb-2 text-[13px] font-bold uppercase text-red-700">
-                        Row Validation Issues
-                      </p>
                       <ul className="space-y-1.5 text-sm text-[#464646]">
                         {bulkImportResult.errors.map((errItem, idx) => (
                           <li key={`${errItem.row}-${idx}`}>
                             <strong className="text-[#0C0C0C]">Row {errItem.row}</strong>
                             {errItem.sku ? ` (${errItem.sku})` : ''}
                             {errItem.name ? ` — ${errItem.name}` : ''}: {errItem.error}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {bulkImportResult.preview.length > 0 && bulkImportResult.errors.length === 0 && (
+                    <div className="max-h-40 overflow-y-auto rounded-lg border border-[#E6E6E6] bg-white p-3">
+                      <ul className="space-y-1 text-sm text-[#464646]">
+                        {bulkImportResult.preview.map((p) => (
+                          <li key={`${p.row}-${p.sku}`}>
+                            <strong className="text-[#0C0C0C]">Row {p.row}</strong> ·{' '}
+                            {{
+                              create_product: 'New product',
+                              add_shade: 'New shade',
+                              update_shade: 'Update',
+                            }[p.action] ?? p.action}{' '}
+                            · {p.label} ({p.sku})
                           </li>
                         ))}
                       </ul>
@@ -3054,7 +3767,13 @@ function AdminDashboardInner() {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE2D7A] px-5 py-2 text-sm font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  <span>{importingBulk ? 'Importing Products...' : 'Upload & Import Products'}</span>
+                  <span>
+                    {importingBulk
+                      ? 'Working...'
+                      : bulkImportResult && bulkImportResult.errors.length === 0 && !bulkImportResult.saved
+                        ? 'Import now'
+                        : 'Check file'}
+                  </span>
                 </button>
               </div>
             </form>
@@ -3125,12 +3844,11 @@ function AdminDashboardInner() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-sm font-bold text-[#464646]">Image URL</label>
-                <input
-                  type="text"
+                <PhotoField
+                  label="Main product photo"
                   value={editProdForm.imageUrl}
-                  onChange={(e) => setEditProdForm({ ...editProdForm, imageUrl: e.target.value })}
-                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                  onChange={(url) => setEditProdForm({ ...editProdForm, imageUrl: url })}
+                  bearerToken={bearerToken}
                 />
               </div>
 

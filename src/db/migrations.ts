@@ -229,6 +229,43 @@ ALTER TABLE admin_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE order_tracking_events ENABLE ROW LEVEL SECURITY;
 `,
   },
+  {
+    name: '0004_variant_photo_and_stock_history',
+    sql: `
+ALTER TABLE product_variants ADD COLUMN IF NOT EXISTS image_url TEXT;
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+  id SERIAL PRIMARY KEY,
+  variant_id INTEGER REFERENCES product_variants(id) ON DELETE SET NULL,
+  sku TEXT NOT NULL DEFAULT '',
+  product_name TEXT NOT NULL DEFAULT '',
+  shade_name TEXT NOT NULL DEFAULT '',
+  delta INTEGER NOT NULL,
+  stock_after INTEGER NOT NULL,
+  reason TEXT NOT NULL,
+  note TEXT,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  user_name TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS stock_movements_variant_idx ON stock_movements (variant_id, created_at);
+ALTER TABLE stock_movements ENABLE ROW LEVEL SECURITY;
+`,
+  },
+  {
+    name: '0005_drafts_and_product_images',
+    sql: `
+ALTER TABLE products ADD COLUMN IF NOT EXISTS draft BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS product_images (
+  id SERIAL PRIMARY KEY,
+  content_type TEXT NOT NULL,
+  data BYTEA NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+ALTER TABLE product_images ENABLE ROW LEVEL SECURITY;
+`,
+  },
 ];
 
 const MIGRATION_LOCK_ID = 7834913;
