@@ -157,7 +157,7 @@ export function StaffAuthGate({
                 activeMode === 'claim' ? 'bg-[#0C0C0C] text-white' : 'text-[#5B5B5B]'
               }`}
             >
-              First-Run Admin Setup
+              First-time admin setup
             </button>
             <button
               type="button"
@@ -169,7 +169,7 @@ export function StaffAuthGate({
                 activeMode === 'login' ? 'bg-[#0C0C0C] text-white' : 'text-[#5B5B5B]'
               }`}
             >
-              Staff Sign In
+              Staff sign in
             </button>
           </div>
         )}
@@ -188,7 +188,7 @@ export function StaffAuthGate({
           {activeMode === 'claim' && !adminConfigured && (
             <div>
               <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#464646]">
-                Store Owner Name
+                Store owner name
               </label>
               <input
                 type="text"
@@ -204,7 +204,7 @@ export function StaffAuthGate({
 
           <div>
             <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#464646]">
-              Staff Email
+              Staff email
             </label>
             <input
               type="email"
@@ -247,7 +247,7 @@ export function StaffAuthGate({
               {submitting
                 ? 'Authenticating...'
                 : activeMode === 'claim' && !adminConfigured
-                  ? 'Create Admin Account & Enter'
+                  ? 'Create admin account'
                   : 'Sign In to Staff Workspace'}
             </span>
           </button>
