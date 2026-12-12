@@ -439,7 +439,7 @@ export default function CheckoutPage() {
                   {items.map((item) => (
                     <li key={item.variantId} className="flex items-center justify-between gap-3 py-3.5">
                       <div className="flex items-center gap-3 min-w-0">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={item.imageUrl}
                           alt={item.productName}
                           className="h-12 w-12 rounded-lg object-cover border border-[#E5E2DC]"

@@ -352,7 +352,7 @@ export function ShopCatalogClient({
                       className="flex flex-col sm:flex-row gap-6 rounded-2xl bg-[#FFEFF2] p-5 transition-all duration-300 hover:shadow-[0_6px_18px_rgba(16,24,40,0.06)]"
                     >
                       <Link href={`/products/${product.slug}`} className="sm:w-48 shrink-0">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={product.imageUrl}
                           alt={product.name}
                           className="aspect-square w-full rounded-[16px] object-cover bg-white"

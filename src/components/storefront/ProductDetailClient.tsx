@@ -151,7 +151,7 @@ export function ProductDetailClient({
                           : 'border-transparent opacity-75 hover:opacity-100'
                       }`}
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={src}
                         alt={`${product.name} view ${idx + 1}`}
                         className="aspect-square w-full object-cover bg-[#FFEFF2]"
@@ -392,7 +392,7 @@ export function ProductDetailClient({
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={rev.avatarUrl}
                             alt={rev.authorName}
                             className="h-10 w-10 rounded-full object-cover"

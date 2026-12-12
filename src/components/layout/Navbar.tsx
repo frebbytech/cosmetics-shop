@@ -240,7 +240,7 @@ export function Navbar({ products = [] }: NavbarProps) {
                         className="flex items-center justify-between gap-4 py-3 hover:bg-[#FAF9F6] px-2 rounded-lg transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={p.imageUrl}
                             alt={p.name}
                             className="h-12 w-12 rounded-lg object-cover shrink-0 bg-[#FAF9F6]"

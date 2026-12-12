@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Check, Leaf, ShieldCheck, Sparkles } from 'lucide-react';
 import { BreadcrumbBanner } from '@/components/storefront/BreadcrumbBanner';
 import { Reveal } from '@/components/ui/Reveal';
+
+export const metadata: Metadata = {
+  title: 'About us',
+  description: 'Meet BeauTen: clean, cruelty-free beauty and skincare made for every shade.',
+  alternates: { canonical: '/about' },
+};
 
 export default function AboutPage() {
   return (
@@ -18,13 +25,13 @@ export default function AboutPage() {
               className="col-span-2 h-72 w-full rounded-[20px] object-cover"
               referrerPolicy="no-referrer"
             />
-            <img
+            <img loading="lazy" decoding="async"
               src="/assets/imgs/inner/about/about-thumb1_2.jpg"
               alt="Clean cruelty-free formulations"
               className="h-56 w-full rounded-[20px] object-cover"
               referrerPolicy="no-referrer"
             />
-            <img
+            <img loading="lazy" decoding="async"
               src="/assets/imgs/inner/about/about-thumb1_3.jpg"
               alt="BeauTen lipstick artistry"
               className="h-56 w-full rounded-[20px] object-cover"

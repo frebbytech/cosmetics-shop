@@ -98,7 +98,7 @@ export function Footer() {
 
             {/* Brand Bio */}
             <div className="lg:col-span-4">
-              <img
+              <img loading="lazy" decoding="async"
                 src="/assets/imgs/logo/footer-logo.png"
                 alt="BeauTen"
                 className="h-10 w-auto object-contain mb-5"

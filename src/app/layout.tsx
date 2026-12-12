@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Lato, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import { getSiteUrl } from '@/lib/site';
 import { GmpQuotaMonitor } from '@/components/layout/GmpQuotaMonitor';
 import { ScrollToTopButton } from '@/components/layout/ScrollToTopButton';
 import { AuthProvider } from '@/components/providers/AuthProvider';
@@ -34,7 +35,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'BeauTen — Beauty, Cosmetics & Skincare Storefront',
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: 'BeauTen — Beauty, Cosmetics & Skincare Storefront',
+    template: '%s | BeauTen',
+  },
   description:
     'Clean, cruelty-free, glow-boosting beauty and skincare products with unified online ordering and in-store POS.',
   icons: {
@@ -44,6 +49,8 @@ export const metadata: Metadata = {
     title: 'BeauTen — Beauty, Cosmetics & Skincare',
     description: 'Clean, cruelty-free, glow-boosting beauty products for every shade of beauty.',
     type: 'website',
+    siteName: 'BeauTen',
+    url: '/',
   },
 };
 

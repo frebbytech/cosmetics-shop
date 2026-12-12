@@ -100,7 +100,7 @@ export default function BlogPage() {
               }`}
             >
               <div className="blog1-card__thumb">
-                <img src={post.imageUrl} alt="" className="h-56 w-full object-cover" referrerPolicy="no-referrer" />
+                <img loading="lazy" decoding="async" src={post.imageUrl} alt="" className="h-56 w-full object-cover" referrerPolicy="no-referrer" />
               </div>
               <div className="blog1-card__content flex flex-1 flex-col justify-between">
                 <div>

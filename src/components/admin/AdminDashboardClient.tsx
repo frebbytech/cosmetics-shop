@@ -1129,7 +1129,7 @@ function AdminDashboardInner() {
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-4">
             <Link href="/" className="shrink-0">
-              <img
+              <img loading="lazy" decoding="async"
                 src="/assets/imgs/logo/logo.png"
                 alt="BeauTen"
                 className="h-7 w-auto object-contain"
@@ -1507,7 +1507,7 @@ function AdminDashboardInner() {
                             >
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-3">
-                                  <img
+                                  <img loading="lazy" decoding="async"
                                     src={product.imageUrl}
                                     alt={product.name}
                                     className={`h-10 w-10 rounded-lg object-cover border border-[#E6E6E6] ${
