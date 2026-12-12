@@ -191,7 +191,7 @@
   .dark .divide-\[\#F1EFEA\] > :not(:last-child):not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){border-color:var(--d-border);}
   .dark .divide-\[\#F1F5F9\] > :not(:last-child):not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){border-color:var(--d-border);}
   .dark .divide-\[\#F5EBE2\] > :not(:last-child):not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){border-color:var(--d-border);}
-  .dark .file\:bg-\[\#0C0C0C\]::file-selector-button:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){background-color:var(--d-btn);}
+  .dark .file\:bg-\[\#0C0C0C\]:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *)::file-selector-button{background-color:var(--d-btn);}
   .dark .group:hover .group-hover\:bg-\[\#EE2D7A\]:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){background-color:var(--d-rose-solid);}
   .dark .hover\:bg-\[\#0C0C0C\]:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){background-color:var(--d-btn);}
   .dark .hover\:bg-\[\#0F172A\]:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){background-color:var(--d-btn);}
@@ -207,7 +207,7 @@
   .dark .hover\:bg-white:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){background-color:var(--d-surface);}
   .dark .hover\:border-\[\#0C0C0C\]:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){border-color:#d9ccd2;}
   .dark .hover\:border-\[\#0C0C0C\]\/30:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){border-color:rgba(255,255,255,.3);}
-  .dark .hover\:file\:bg-\[\#EE2D7A\]:hover::file-selector-button:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){background-color:var(--d-rose-solid);}
+  .dark .hover\:file\:bg-\[\#EE2D7A\]:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *)::file-selector-button{background-color:var(--d-rose-solid);}
   .dark .hover\:text-\[\#0C0C0C\]:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){color:var(--d-text);}
   .dark .hover\:text-\[\#0F172A\]:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){color:var(--d-text);}
   .dark .hover\:text-\[\#DC2626\]:hover:not(.invoice-sheet *, .paper-light, .paper-light *, #thermal-receipt-print-area *){color:#fca5a5;}
