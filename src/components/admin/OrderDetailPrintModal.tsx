@@ -73,7 +73,7 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
 
     {/* Billing & Fulfillment Details */}
     <div className="mt-6 grid gap-6 sm:grid-cols-2">
-      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+      <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
           Customer Details
         </p>
@@ -91,7 +91,7 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
         )}
       </div>
 
-      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+      <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
           Payment & Staff Record
         </p>
@@ -161,21 +161,14 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
 
     {/* Totals Summary */}
     <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-      <div className="max-w-xs text-xs text-[#64748B]">
-        {order.notes ? (
-          <div>
-            <p className="font-bold uppercase text-[#475569]">Order Notes</p>
-            <p className="mt-1">{order.notes}</p>
-          </div>
-        ) : (
-          <p>
-            Thank you for choosing BeauTen Cosmetics. Retain this invoice for exchange
-            or boutique support within 14 days.
-          </p>
-        )}
-      </div>
+      {order.notes && (
+        <div className="max-w-xs text-xs text-[#64748B]">
+          <p className="font-bold uppercase text-[#475569]">Order Notes</p>
+          <p className="mt-1">{order.notes}</p>
+        </div>
+      )}
 
-      <dl className="w-full max-w-xs space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs">
+      <dl className="ml-auto w-full max-w-xs space-y-2 text-xs">
         <div className="flex justify-between text-[#475569]">
           <dt>Subtotal</dt>
           <dd className="font-semibold tabular-nums">
@@ -220,6 +213,11 @@ function InvoiceSheet({ order, id, className }: { order: OrderDTO; id?: string; 
         )}
       </dl>
     </div>
+
+    <p className="mt-8 w-full text-center text-xs text-[#64748B]">
+      Thank you for choosing BeauTen Cosmetics. Retain this invoice for exchange or boutique support
+      within 14 days.
+    </p>
     </div>
   );
 }
