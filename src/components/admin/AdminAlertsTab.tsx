@@ -42,7 +42,7 @@ function formatDispatchLabel(status: AlertDispatchStatus): { text: string; toneC
     case 'sent':
       return { text: 'Sent', toneClass: 'text-emerald-700' };
     case 'disabled':
-      return { text: 'Turned Off', toneClass: 'text-[#64748B]' };
+      return { text: 'Turned Off', toneClass: 'text-[#5B5B5B]' };
     case 'not_configured':
       return { text: 'Env Not Set', toneClass: 'text-amber-700' };
     case 'no_recipients':
@@ -123,17 +123,17 @@ export function AdminAlertsTab({
       {/* Channel Toggle Cards */}
       <div className="grid gap-5 md:grid-cols-2">
         {/* Email Alerts Card */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-[#EE2D7A]">
                 <Mail className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-[#0F172A]">
+                <h2 className="text-sm font-bold text-[#0C0C0C]">
                   Email Alerts (Gmail SMTP)
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#5B5B5B]">
                   Send new Cash on Delivery order notifications via Nodemailer Gmail SMTP.
                 </p>
               </div>
@@ -147,7 +147,7 @@ export function AdminAlertsTab({
               disabled={savingSettings}
               onClick={() => onUpdateSettings({ emailEnabled: !emailEnabled })}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
-                emailEnabled ? 'bg-[#EE2D7A]' : 'bg-[#CBD5E1]'
+                emailEnabled ? 'bg-[#EE2D7A]' : 'bg-[#DADADA]'
               }`}
             >
               <span
@@ -158,10 +158,10 @@ export function AdminAlertsTab({
             </button>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 text-xs">
-            <span className="font-bold text-[#0F172A]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F5EBE2] pt-3 text-xs">
+            <span className="font-bold text-[#0C0C0C]">
               Status:{' '}
-              <span className={emailEnabled ? 'text-emerald-700' : 'text-[#64748B]'}>
+              <span className={emailEnabled ? 'text-emerald-700' : 'text-[#5B5B5B]'}>
                 {emailEnabled ? 'Enabled' : 'Turned Off'}
               </span>
             </span>
@@ -178,17 +178,17 @@ export function AdminAlertsTab({
         </div>
 
         {/* Arkesel SMS Alerts Card */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0F172A]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0C0C0C]">
                 <MessageSquare className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-[#0F172A]">
+                <h2 className="text-sm font-bold text-[#0C0C0C]">
                   SMS Alerts (Arkesel SMS API)
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-[#5B5B5B]">
                   Send instant SMS notifications when storefront COD orders arrive.
                 </p>
               </div>
@@ -202,7 +202,7 @@ export function AdminAlertsTab({
               disabled={savingSettings}
               onClick={() => onUpdateSettings({ smsEnabled: !smsEnabled })}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
-                smsEnabled ? 'bg-[#EE2D7A]' : 'bg-[#CBD5E1]'
+                smsEnabled ? 'bg-[#EE2D7A]' : 'bg-[#DADADA]'
               }`}
             >
               <span
@@ -213,10 +213,10 @@ export function AdminAlertsTab({
             </button>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 text-xs">
-            <span className="font-bold text-[#0F172A]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F5EBE2] pt-3 text-xs">
+            <span className="font-bold text-[#0C0C0C]">
               Status:{' '}
-              <span className={smsEnabled ? 'text-emerald-700' : 'text-[#64748B]'}>
+              <span className={smsEnabled ? 'text-emerald-700' : 'text-[#5B5B5B]'}>
                 {smsEnabled ? 'Enabled' : 'Turned Off'}
               </span>
             </span>
@@ -236,22 +236,22 @@ export function AdminAlertsTab({
       {/* Recipient Configuration */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Active Admin Recipients */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-5">
-          <h3 className="text-sm font-bold text-[#0F172A]">Active Admin Account Recipients</h3>
-          <p className="mt-1 text-xs text-[#64748B]">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-5">
+          <h3 className="text-sm font-bold text-[#0C0C0C]">Active Admin Account Recipients</h3>
+          <p className="mt-1 text-xs text-[#5B5B5B]">
             Enabled admin accounts automatically receive COD alerts using their profile email and
             phone. Manage admin phone numbers in Users &amp; Cashiers.
           </p>
 
-          <div className="mt-4 divide-y divide-[#F1F5F9]">
+          <div className="mt-4 divide-y divide-[#F5EBE2]">
             {!settings || settings.activeAdminContacts.length === 0 ? (
-              <p className="py-4 text-xs text-[#64748B]">No active admin accounts found.</p>
+              <p className="py-4 text-xs text-[#5B5B5B]">No active admin accounts found.</p>
             ) : (
               settings.activeAdminContacts.map((admin) => (
                 <div key={admin.id} className="py-2.5 text-xs">
-                  <p className="font-bold text-[#0F172A]">{admin.name}</p>
-                  <p className="text-[#475569]">{admin.email}</p>
-                  <p className="font-mono-tabular text-[#64748B]">
+                  <p className="font-bold text-[#0C0C0C]">{admin.name}</p>
+                  <p className="text-[#464646]">{admin.email}</p>
+                  <p className="font-mono-tabular text-[#5B5B5B]">
                     SMS: {admin.phone || 'No phone saved on profile'}
                   </p>
                 </div>
@@ -261,10 +261,10 @@ export function AdminAlertsTab({
         </div>
 
         {/* Custom Contacts */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-7 space-y-5">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-7 space-y-5">
           <div>
-            <h3 className="text-sm font-bold text-[#0F172A]">Additional Custom Alert Contacts</h3>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <h3 className="text-sm font-bold text-[#0C0C0C]">Additional Custom Alert Contacts</h3>
+            <p className="mt-1 text-xs text-[#5B5B5B]">
               Add extra boutique manager emails or dispatch phones to receive COD order alerts.
             </p>
           </div>
@@ -284,32 +284,32 @@ export function AdminAlertsTab({
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="alerts@beauten.com"
-                  className="flex-1 rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs focus:border-[#EE2D7A] focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#DADADA] px-3 py-2 text-xs focus:border-[#EE2D7A] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#0F172A] px-3 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#0C0C0C] px-3 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add</span>
                 </button>
               </form>
 
-              <ul className="mt-3 divide-y divide-[#F1F5F9]">
+              <ul className="mt-3 divide-y divide-[#F5EBE2]">
                 {(settings?.customEmails ?? []).length === 0 ? (
-                  <li className="py-2 text-xs text-[#94A3B8]">No custom emails added.</li>
+                  <li className="py-2 text-xs text-[#707070]">No custom emails added.</li>
                 ) : (
                   settings!.customEmails.map((em) => (
                     <li
                       key={em}
-                      className="flex items-center justify-between gap-2 py-2 text-xs text-[#0F172A]"
+                      className="flex items-center justify-between gap-2 py-2 text-xs text-[#0C0C0C]"
                     >
                       <span className="truncate font-semibold">{em}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveCustomEmail(em)}
-                        className="rounded p-1 text-[#64748B] hover:bg-red-50 hover:text-red-600"
+                        className="rounded p-1 text-[#5B5B5B] hover:bg-red-50 hover:text-red-600"
                         aria-label={`Remove ${em}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -328,32 +328,32 @@ export function AdminAlertsTab({
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
                   placeholder="+233 24 000 0000"
-                  className="flex-1 rounded-xl border border-[#CBD5E1] px-3 py-2 text-xs focus:border-[#EE2D7A] focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#DADADA] px-3 py-2 text-xs focus:border-[#EE2D7A] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#0F172A] px-3 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#0C0C0C] px-3 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add</span>
                 </button>
               </form>
 
-              <ul className="mt-3 divide-y divide-[#F1F5F9]">
+              <ul className="mt-3 divide-y divide-[#F5EBE2]">
                 {(settings?.customPhones ?? []).length === 0 ? (
-                  <li className="py-2 text-xs text-[#94A3B8]">No custom phones added.</li>
+                  <li className="py-2 text-xs text-[#707070]">No custom phones added.</li>
                 ) : (
                   settings!.customPhones.map((ph) => (
                     <li
                       key={ph}
-                      className="flex items-center justify-between gap-2 py-2 text-xs text-[#0F172A]"
+                      className="flex items-center justify-between gap-2 py-2 text-xs text-[#0C0C0C]"
                     >
                       <span className="font-mono-tabular font-semibold">{ph}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveCustomPhone(ph)}
-                        className="rounded p-1 text-[#64748B] hover:bg-red-50 hover:text-red-600"
+                        className="rounded p-1 text-[#5B5B5B] hover:bg-red-50 hover:text-red-600"
                         aria-label={`Remove ${ph}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -368,15 +368,15 @@ export function AdminAlertsTab({
       </div>
 
       {/* COD Order Alert Feed */}
-      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+      <div className="overflow-hidden rounded-2xl border border-[#E6E6E6] bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E6E6] px-5 py-4">
           <div className="flex items-center gap-2.5">
             <Bell className="h-4 w-4 text-[#EE2D7A]" />
             <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">
+              <h3 className="text-sm font-bold text-[#0C0C0C]">
                 Cash on Delivery Order Alert Log
               </h3>
-              <p className="text-xs text-[#64748B] tabular-nums">
+              <p className="text-xs text-[#5B5B5B] tabular-nums">
                 {unreadCount} unread alert{unreadCount === 1 ? '' : 's'} · {alerts.length} total
               </p>
             </div>
@@ -387,7 +387,7 @@ export function AdminAlertsTab({
               type="button"
               disabled={sendingTest}
               onClick={onSendTestAlert}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0C0C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{sendingTest ? 'Dispatching...' : 'Send Test Alert'}</span>
@@ -396,7 +396,7 @@ export function AdminAlertsTab({
               <button
                 type="button"
                 onClick={() => onMarkRead()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DADADA] bg-white px-3.5 py-2 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 <span>Mark All Read</span>
@@ -406,14 +406,14 @@ export function AdminAlertsTab({
         </div>
 
         {alerts.length === 0 ? (
-          <div className="px-5 py-10 text-center text-xs text-[#64748B]">
+          <div className="px-5 py-10 text-center text-xs text-[#5B5B5B]">
             No Cash on Delivery alerts recorded yet. Storefront COD orders and test dispatches will
             appear here with Gmail SMTP and Arkesel SMS delivery logs.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+              <thead className="border-b border-[#E6E6E6] bg-[#FAF9F6] text-[#5B5B5B]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Order &amp; Time</th>
                   <th className="px-4 py-3 font-semibold">Customer &amp; Delivery</th>
@@ -424,7 +424,7 @@ export function AdminAlertsTab({
                   <th className="px-4 py-3 text-right font-semibold">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-[#F5EBE2]">
                 {alerts.map((alert) => {
                   const emailInfo = formatDispatchLabel(alert.emailStatus);
                   const smsInfo = formatDispatchLabel(alert.smsStatus);
@@ -433,7 +433,7 @@ export function AdminAlertsTab({
                   return (
                     <tr
                       key={alert.id}
-                      className={alert.isRead ? 'hover:bg-[#F8FAFC]' : 'bg-pink-50/40'}
+                      className={alert.isRead ? 'hover:bg-[#FAF9F6]' : 'bg-pink-50/40'}
                     >
                       <td className="px-4 py-3 font-mono-tabular">
                         <div className="flex items-center gap-1.5">
@@ -443,34 +443,34 @@ export function AdminAlertsTab({
                               aria-label="Unread alert"
                             />
                           )}
-                          <span className="font-bold text-[#0F172A]">{alert.orderNumber}</span>
+                          <span className="font-bold text-[#0C0C0C]">{alert.orderNumber}</span>
                         </div>
-                        <p className="mt-0.5 text-[#64748B]">
+                        <p className="mt-0.5 text-[#5B5B5B]">
                           {new Date(alert.createdAt).toLocaleString()}
                         </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#0F172A]">
+                        <p className="font-semibold text-[#0C0C0C]">
                           {alert.customerName} · {alert.customerPhone}
                         </p>
-                        <p className="text-[#64748B]">{alert.shippingAddress}</p>
+                        <p className="text-[#5B5B5B]">{alert.shippingAddress}</p>
                       </td>
-                      <td className="max-w-[220px] px-4 py-3 text-[#475569]">
+                      <td className="max-w-[220px] px-4 py-3 text-[#464646]">
                         <p className="line-clamp-2">{alert.itemsSummary}</p>
                       </td>
                       <td className="px-4 py-3">
                         <p className={`font-bold ${emailInfo.toneClass}`}>{emailInfo.text}</p>
-                        <p className="max-w-[200px] truncate text-[#64748B]" title={alert.emailDetail}>
+                        <p className="max-w-[200px] truncate text-[#5B5B5B]" title={alert.emailDetail}>
                           {alert.emailDetail}
                         </p>
                       </td>
                       <td className="px-4 py-3">
                         <p className={`font-bold ${smsInfo.toneClass}`}>{smsInfo.text}</p>
-                        <p className="max-w-[200px] truncate text-[#64748B]" title={alert.smsDetail}>
+                        <p className="max-w-[200px] truncate text-[#5B5B5B]" title={alert.smsDetail}>
                           {alert.smsDetail}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0F172A]">
+                      <td className="px-4 py-3 text-right font-bold tabular-nums text-[#0C0C0C]">
                         {formatCurrency(alert.totalCents)}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -484,7 +484,7 @@ export function AdminAlertsTab({
                                 }
                                 onOpenOrder(linkedOrder);
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                             >
                               <Printer className="h-3.5 w-3.5" />
                               <span>Order</span>
@@ -494,7 +494,7 @@ export function AdminAlertsTab({
                             <button
                               type="button"
                               onClick={() => onMarkRead(alert.id)}
-                              className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#64748B] hover:text-[#0F172A]"
+                              className="rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-xs font-bold text-[#5B5B5B] hover:text-[#0C0C0C]"
                             >
                               Mark Read
                             </button>

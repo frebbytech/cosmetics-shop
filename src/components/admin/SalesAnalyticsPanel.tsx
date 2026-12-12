@@ -90,7 +90,7 @@ export function SalesAnalyticsPanel({
 
   if (loading && !analytics) {
     return (
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-12 text-center text-sm text-[#64748B]">
+      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-12 text-center text-sm text-[#5B5B5B]">
         Computing weekly growth, yearly monthly trends, and product analytics...
       </div>
     );
@@ -98,12 +98,12 @@ export function SalesAnalyticsPanel({
 
   if (!analytics) {
     return (
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-10 text-center">
-        <p className="text-sm text-[#64748B]">Analytics data is unavailable right now.</p>
+      <div className="rounded-2xl border border-[#E6E6E6] bg-white p-10 text-center">
+        <p className="text-sm text-[#5B5B5B]">Analytics data is unavailable right now.</p>
         <button
           type="button"
           onClick={onRefresh}
-          className="mt-3 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A]"
+          className="mt-3 rounded-xl bg-[#0C0C0C] px-4 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A]"
         >
           Retry Analytics
         </button>
@@ -143,13 +143,13 @@ export function SalesAnalyticsPanel({
   return (
     <div className="space-y-6">
       {/* Header Row */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4">
+      <div className="rounded-2xl border border-[#E6E6E6] bg-white px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-[#0F172A]">
+            <h3 className="text-sm font-bold text-[#0C0C0C]">
               Sales Growth &amp; Channel Performance Analytics
             </h3>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#5B5B5B]">
               Current week ({analytics.currentWeekStart} to {analytics.currentWeekEnd}) and{' '}
               {analytics.currentYear} monthly revenue momentum across POS and online storefront.
             </p>
@@ -159,7 +159,7 @@ export function SalesAnalyticsPanel({
               aria-label="Export order channel"
               value={exportChannel}
               onChange={(e) => setExportChannel(e.target.value as 'all' | 'pos' | 'online')}
-              className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] focus:border-[#EE2D7A] focus:outline-none"
+              className="rounded-xl border border-[#DADADA] bg-white px-3 py-2 text-xs font-bold text-[#0C0C0C] focus:border-[#EE2D7A] focus:outline-none"
             >
               <option value="all">All Orders (POS + Online)</option>
               <option value="pos">POS Orders Only</option>
@@ -169,7 +169,7 @@ export function SalesAnalyticsPanel({
               type="button"
               disabled={exportingFormat !== null}
               onClick={() => handleExportOrders('csv')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#0F172A] transition-colors hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E6E6] bg-white px-3.5 py-2 text-xs font-bold text-[#0C0C0C] transition-colors hover:border-[#EE2D7A] hover:text-[#EE2D7A] disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{exportingFormat === 'csv' ? 'Exporting...' : 'Export CSV'}</span>
@@ -178,7 +178,7 @@ export function SalesAnalyticsPanel({
               type="button"
               disabled={exportingFormat !== null}
               onClick={() => handleExportOrders('xlsx')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE2D7A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F172A] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EE2D7A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0C0C0C] disabled:opacity-50"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />
               <span>{exportingFormat === 'xlsx' ? 'Exporting...' : 'Export Excel (.xlsx)'}</span>
@@ -187,7 +187,7 @@ export function SalesAnalyticsPanel({
               type="button"
               disabled={loading}
               onClick={onRefresh}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C0C0C] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#EE2D7A] disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{loading ? 'Refreshing...' : 'Refresh Analytics'}</span>
@@ -208,13 +208,13 @@ export function SalesAnalyticsPanel({
       {/* Charts Row: Current Week Daily + Current Year Monthly */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Weekly Sales Growth Chart (Mon - Sun) */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-5">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#64748B]">
+              <p className="text-xs font-semibold text-[#5B5B5B]">
                 Current Week Sales Growth (Mon–Sun)
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#0F172A] tabular-nums">
+              <p className="mt-1 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                 {formatCurrency(analytics.currentWeekTotalCents)}
               </p>
             </div>
@@ -234,16 +234,16 @@ export function SalesAnalyticsPanel({
                   {analytics.weekGrowthPct}% vs prior week
                 </span>
               ) : (
-                <span className="text-xs font-semibold text-[#64748B]">
+                <span className="text-xs font-semibold text-[#5B5B5B]">
                   Prior week: {formatCurrency(analytics.previousWeekTotalCents)}
                 </span>
               )}
-              <div className="mt-1 flex items-center justify-end gap-3 text-[11px] text-[#64748B]">
+              <div className="mt-1 flex items-center justify-end gap-3 text-[11px] text-[#5B5B5B]">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-xs bg-[#EE2D7A]" /> POS
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs bg-[#0F172A]" /> Online
+                  <span className="h-2 w-2 rounded-xs bg-[#0C0C0C]" /> Online
                 </span>
               </div>
             </div>
@@ -265,7 +265,7 @@ export function SalesAnalyticsPanel({
                       y1={y}
                       x2="354"
                       y2={y}
-                      stroke="#F1F5F9"
+                      stroke="#F5EBE2"
                       strokeWidth="1"
                     />
                   </g>
@@ -297,7 +297,7 @@ export function SalesAnalyticsPanel({
                       y={20}
                       width={36}
                       height={150}
-                      fill={isActive ? '#F8FAFC' : 'transparent'}
+                      fill={isActive ? '#FAF9F6' : 'transparent'}
                       rx="6"
                     />
                     {onlineHeight > 0 && (
@@ -306,7 +306,7 @@ export function SalesAnalyticsPanel({
                         y={yOnline}
                         width={26}
                         height={onlineHeight}
-                        fill="#0F172A"
+                        fill="#0C0C0C"
                         rx={posHeight === 0 ? 4 : 0}
                       />
                     )}
@@ -321,7 +321,7 @@ export function SalesAnalyticsPanel({
                       />
                     )}
                     {pt.totalCents === 0 && (
-                      <rect x={x} y={145} width={26} height={3} fill="#E2E8F0" rx="1.5" />
+                      <rect x={x} y={145} width={26} height={3} fill="#E6E6E6" rx="1.5" />
                     )}
                     <text
                       x={x + 13}
@@ -329,7 +329,7 @@ export function SalesAnalyticsPanel({
                       textAnchor="middle"
                       fontSize="10"
                       fontWeight={isActive ? '700' : '600'}
-                      fill={isActive ? '#EE2D7A' : '#64748B'}
+                      fill={isActive ? '#EE2D7A' : '#5B5B5B'}
                     >
                       {pt.label}
                     </text>
@@ -340,18 +340,18 @@ export function SalesAnalyticsPanel({
           </div>
 
           {activeWeekPoint && (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
-              <span className="font-bold text-[#0F172A]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] px-3.5 py-2.5 text-xs">
+              <span className="font-bold text-[#0C0C0C]">
                 {activeWeekPoint.label} ({activeWeekPoint.date})
               </span>
               <div className="flex flex-wrap items-center gap-3 tabular-nums">
                 <span className="text-[#EE2D7A] font-semibold">
                   POS: {formatCurrency(activeWeekPoint.posCents)}
                 </span>
-                <span className="text-[#0F172A] font-semibold">
+                <span className="text-[#0C0C0C] font-semibold">
                   Online: {formatCurrency(activeWeekPoint.onlineCents)}
                 </span>
-                <span className="font-bold text-[#0F172A]">
+                <span className="font-bold text-[#0C0C0C]">
                   Total: {formatCurrency(activeWeekPoint.totalCents)} ({activeWeekPoint.ordersCount})
                 </span>
               </div>
@@ -360,18 +360,18 @@ export function SalesAnalyticsPanel({
         </div>
 
         {/* Monthly Sales Growth Chart (Current Year Jan - Dec) */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-7">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#64748B]">
+              <p className="text-xs font-semibold text-[#5B5B5B]">
                 {analytics.currentYear} Monthly Sales Growth (Jan–Dec)
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#0F172A] tabular-nums">
+              <p className="mt-1 text-2xl font-bold text-[#0C0C0C] tabular-nums">
                 {formatCurrency(analytics.currentYearTotalCents)}
               </p>
             </div>
-            <div className="text-right text-xs text-[#64748B]">
-              <p className="font-semibold text-[#0F172A]">
+            <div className="text-right text-xs text-[#5B5B5B]">
+              <p className="font-semibold text-[#0C0C0C]">
                 Hover any month for MoM growth &amp; split
               </p>
               <div className="mt-1 flex items-center justify-end gap-3 text-[11px]">
@@ -379,7 +379,7 @@ export function SalesAnalyticsPanel({
                   <span className="h-2 w-2 rounded-xs bg-[#EE2D7A]" /> POS
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-xs bg-[#0F172A]" /> Online
+                  <span className="h-2 w-2 rounded-xs bg-[#0C0C0C]" /> Online
                 </span>
               </div>
             </div>
@@ -401,7 +401,7 @@ export function SalesAnalyticsPanel({
                     y1={y}
                     x2="552"
                     y2={y}
-                    stroke="#F1F5F9"
+                    stroke="#F5EBE2"
                     strokeWidth="1"
                   />
                 );
@@ -432,17 +432,17 @@ export function SalesAnalyticsPanel({
                       y={20}
                       width={34}
                       height={150}
-                      fill={isActive ? '#F8FAFC' : 'transparent'}
+                      fill={isActive ? '#FAF9F6' : 'transparent'}
                       rx="6"
                     />
                     {onlineHeight > 0 && (
-                      <rect x={x} y={yOnline} width={24} height={onlineHeight} fill="#0F172A" />
+                      <rect x={x} y={yOnline} width={24} height={onlineHeight} fill="#0C0C0C" />
                     )}
                     {posHeight > 0 && (
                       <rect x={x} y={yPos} width={24} height={posHeight} fill="#EE2D7A" rx="2" />
                     )}
                     {pt.totalCents === 0 && (
-                      <rect x={x} y={145} width={24} height={3} fill="#E2E8F0" rx="1.5" />
+                      <rect x={x} y={145} width={24} height={3} fill="#E6E6E6" rx="1.5" />
                     )}
                     <text
                       x={x + 12}
@@ -450,7 +450,7 @@ export function SalesAnalyticsPanel({
                       textAnchor="middle"
                       fontSize="10"
                       fontWeight={isActive ? '700' : '600'}
-                      fill={isActive ? '#EE2D7A' : '#64748B'}
+                      fill={isActive ? '#EE2D7A' : '#5B5B5B'}
                     >
                       {pt.label}
                     </text>
@@ -461,9 +461,9 @@ export function SalesAnalyticsPanel({
           </div>
 
           {activeMonthPoint && (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-[#0F172A]">
+                <span className="font-bold text-[#0C0C0C]">
                   {activeMonthPoint.label} {analytics.currentYear}
                 </span>
                 {activeMonthPoint.momGrowthPct !== null && (
@@ -481,10 +481,10 @@ export function SalesAnalyticsPanel({
                 <span className="text-[#EE2D7A] font-semibold">
                   POS: {formatCurrency(activeMonthPoint.posCents)}
                 </span>
-                <span className="text-[#0F172A] font-semibold">
+                <span className="text-[#0C0C0C] font-semibold">
                   Online: {formatCurrency(activeMonthPoint.onlineCents)}
                 </span>
-                <span className="font-bold text-[#0F172A]">
+                <span className="font-bold text-[#0C0C0C]">
                   Total: {formatCurrency(activeMonthPoint.totalCents)} (
                   {activeMonthPoint.ordersCount} orders)
                 </span>
@@ -496,50 +496,50 @@ export function SalesAnalyticsPanel({
 
       {/* Online vs POS Revenue Split + Payment Method Breakdown */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-6">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#0F172A]">Online vs POS Revenue Split</h3>
-            <span className="text-xs font-bold text-[#64748B] tabular-nums">
+            <h3 className="text-sm font-bold text-[#0C0C0C]">Online vs POS Revenue Split</h3>
+            <span className="text-xs font-bold text-[#5B5B5B] tabular-nums">
               {channelSplit.totalOrdersCount} orders ·{' '}
               {formatCurrency(channelSplit.totalRevenueCents)}
             </span>
           </div>
 
-          <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-[#F1F5F9] flex">
+          <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-[#F5EBE2] flex">
             <div
               className="h-full bg-[#EE2D7A] transition-all"
               style={{ width: `${posSharePct}%` }}
             />
             <div
-              className="h-full bg-[#0F172A] transition-all"
+              className="h-full bg-[#0C0C0C] transition-all"
               style={{ width: `${onlineSharePct}%` }}
             />
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-[#EE2D7A]">In-Store POS Register</span>
-                <span className="font-bold text-[#0F172A] tabular-nums">{posSharePct}%</span>
+                <span className="font-bold text-[#0C0C0C] tabular-nums">{posSharePct}%</span>
               </div>
-              <p className="mt-2 text-xl font-bold text-[#0F172A] tabular-nums">
+              <p className="mt-2 text-xl font-bold text-[#0C0C0C] tabular-nums">
                 {formatCurrency(channelSplit.posRevenueCents)}
               </p>
-              <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+              <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                 {channelSplit.posOrdersCount} sales · Avg{' '}
                 {formatCurrency(channelSplit.posAvgOrderCents)}
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="rounded-xl border border-[#E6E6E6] bg-[#FAF9F6] p-4">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#0F172A]">Online Storefront</span>
-                <span className="font-bold text-[#0F172A] tabular-nums">{onlineSharePct}%</span>
+                <span className="font-bold text-[#0C0C0C]">Online Storefront</span>
+                <span className="font-bold text-[#0C0C0C] tabular-nums">{onlineSharePct}%</span>
               </div>
-              <p className="mt-2 text-xl font-bold text-[#0F172A] tabular-nums">
+              <p className="mt-2 text-xl font-bold text-[#0C0C0C] tabular-nums">
                 {formatCurrency(channelSplit.onlineRevenueCents)}
               </p>
-              <p className="mt-1 text-xs text-[#64748B] tabular-nums">
+              <p className="mt-1 text-xs text-[#5B5B5B] tabular-nums">
                 {channelSplit.onlineOrdersCount} orders · Avg{' '}
                 {formatCurrency(channelSplit.onlineAvgOrderCents)}
               </p>
@@ -547,26 +547,26 @@ export function SalesAnalyticsPanel({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-6">
-          <h3 className="text-sm font-bold text-[#0F172A]">
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-6">
+          <h3 className="text-sm font-bold text-[#0C0C0C]">
             Payment Method Breakdown (Cash, MoMo, Card, Split)
           </h3>
           <div className="mt-4 space-y-3.5">
             {paymentBreakdown.map((pm) => (
               <div key={pm.method} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#0F172A]">
+                  <span className="font-bold text-[#0C0C0C]">
                     {pm.label}{' '}
-                    <span className="font-normal text-[#64748B] tabular-nums">
+                    <span className="font-normal text-[#5B5B5B] tabular-nums">
                       ({pm.ordersCount} orders)
                     </span>
                   </span>
-                  <span className="font-bold text-[#0F172A] tabular-nums">
+                  <span className="font-bold text-[#0C0C0C] tabular-nums">
                     {formatCurrency(pm.totalCents)}{' '}
-                    <span className="font-semibold text-[#64748B]">({pm.sharePct}%)</span>
+                    <span className="font-semibold text-[#5B5B5B]">({pm.sharePct}%)</span>
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#F5EBE2]">
                   <div
                     className={`h-full rounded-full ${
                       pm.method === 'momo'
@@ -574,7 +574,7 @@ export function SalesAnalyticsPanel({
                         : pm.method === 'cash'
                           ? 'bg-emerald-600'
                           : pm.method === 'card'
-                            ? 'bg-[#0F172A]'
+                            ? 'bg-[#0C0C0C]'
                             : 'bg-amber-600'
                     }`}
                     style={{ width: `${Math.min(100, pm.sharePct)}%` }}
@@ -588,10 +588,10 @@ export function SalesAnalyticsPanel({
 
       {/* Top-Selling Products & Top Categories */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-6">
-          <h3 className="text-sm font-bold text-[#0F172A]">Top-Selling Products</h3>
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-6">
+          <h3 className="text-sm font-bold text-[#0C0C0C]">Top-Selling Products</h3>
           {topProducts.length === 0 ? (
-            <p className="mt-4 text-xs text-[#64748B]">
+            <p className="mt-4 text-xs text-[#5B5B5B]">
               No completed product sales recorded yet.
             </p>
           ) : (
@@ -599,17 +599,17 @@ export function SalesAnalyticsPanel({
               {topProducts.map((prod, idx) => (
                 <div key={prod.productName} className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate font-bold text-[#0F172A]">
+                    <span className="truncate font-bold text-[#0C0C0C]">
                       {idx + 1}. {prod.productName}
                     </span>
-                    <span className="shrink-0 font-bold text-[#0F172A] tabular-nums">
+                    <span className="shrink-0 font-bold text-[#0C0C0C] tabular-nums">
                       {formatCurrency(prod.revenueCents)}{' '}
-                      <span className="font-normal text-[#64748B]">
+                      <span className="font-normal text-[#5B5B5B]">
                         ({prod.unitsSold} units)
                       </span>
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F5EBE2]">
                     <div
                       className="h-full rounded-full bg-[#EE2D7A]"
                       style={{
@@ -623,10 +623,10 @@ export function SalesAnalyticsPanel({
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-6">
-          <h3 className="text-sm font-bold text-[#0F172A]">Top-Selling Categories</h3>
+        <div className="rounded-2xl border border-[#E6E6E6] bg-white p-5 lg:col-span-6">
+          <h3 className="text-sm font-bold text-[#0C0C0C]">Top-Selling Categories</h3>
           {topCategories.length === 0 ? (
-            <p className="mt-4 text-xs text-[#64748B]">
+            <p className="mt-4 text-xs text-[#5B5B5B]">
               No category sales recorded yet.
             </p>
           ) : (
@@ -634,19 +634,19 @@ export function SalesAnalyticsPanel({
               {topCategories.map((cat, idx) => (
                 <div key={cat.categoryName} className="space-y-1">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate font-bold text-[#0F172A]">
+                    <span className="truncate font-bold text-[#0C0C0C]">
                       {idx + 1}. {cat.categoryName}
                     </span>
-                    <span className="shrink-0 font-bold text-[#0F172A] tabular-nums">
+                    <span className="shrink-0 font-bold text-[#0C0C0C] tabular-nums">
                       {formatCurrency(cat.revenueCents)}{' '}
-                      <span className="font-normal text-[#64748B]">
+                      <span className="font-normal text-[#5B5B5B]">
                         ({cat.unitsSold} units)
                       </span>
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F5EBE2]">
                     <div
-                      className="h-full rounded-full bg-[#0F172A]"
+                      className="h-full rounded-full bg-[#0C0C0C]"
                       style={{
                         width: `${Math.max(4, Math.round((cat.revenueCents / topCategoryPeak) * 100))}%`,
                       }}
