@@ -38,6 +38,7 @@ const createProductSchema = z.object({
     .min(4, 'Barcode must be at least 4 characters.')
     .max(40, 'Barcode must be 40 characters or less.'),
   imageUrl: z.string().optional(),
+  shadeImageUrl: z.string().max(1000).nullable().optional(),
 });
 
 const updateProductSchema = z.object({
@@ -105,6 +106,10 @@ export async function POST(req: Request) {
     const res = await createProductWithVariant({
       ...parsed.data,
       imageUrl: sanitizeImageUrl(parsed.data.imageUrl),
+      shadeImageUrl: parsed.data.shadeImageUrl?.trim()
+        ? sanitizeImageUrl(parsed.data.shadeImageUrl)
+        : null,
+      actor: { userId: session.userId, userName: session.name },
     });
 
     if (!res.success) {

@@ -78,9 +78,33 @@ export const productVariants = pgTable(
     stock: integer('stock').notNull().default(0),
     sku: text('sku').notNull().unique(),
     barcode: text('barcode').notNull(),
+    // Optional photo for this shade. When empty the storefront uses the product's main photo.
+    imageUrl: text('image_url'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (table) => [index('product_variants_barcode_idx').on(table.barcode)]
+);
+
+export const stockMovements = pgTable(
+  'stock_movements',
+  {
+    id: serial('id').primaryKey(),
+    variantId: integer('variant_id').references(() => productVariants.id, { onDelete: 'set null' }),
+    // Kept so history stays readable if the shade is later deleted.
+    sku: text('sku').notNull().default(''),
+    productName: text('product_name').notNull().default(''),
+    shadeName: text('shade_name').notNull().default(''),
+    delta: integer('delta').notNull(),
+    stockAfter: integer('stock_after').notNull(),
+    reason: text('reason')
+      .$type<'sale' | 'restock_cancel' | 'manual' | 'created' | 'deleted'>()
+      .notNull(),
+    note: text('note'),
+    userId: integer('user_id').references(() => users.id, { onDelete: 'set null' }),
+    userName: text('user_name'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('stock_movements_variant_idx').on(table.variantId, table.createdAt)]
 );
 
 export const orders = pgTable('orders', {

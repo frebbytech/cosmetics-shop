@@ -40,7 +40,11 @@ export function ProductDetailClient({
   const toggleWishlist = useCartStore((s) => s.toggleWishlist);
 
   const variant = product.variants[selectedVariantIdx] ?? product.variants[0];
-  const gallery = product.galleryUrls.length > 0 ? product.galleryUrls : [product.imageUrl];
+  const baseGallery = product.galleryUrls.length > 0 ? product.galleryUrls : [product.imageUrl];
+  // A shade photo, when one exists, leads the gallery; otherwise the product photos are used.
+  const gallery = variant?.imageUrl
+    ? [variant.imageUrl, ...baseGallery.filter((u) => u !== variant.imageUrl)]
+    : baseGallery;
   const isWishlisted = wishlistSlugs.includes(product.slug);
 
   if (!variant) return null;
@@ -67,7 +71,7 @@ export function ProductDetailClient({
         sizeLabel: variant.sizeLabel,
         sku: variant.sku,
         priceCents: variant.priceCents,
-        imageUrl: product.imageUrl,
+        imageUrl: variant.imageUrl || product.imageUrl,
         maxStock: variant.stock,
       },
       qty,
@@ -222,6 +226,7 @@ export function ProductDetailClient({
                       type="button"
                       onClick={() => {
                         setSelectedVariantIdx(idx);
+                        setSelectedImageIdx(0);
                         setQty(1);
                       }}
                       title={`${v.shadeName} (${v.stock} in stock)`}

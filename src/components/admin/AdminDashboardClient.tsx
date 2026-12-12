@@ -17,6 +17,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Filter,
+  History,
   LogOut,
   MonitorSmartphone,
   Package,
@@ -42,11 +43,13 @@ import { ShiftFilterTab } from '@/components/admin/ShiftFilterTab';
 import { StaffAuthGate } from '@/components/admin/StaffAuthGate';
 import { useAuth } from '@/components/providers/AuthProvider';
 import type {
+  StockMovementDTO,
   AdminAlertDTO,
   AdminUserDTO,
   CashierShiftSummaryDTO,
   CatalogCategory,
   CatalogProduct,
+  CatalogVariant,
   NotificationSettingsDTO,
   OrderDTO,
   PromoCodeDTO,
@@ -156,6 +159,7 @@ function AdminDashboardInner() {
     sku: '',
     barcode: '',
     imageUrl: '/assets/imgs/trending-product/trending-product-thumb1_1.jpg',
+    shadeImageUrl: '',
   });
   const [creatingProduct, setCreatingProduct] = useState(false);
   const [productModalError, setProductModalError] = useState<string | null>(null);
@@ -500,6 +504,180 @@ function AdminDashboardInner() {
     }
   };
 
+  // Add / edit a shade on an existing product
+  type ShadeForm = {
+    variantId: number | null;
+    productId: number;
+    productName: string;
+    shadeName: string;
+    shadeHex: string;
+    sizeLabel: string;
+    priceDollars: string;
+    compareAtDollars: string;
+    stock: string;
+    sku: string;
+    barcode: string;
+    imageUrl: string;
+    stockNote: string;
+  };
+  const [shadeForm, setShadeForm] = useState<ShadeForm | null>(null);
+  const [shadeError, setShadeError] = useState<string | null>(null);
+  const [savingShade, setSavingShade] = useState(false);
+  const [confirmDeleteShade, setConfirmDeleteShade] = useState(false);
+  const [historyTarget, setHistoryTarget] = useState<{ title: string; variantId: number } | null>(null);
+  const [historyRows, setHistoryRows] = useState<StockMovementDTO[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  const openAddShade = (product: CatalogProduct, base?: CatalogVariant) => {
+    setShadeError(null);
+    setConfirmDeleteShade(false);
+    setShadeForm({
+      variantId: null,
+      productId: product.id,
+      productName: product.name,
+      shadeName: '',
+      shadeHex: base?.shadeHex ?? '#EE2D7A',
+      sizeLabel: base?.sizeLabel ?? 'Standard',
+      priceDollars: base ? (base.priceCents / 100).toFixed(2) : '',
+      compareAtDollars: '',
+      stock: '0',
+      sku: '',
+      barcode: '',
+      imageUrl: '',
+      stockNote: '',
+    });
+  };
+
+  const openEditShade = (product: CatalogProduct, v: CatalogVariant) => {
+    setShadeError(null);
+    setConfirmDeleteShade(false);
+    setShadeForm({
+      variantId: v.id,
+      productId: product.id,
+      productName: product.name,
+      shadeName: v.shadeName,
+      shadeHex: v.shadeHex,
+      sizeLabel: v.sizeLabel,
+      priceDollars: (v.priceCents / 100).toFixed(2),
+      compareAtDollars: v.compareAtPriceCents ? (v.compareAtPriceCents / 100).toFixed(2) : '',
+      stock: String(v.stock),
+      sku: v.sku,
+      barcode: v.barcode,
+      imageUrl: v.imageUrl ?? '',
+      stockNote: '',
+    });
+  };
+
+  const handleSubmitShade = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shadeForm) return;
+    setShadeError(null);
+
+    const priceCents = Math.round(Number(shadeForm.priceDollars) * 100);
+    const compareAtCents = shadeForm.compareAtDollars.trim()
+      ? Math.round(Number(shadeForm.compareAtDollars) * 100)
+      : null;
+    const stock = Math.round(Number(shadeForm.stock));
+
+    if (!shadeForm.shadeName.trim()) return setShadeError('Shade name is required.');
+    if (!Number.isFinite(priceCents) || priceCents < 100) {
+      return setShadeError('Price must be at least GH₵1.00.');
+    }
+    if (compareAtCents !== null && (!Number.isFinite(compareAtCents) || compareAtCents <= priceCents)) {
+      return setShadeError('The "was" price must be higher than the selling price (or leave it empty).');
+    }
+    if (!Number.isFinite(stock) || stock < 0) return setShadeError('Stock must be 0 or more.');
+    if (shadeForm.sku.trim().length < 2) return setShadeError('SKU must be at least 2 characters.');
+    if (shadeForm.barcode.trim().length < 4) {
+      return setShadeError('Barcode must be at least 4 characters.');
+    }
+
+    const payload = {
+      shadeName: shadeForm.shadeName.trim(),
+      shadeHex: shadeForm.shadeHex,
+      sizeLabel: shadeForm.sizeLabel.trim() || 'Standard',
+      priceCents,
+      compareAtPriceCents: compareAtCents,
+      stock,
+      sku: shadeForm.sku.trim(),
+      barcode: shadeForm.barcode.trim(),
+      imageUrl: shadeForm.imageUrl.trim() || null,
+    };
+
+    setSavingShade(true);
+    try {
+      const isEdit = shadeForm.variantId !== null;
+      const res = await fetch('/api/catalog/variant', {
+        method: isEdit ? 'PATCH' : 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(
+          isEdit
+            ? {
+                variantId: shadeForm.variantId,
+                ...payload,
+                stockNote: shadeForm.stockNote.trim() || undefined,
+              }
+            : { productId: shadeForm.productId, ...payload }
+        ),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        const msg = data?.error || 'Could not save the shade.';
+        setShadeError(msg);
+        return;
+      }
+      setShadeForm(null);
+      await loadAllData();
+      showNotice(true, isEdit ? 'Shade updated.' : 'New shade added to the product.');
+    } catch {
+      setShadeError('Network error. Please try again.');
+    } finally {
+      setSavingShade(false);
+    }
+  };
+
+  const handleDeleteShade = async () => {
+    if (!shadeForm?.variantId) return;
+    setSavingShade(true);
+    try {
+      const res = await fetch('/api/catalog/variant', {
+        method: 'DELETE',
+        headers: authHeaders(),
+        body: JSON.stringify({ variantId: shadeForm.variantId }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setShadeError(data?.error || 'Could not delete the shade.');
+        setConfirmDeleteShade(false);
+        return;
+      }
+      setShadeForm(null);
+      await loadAllData();
+      showNotice(true, 'Shade deleted.');
+    } catch {
+      setShadeError('Network error. Please try again.');
+    } finally {
+      setSavingShade(false);
+    }
+  };
+
+  const openStockHistory = async (product: CatalogProduct, v: CatalogVariant) => {
+    setHistoryTarget({ title: `${product.name} · ${v.shadeName} (${v.sizeLabel})`, variantId: v.id });
+    setHistoryRows([]);
+    setHistoryLoading(true);
+    try {
+      const res = await fetch(`/api/catalog/variant?variantId=${v.id}&limit=50`, {
+        headers: authHeaders(),
+      });
+      const data = await res.json().catch(() => null);
+      setHistoryRows(res.ok && data?.success ? data.history : []);
+    } catch {
+      setHistoryRows([]);
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     setProductModalError(null);
@@ -565,6 +743,7 @@ function AdminDashboardInner() {
           sku,
           barcode,
           imageUrl: newProd.imageUrl.trim(),
+          shadeImageUrl: newProd.shadeImageUrl.trim() || null,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -582,6 +761,7 @@ function AdminDashboardInner() {
         description: '',
         sku: '',
         barcode: '',
+        shadeImageUrl: '',
       });
       await loadAllData();
       showNotice(true, 'New product & shade variant added to catalog.');
@@ -1509,7 +1689,7 @@ function AdminDashboardInner() {
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-3">
                                   <img loading="lazy" decoding="async"
-                                    src={product.imageUrl}
+                                    src={variant.imageUrl || product.imageUrl}
                                     alt={product.name}
                                     className={`h-10 w-10 rounded-lg object-cover border border-[#E6E6E6] ${
                                       product.active ? '' : 'grayscale'
@@ -1583,7 +1763,7 @@ function AdminDashboardInner() {
                                 />
                               </td>
                               <td className="px-4 py-3 text-right">
-                                <div className="inline-flex items-center justify-end gap-1.5">
+                                <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                                   <button
                                     type="button"
                                     disabled={savingVariantId === variant.id}
@@ -1599,7 +1779,31 @@ function AdminDashboardInner() {
                                     className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
-                                    <span>Edit</span>
+                                    <span>Product</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditShade(product, variant)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                    <span>Shade</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openAddShade(product, variant)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                    <span>Add shade</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openStockHistory(product, variant)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[#DADADA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0C0C0C] hover:border-[#EE2D7A] hover:text-[#EE2D7A]"
+                                  >
+                                    <History className="h-3.5 w-3.5" />
+                                    <span>History</span>
                                   </button>
                                   <button
                                     type="button"
@@ -2884,6 +3088,19 @@ function AdminDashboardInner() {
                 />
               </div>
 
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-sm font-bold text-[#464646]">
+                  Shade photo (optional)
+                </label>
+                <input
+                  type="text"
+                  value={newProd.shadeImageUrl}
+                  onChange={(e) => setNewProd({ ...newProd, shadeImageUrl: e.target.value })}
+                  placeholder="Leave empty to use the product photo"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                />
+              </div>
+
               {productModalError && (
                 <div
                   role="alert"
@@ -2914,6 +3131,262 @@ function AdminDashboardInner() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add / Edit Shade Modal */}
+      {shadeForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#0C0C0C]">
+                  {shadeForm.variantId ? 'Edit shade' : 'Add a shade or size'}
+                </h2>
+                <p className="text-sm text-[#5B5B5B]">{shadeForm.productName}</p>
+              </div>
+              <button type="button" onClick={() => setShadeForm(null)} aria-label="Close">
+                <X className="h-5 w-5 text-[#5B5B5B]" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitShade} className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Shade name</label>
+                <input
+                  type="text"
+                  required
+                  value={shadeForm.shadeName}
+                  onChange={(e) => setShadeForm({ ...shadeForm, shadeName: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Swatch color</label>
+                <input
+                  type="color"
+                  value={shadeForm.shadeHex}
+                  onChange={(e) => setShadeForm({ ...shadeForm, shadeHex: e.target.value })}
+                  className="h-10 w-full rounded-xl border border-[#DADADA] p-1"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Size</label>
+                <input
+                  type="text"
+                  value={shadeForm.sizeLabel}
+                  onChange={(e) => setShadeForm({ ...shadeForm, sizeLabel: e.target.value })}
+                  placeholder="30ml"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Price (GH₵)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  value={shadeForm.priceDollars}
+                  onChange={(e) => setShadeForm({ ...shadeForm, priceDollars: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">
+                  &quot;Was&quot; price (GH₵, optional)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  value={shadeForm.compareAtDollars}
+                  onChange={(e) => setShadeForm({ ...shadeForm, compareAtDollars: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">
+                  {shadeForm.variantId ? 'Stock (units)' : 'Opening stock'}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={shadeForm.stock}
+                  onChange={(e) => setShadeForm({ ...shadeForm, stock: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">SKU</label>
+                <input
+                  type="text"
+                  required
+                  value={shadeForm.sku}
+                  onChange={(e) => setShadeForm({ ...shadeForm, sku: e.target.value.toUpperCase() })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base font-mono-tabular"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#464646]">Barcode (EAN)</label>
+                <input
+                  type="text"
+                  required
+                  value={shadeForm.barcode}
+                  onChange={(e) => setShadeForm({ ...shadeForm, barcode: e.target.value })}
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base font-mono-tabular"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-sm font-bold text-[#464646]">
+                  Shade photo (optional)
+                </label>
+                <input
+                  type="text"
+                  value={shadeForm.imageUrl}
+                  onChange={(e) => setShadeForm({ ...shadeForm, imageUrl: e.target.value })}
+                  placeholder="Leave empty to use the product's main photo"
+                  className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                />
+              </div>
+              {shadeForm.variantId !== null && (
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-sm font-bold text-[#464646]">
+                    Reason for stock change (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={shadeForm.stockNote}
+                    onChange={(e) => setShadeForm({ ...shadeForm, stockNote: e.target.value })}
+                    placeholder="Delivery received, damaged, recount..."
+                    className="w-full rounded-xl border border-[#DADADA] px-3 py-2 text-base"
+                  />
+                </div>
+              )}
+
+              {shadeError && (
+                <div
+                  role="alert"
+                  className="sm:col-span-2 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{shadeError}</span>
+                </div>
+              )}
+
+              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div>
+                  {shadeForm.variantId !== null &&
+                    (confirmDeleteShade ? (
+                      <span className="inline-flex items-center gap-2 text-sm font-bold text-red-700">
+                        Delete this shade?
+                        <button
+                          type="button"
+                          disabled={savingShade}
+                          onClick={handleDeleteShade}
+                          className="rounded-lg bg-red-600 px-3 py-1.5 text-white disabled:opacity-50"
+                        >
+                          Yes, delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteShade(false)}
+                          className="rounded-lg border border-[#DADADA] px-3 py-1.5 text-[#5B5B5B]"
+                        >
+                          No
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteShade(true)}
+                        className="text-sm font-bold text-red-600 hover:underline"
+                      >
+                        Delete shade
+                      </button>
+                    ))}
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShadeForm(null)}
+                    className="rounded-xl border border-[#E6E6E6] px-4 py-2 text-sm font-bold text-[#5B5B5B]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingShade}
+                    className="rounded-xl bg-[#EE2D7A] px-5 py-2 text-sm font-bold text-white hover:bg-[#0C0C0C] disabled:opacity-50"
+                  >
+                    {savingShade ? 'Saving...' : shadeForm.variantId ? 'Save shade' : 'Add shade'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Stock History Modal */}
+      {historyTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E6E6E6] pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#0C0C0C]">Stock history</h2>
+                <p className="text-sm text-[#5B5B5B]">{historyTarget.title}</p>
+              </div>
+              <button type="button" onClick={() => setHistoryTarget(null)} aria-label="Close">
+                <X className="h-5 w-5 text-[#5B5B5B]" />
+              </button>
+            </div>
+            {historyLoading ? (
+              <p className="py-8 text-center text-[#5B5B5B]">Loading...</p>
+            ) : historyRows.length === 0 ? (
+              <p className="py-8 text-center text-[#5B5B5B]">No stock changes recorded yet.</p>
+            ) : (
+              <table className="mt-3 w-full text-left text-sm">
+                <thead className="text-[#5B5B5B]">
+                  <tr>
+                    <th className="py-2 font-semibold">When</th>
+                    <th className="py-2 font-semibold">Change</th>
+                    <th className="py-2 font-semibold">Left</th>
+                    <th className="py-2 font-semibold">What happened</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F5EBE2]">
+                  {historyRows.map((row) => (
+                    <tr key={row.id}>
+                      <td className="py-2 pr-3 whitespace-nowrap text-[#464646]">
+                        {new Date(row.createdAt).toLocaleString()}
+                      </td>
+                      <td
+                        className={`py-2 pr-3 font-bold tabular-nums ${
+                          row.delta < 0 ? 'text-red-600' : 'text-emerald-700'
+                        }`}
+                      >
+                        {row.delta > 0 ? `+${row.delta}` : row.delta}
+                      </td>
+                      <td className="py-2 pr-3 tabular-nums">{row.stockAfter}</td>
+                      <td className="py-2 text-[#464646]">
+                        {{
+                          sale: 'Sold',
+                          restock_cancel: 'Returned (order cancelled)',
+                          manual: 'Manual change',
+                          created: 'Created',
+                          deleted: 'Deleted',
+                        }[row.reason]}
+                        {row.note ? ` · ${row.note}` : ''}
+                        {row.userName ? ` · ${row.userName}` : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
       )}

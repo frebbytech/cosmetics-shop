@@ -17,6 +17,7 @@ import {
   productVariants,
   promoCodes,
   reviews,
+  stockMovements,
   users,
   type UserRecord,
 } from '../db/schema';
@@ -51,6 +52,7 @@ import type {
   ReviewDTO,
   SalesAnalyticsDTO,
   ShiftSummaryDTO,
+  StockMovementDTO,
   WeeklyGrowthPointDTO,
 } from './types';
 import { logError } from './logger';
@@ -127,6 +129,7 @@ function createInitialMemoryStore(): MemoryStore {
       stock: v.stock,
       sku: v.sku,
       barcode: v.barcode,
+      imageUrl: null,
     }));
 
     return {
@@ -287,6 +290,39 @@ async function ensureSeededDb() {
   }
   await global._beautenDbSeedPromise;
   return db;
+}
+
+type DbClient = NonNullable<ReturnType<typeof getDb>>;
+
+/** Writes one line to the stock history. Pass the transaction so it commits with the stock change. */
+async function recordStockMovement(
+  client: Pick<DbClient, 'insert'>,
+  m: {
+    variantId: number | null;
+    sku: string;
+    productName: string;
+    shadeName: string;
+    delta: number;
+    stockAfter: number;
+    reason: StockMovementDTO['reason'];
+    note?: string | null;
+    userId?: number | null;
+    userName?: string | null;
+  }
+): Promise<void> {
+  if (m.delta === 0 && m.reason !== 'created') return;
+  await client.insert(stockMovements).values({
+    variantId: m.variantId,
+    sku: m.sku,
+    productName: m.productName,
+    shadeName: m.shadeName,
+    delta: m.delta,
+    stockAfter: m.stockAfter,
+    reason: m.reason,
+    note: m.note ?? null,
+    userId: m.userId && m.userId > 0 ? m.userId : null,
+    userName: m.userName ?? null,
+  });
 }
 
 export async function getCatalogData(options?: {
@@ -582,13 +618,23 @@ export async function createOnlineOrder(input: {
                     gte(productVariants.stock, line.quantity)
                   )
                 )
-                .returning({ id: productVariants.id });
+                .returning({ id: productVariants.id, stockAfter: productVariants.stock });
 
               if (updated.length === 0) {
                 throw new Error(
                   `Insufficient stock for ${variantRow.productName} (${variantRow.variant.shadeName}).`
                 );
               }
+              await recordStockMovement(tx, {
+                variantId: variantRow.variant.id,
+                sku: variantRow.variant.sku,
+                productName: variantRow.productName,
+                shadeName: variantRow.variant.shadeName,
+                delta: -line.quantity,
+                stockAfter: updated[0].stockAfter,
+                reason: 'sale',
+                note: `Online order ${orderNumber}`,
+              });
             }
 
             const lineTotal = variantRow.variant.priceCents * line.quantity;
@@ -859,11 +905,21 @@ export async function confirmOnlineOrderPayment(
                   gte(productVariants.stock, item.quantity)
                 )
               )
-              .returning({ id: productVariants.id });
+              .returning({ id: productVariants.id, stockAfter: productVariants.stock });
 
             if (updated.length === 0) {
               throw new Error(`Insufficient stock for ${item.productName} (${item.shadeName}).`);
             }
+            await recordStockMovement(tx, {
+              variantId: item.variantId,
+              sku: item.sku,
+              productName: item.productName,
+              shadeName: item.shadeName,
+              delta: -item.quantity,
+              stockAfter: updated[0].stockAfter,
+              reason: 'sale',
+              note: `Online order ${orderRow.orderNumber}`,
+            });
           }
 
           const now = new Date();
@@ -997,13 +1053,25 @@ export async function createPosSale(input: {
                   gte(productVariants.stock, line.quantity)
                 )
               )
-              .returning({ id: productVariants.id });
+              .returning({ id: productVariants.id, stockAfter: productVariants.stock });
 
             if (updated.length === 0) {
               throw new Error(
                 `Insufficient stock for ${variantRow.productName} (${variantRow.variant.shadeName}). Available: ${variantRow.variant.stock}.`
               );
             }
+            await recordStockMovement(tx, {
+              variantId: variantRow.variant.id,
+              sku: variantRow.variant.sku,
+              productName: variantRow.productName,
+              shadeName: variantRow.variant.shadeName,
+              delta: -line.quantity,
+              stockAfter: updated[0].stockAfter,
+              reason: 'sale',
+              note: `POS sale ${orderNumber}`,
+              userId: input.cashierId,
+              userName: input.cashierName,
+            });
 
             const gross = variantRow.variant.priceCents * line.quantity;
             const lineDiscount = Math.min(gross, Math.max(0, line.discountCents ?? 0));
@@ -1466,6 +1534,20 @@ export async function trackGuestOrder(input: {
   return emailMatch || phoneMatch ? candidate : null;
 }
 
+/**
+ * True when stock was already taken off for this order, so cancelling it must put the units back.
+ * POS sales and Cash on Delivery orders take stock when created; card/MoMo orders only once paid.
+ */
+function orderHoldsStock(order: {
+  channel: string;
+  paymentMethod: string;
+  paymentStatus: string;
+}): boolean {
+  return (
+    order.channel === 'pos' || order.paymentMethod === 'cash' || order.paymentStatus === 'paid'
+  );
+}
+
 export async function updateOrderDeliveryTracking(input: {
   orderId: number;
   status: OrderDTO['status'];
@@ -1497,6 +1579,16 @@ export async function updateOrderDeliveryTracking(input: {
         if (!existing) {
           return { success: false, error: 'Order not found.' };
         }
+        if (existing.status === 'cancelled' && input.status !== 'cancelled') {
+          return {
+            success: false,
+            error: 'A cancelled order cannot be reopened. Create a new order instead.',
+          };
+        }
+        const restockOnCancel =
+          input.status === 'cancelled' &&
+          existing.status !== 'cancelled' &&
+          orderHoldsStock(existing);
 
         const now = new Date();
         const nextCourierName =
@@ -1521,16 +1613,44 @@ export async function updateOrderDeliveryTracking(input: {
           updatePatch.amountTenderedCents = existing.totalCents;
         }
 
-        await db.update(orders).set(updatePatch).where(eq(orders.id, input.orderId));
+        await db.transaction(async (tx) => {
+          await tx.update(orders).set(updatePatch).where(eq(orders.id, input.orderId));
 
-        await db.insert(orderTrackingEvents).values({
-          orderId: input.orderId,
-          status: input.status,
-          title: getDefaultTrackingTitle(input.status, existing.channel),
-          note: nextNote,
-          courierName: nextCourierName,
-          courierPhone: nextCourierPhone,
-          estimatedDelivery: nextEta,
+          await tx.insert(orderTrackingEvents).values({
+            orderId: input.orderId,
+            status: input.status,
+            title: getDefaultTrackingTitle(input.status, existing.channel),
+            note: nextNote,
+            courierName: nextCourierName,
+            courierPhone: nextCourierPhone,
+            estimatedDelivery: nextEta,
+          });
+
+          if (restockOnCancel) {
+            const lines = await tx
+              .select()
+              .from(orderItems)
+              .where(eq(orderItems.orderId, input.orderId));
+            for (const item of lines) {
+              if (!item.variantId) continue;
+              const [after] = await tx
+                .update(productVariants)
+                .set({ stock: sql`${productVariants.stock} + ${item.quantity}` })
+                .where(eq(productVariants.id, item.variantId))
+                .returning({ stockAfter: productVariants.stock });
+              if (!after) continue;
+              await recordStockMovement(tx, {
+                variantId: item.variantId,
+                sku: item.sku,
+                productName: item.productName,
+                shadeName: item.shadeName,
+                delta: item.quantity,
+                stockAfter: after.stockAfter,
+                reason: 'restock_cancel',
+                note: `Order ${existing.orderNumber} cancelled`,
+              });
+            }
+          }
         });
 
         const updatedOrder = await getOrderById(input.orderId);
@@ -1548,8 +1668,22 @@ export async function updateOrderDeliveryTracking(input: {
   const mem = getMemoryStore();
   const order = mem.orders.find((o) => o.id === input.orderId);
   if (!order) return { success: false, error: 'Order not found.' };
+  if (order.status === 'cancelled' && input.status !== 'cancelled') {
+    return {
+      success: false,
+      error: 'A cancelled order cannot be reopened. Create a new order instead.',
+    };
+  }
 
   const previousStatus = order.status;
+  if (input.status === 'cancelled' && previousStatus !== 'cancelled' && orderHoldsStock(order)) {
+    for (const item of order.items) {
+      for (const p of mem.products) {
+        const v = p.variants.find((variant) => variant.id === item.variantId);
+        if (v) v.stock += item.quantity;
+      }
+    }
+  }
   const nowIso = new Date().toISOString();
   order.status = input.status;
   if (input.status === 'paid' && order.paymentStatus !== 'paid') {
@@ -2216,35 +2350,355 @@ export async function getSalesAnalytics(): Promise<SalesAnalyticsDTO> {
   };
 }
 
-export async function updateVariantStockAndPrice(input: {
-  variantId: number;
-  stock: number;
+export interface VariantFieldsInput {
+  shadeName: string;
+  shadeHex: string;
+  sizeLabel: string;
   priceCents: number;
-}): Promise<{ success: boolean; error?: string }> {
+  compareAtPriceCents: number | null;
+  stock: number;
+  sku: string;
+  barcode: string;
+  /** null or empty means "use the product's main photo". */
+  imageUrl: string | null;
+}
+
+export interface CatalogActor {
+  userId: number;
+  userName: string;
+}
+
+export type VariantResult = {
+  success: boolean;
+  variant?: CatalogVariant;
+  error?: string;
+  notFound?: boolean;
+};
+
+class CatalogInputError extends Error {}
+
+function cleanVariantImage(url: string | null | undefined): string | null {
+  const trimmed = (url ?? '').trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/** Adds another shade (or size) to a product that already exists. */
+export async function addVariantToProduct(
+  input: { productId: number } & VariantFieldsInput,
+  actor?: CatalogActor
+): Promise<VariantResult> {
+  const sku = input.sku.trim().toUpperCase();
+  const barcode = input.barcode.trim();
+  const imageUrl = cleanVariantImage(input.imageUrl);
+
   if (isDatabaseConfigured()) {
     try {
       const db = await ensureSeededDb();
       if (db) {
-        await db
-          .update(productVariants)
-          .set({ stock: Math.max(0, input.stock), priceCents: Math.max(0, input.priceCents) })
-          .where(eq(productVariants.id, input.variantId));
-        return { success: true };
+        const created = await db.transaction(async (tx) => {
+          const [prod] = await tx
+            .select({ id: products.id, name: products.name })
+            .from(products)
+            .where(eq(products.id, input.productId))
+            .limit(1);
+          if (!prod) return null;
+
+          const [skuClash] = await tx
+            .select({ id: productVariants.id })
+            .from(productVariants)
+            .where(eq(productVariants.sku, sku))
+            .limit(1);
+          if (skuClash) throw new CatalogInputError(`SKU "${sku}" already exists. Use a unique SKU.`);
+
+          const [barcodeClash] = await tx
+            .select({ id: productVariants.id })
+            .from(productVariants)
+            .where(eq(productVariants.barcode, barcode))
+            .limit(1);
+          if (barcodeClash) {
+            throw new CatalogInputError(`Barcode "${barcode}" is already used by another shade.`);
+          }
+
+          const [variant] = await tx
+            .insert(productVariants)
+            .values({
+              productId: prod.id,
+              shadeName: input.shadeName.trim(),
+              shadeHex: input.shadeHex,
+              sizeLabel: input.sizeLabel.trim(),
+              priceCents: input.priceCents,
+              compareAtPriceCents: input.compareAtPriceCents,
+              stock: input.stock,
+              sku,
+              barcode,
+              imageUrl,
+            })
+            .returning();
+
+          await recordStockMovement(tx, {
+            variantId: variant.id,
+            sku: variant.sku,
+            productName: prod.name,
+            shadeName: variant.shadeName,
+            delta: variant.stock,
+            stockAfter: variant.stock,
+            reason: 'created',
+            note: 'New shade added',
+            userId: actor?.userId,
+            userName: actor?.userName,
+          });
+          return variant;
+        });
+        if (!created) return { success: false, notFound: true, error: 'Product not found.' };
+        return { success: true, variant: created };
       }
-    } catch {
-      return { success: false, error: 'Failed updating variant inventory.' };
+    } catch (err) {
+      if (err instanceof CatalogInputError) return { success: false, error: err.message };
+      const msg = err instanceof Error ? err.message : '';
+      if (/unique|duplicate/i.test(msg)) {
+        return { success: false, error: `SKU "${sku}" already exists. Use a unique SKU.` };
+      }
+      return { success: false, error: 'Could not add the shade.' };
     }
   }
 
-  for (const prod of getMemoryStore().products) {
-    const v = prod.variants.find((item) => item.id === input.variantId);
-    if (v) {
-      v.stock = Math.max(0, input.stock);
-      v.priceCents = Math.max(0, input.priceCents);
-      return { success: true };
+  const mem = getMemoryStore();
+  const prod = mem.products.find((p) => p.id === input.productId);
+  if (!prod) return { success: false, notFound: true, error: 'Product not found.' };
+  const all = mem.products.flatMap((p) => p.variants);
+  if (all.some((v) => v.sku === sku)) {
+    return { success: false, error: `SKU "${sku}" already exists. Use a unique SKU.` };
+  }
+  if (all.some((v) => v.barcode === barcode)) {
+    return { success: false, error: `Barcode "${barcode}" is already used by another shade.` };
+  }
+  const variant: CatalogVariant = {
+    id: mem.nextIds.variant++,
+    productId: prod.id,
+    shadeName: input.shadeName.trim(),
+    shadeHex: input.shadeHex,
+    sizeLabel: input.sizeLabel.trim(),
+    priceCents: input.priceCents,
+    compareAtPriceCents: input.compareAtPriceCents,
+    stock: input.stock,
+    sku,
+    barcode,
+    imageUrl,
+  };
+  prod.variants.push(variant);
+  return { success: true, variant };
+}
+
+/**
+ * Edits any field of one shade. Stock is set to an absolute number and the difference
+ * is written to the stock history with the admin's name.
+ */
+export async function updateVariantByAdmin(
+  input: { variantId: number; stockNote?: string } & Partial<VariantFieldsInput>,
+  actor?: CatalogActor
+): Promise<VariantResult> {
+  const sku = input.sku !== undefined ? input.sku.trim().toUpperCase() : undefined;
+  const barcode = input.barcode !== undefined ? input.barcode.trim() : undefined;
+
+  if (isDatabaseConfigured()) {
+    try {
+      const db = await ensureSeededDb();
+      if (db) {
+        const updated = await db.transaction(async (tx) => {
+          const [row] = await tx
+            .select({ variant: productVariants, productName: products.name })
+            .from(productVariants)
+            .innerJoin(products, eq(productVariants.productId, products.id))
+            .where(eq(productVariants.id, input.variantId))
+            .limit(1);
+          if (!row) return null;
+          const current = row.variant;
+
+          if (sku !== undefined && sku !== current.sku) {
+            const [clash] = await tx
+              .select({ id: productVariants.id })
+              .from(productVariants)
+              .where(eq(productVariants.sku, sku))
+              .limit(1);
+            if (clash) throw new CatalogInputError(`SKU "${sku}" already exists. Use a unique SKU.`);
+          }
+          if (barcode !== undefined && barcode !== current.barcode) {
+            const [clash] = await tx
+              .select({ id: productVariants.id })
+              .from(productVariants)
+              .where(eq(productVariants.barcode, barcode))
+              .limit(1);
+            if (clash) {
+              throw new CatalogInputError(`Barcode "${barcode}" is already used by another shade.`);
+            }
+          }
+
+          const patch: Partial<typeof productVariants.$inferInsert> = {};
+          if (input.shadeName !== undefined) patch.shadeName = input.shadeName.trim();
+          if (input.shadeHex !== undefined) patch.shadeHex = input.shadeHex;
+          if (input.sizeLabel !== undefined) patch.sizeLabel = input.sizeLabel.trim();
+          if (input.priceCents !== undefined) patch.priceCents = input.priceCents;
+          if (input.compareAtPriceCents !== undefined) {
+            patch.compareAtPriceCents = input.compareAtPriceCents;
+          }
+          if (input.stock !== undefined) patch.stock = input.stock;
+          if (sku !== undefined) patch.sku = sku;
+          if (barcode !== undefined) patch.barcode = barcode;
+          if (input.imageUrl !== undefined) patch.imageUrl = cleanVariantImage(input.imageUrl);
+
+          if (Object.keys(patch).length === 0) return current;
+
+          const [next] = await tx
+            .update(productVariants)
+            .set(patch)
+            .where(eq(productVariants.id, input.variantId))
+            .returning();
+
+          if (input.stock !== undefined && input.stock !== current.stock) {
+            await recordStockMovement(tx, {
+              variantId: next.id,
+              sku: next.sku,
+              productName: row.productName,
+              shadeName: next.shadeName,
+              delta: next.stock - current.stock,
+              stockAfter: next.stock,
+              reason: 'manual',
+              note: input.stockNote?.trim() || null,
+              userId: actor?.userId,
+              userName: actor?.userName,
+            });
+          }
+          return next;
+        });
+        if (!updated) return { success: false, notFound: true, error: 'Shade not found.' };
+        return { success: true, variant: updated };
+      }
+    } catch (err) {
+      if (err instanceof CatalogInputError) return { success: false, error: err.message };
+      const msg = err instanceof Error ? err.message : '';
+      if (/unique|duplicate/i.test(msg)) {
+        return { success: false, error: 'That SKU is already in use.' };
+      }
+      return { success: false, error: 'Failed updating the shade.' };
     }
   }
-  return { success: false, error: 'Variant not found.' };
+
+  const mem = getMemoryStore();
+  const all = mem.products.flatMap((p) => p.variants);
+  const v = all.find((item) => item.id === input.variantId);
+  if (!v) return { success: false, notFound: true, error: 'Shade not found.' };
+  if (sku !== undefined && sku !== v.sku && all.some((o) => o.sku === sku)) {
+    return { success: false, error: `SKU "${sku}" already exists. Use a unique SKU.` };
+  }
+  if (barcode !== undefined && barcode !== v.barcode && all.some((o) => o.barcode === barcode)) {
+    return { success: false, error: `Barcode "${barcode}" is already used by another shade.` };
+  }
+  if (input.shadeName !== undefined) v.shadeName = input.shadeName.trim();
+  if (input.shadeHex !== undefined) v.shadeHex = input.shadeHex;
+  if (input.sizeLabel !== undefined) v.sizeLabel = input.sizeLabel.trim();
+  if (input.priceCents !== undefined) v.priceCents = input.priceCents;
+  if (input.compareAtPriceCents !== undefined) v.compareAtPriceCents = input.compareAtPriceCents;
+  if (input.stock !== undefined) v.stock = input.stock;
+  if (sku !== undefined) v.sku = sku;
+  if (barcode !== undefined) v.barcode = barcode;
+  if (input.imageUrl !== undefined) v.imageUrl = cleanVariantImage(input.imageUrl);
+  return { success: true, variant: v };
+}
+
+/** Removes a shade. A product must always keep at least one shade (disable the product instead). */
+export async function deleteVariantByAdmin(
+  variantId: number,
+  actor?: CatalogActor
+): Promise<{ success: boolean; error?: string; notFound?: boolean }> {
+  if (isDatabaseConfigured()) {
+    try {
+      const db = await ensureSeededDb();
+      if (db) {
+        const outcome = await db.transaction(async (tx) => {
+          const [row] = await tx
+            .select({ variant: productVariants, productName: products.name })
+            .from(productVariants)
+            .innerJoin(products, eq(productVariants.productId, products.id))
+            .where(eq(productVariants.id, variantId))
+            .limit(1);
+          if (!row) return 'missing' as const;
+
+          const siblings = await tx
+            .select({ id: productVariants.id })
+            .from(productVariants)
+            .where(eq(productVariants.productId, row.variant.productId));
+          if (siblings.length <= 1) return 'last' as const;
+
+          await recordStockMovement(tx, {
+            variantId: null,
+            sku: row.variant.sku,
+            productName: row.productName,
+            shadeName: row.variant.shadeName,
+            delta: -row.variant.stock,
+            stockAfter: 0,
+            reason: 'deleted',
+            note: 'Shade deleted',
+            userId: actor?.userId,
+            userName: actor?.userName,
+          });
+          await tx.delete(productVariants).where(eq(productVariants.id, variantId));
+          return 'ok' as const;
+        });
+        if (outcome === 'missing') return { success: false, notFound: true, error: 'Shade not found.' };
+        if (outcome === 'last') {
+          return {
+            success: false,
+            error: 'A product needs at least one shade. Disable the product instead.',
+          };
+        }
+        return { success: true };
+      }
+    } catch {
+      return { success: false, error: 'Could not delete the shade.' };
+    }
+  }
+
+  const mem = getMemoryStore();
+  const prod = mem.products.find((p) => p.variants.some((v) => v.id === variantId));
+  if (!prod) return { success: false, notFound: true, error: 'Shade not found.' };
+  if (prod.variants.length <= 1) {
+    return {
+      success: false,
+      error: 'A product needs at least one shade. Disable the product instead.',
+    };
+  }
+  prod.variants = prod.variants.filter((v) => v.id !== variantId);
+  return { success: true };
+}
+
+/** Latest stock changes, newest first. Optionally for one shade only. Database mode only. */
+export async function getStockHistory(opts?: {
+  variantId?: number;
+  limit?: number;
+}): Promise<StockMovementDTO[]> {
+  const limit = Math.min(200, Math.max(1, opts?.limit ?? 50));
+  if (!isDatabaseConfigured()) return [];
+  const db = await ensureSeededDb();
+  if (!db) return [];
+  const rows = await db
+    .select()
+    .from(stockMovements)
+    .where(opts?.variantId ? eq(stockMovements.variantId, opts.variantId) : undefined)
+    .orderBy(desc(stockMovements.createdAt), desc(stockMovements.id))
+    .limit(limit);
+  return rows.map((r) => ({
+    id: r.id,
+    variantId: r.variantId,
+    sku: r.sku,
+    productName: r.productName,
+    shadeName: r.shadeName,
+    delta: r.delta,
+    stockAfter: r.stockAfter,
+    reason: r.reason,
+    note: r.note,
+    userName: r.userName,
+    createdAt: r.createdAt.toISOString(),
+  }));
 }
 
 export async function createProductWithVariant(input: {
@@ -2260,6 +2714,8 @@ export async function createProductWithVariant(input: {
   sku: string;
   barcode: string;
   imageUrl: string;
+  shadeImageUrl?: string | null;
+  actor?: CatalogActor;
 }): Promise<{ success: boolean; product?: CatalogProduct; error?: string }> {
   const slug = `${slugify(input.name)}-${Math.floor(100 + Math.random() * 900)}`;
 
@@ -2313,8 +2769,22 @@ export async function createProductWithVariant(input: {
               stock: input.stock,
               sku: normalizedSku,
               barcode: input.barcode,
+              imageUrl: cleanVariantImage(input.shadeImageUrl),
             })
             .returning();
+
+          await recordStockMovement(tx, {
+            variantId: variant.id,
+            sku: variant.sku,
+            productName: prod.name,
+            shadeName: variant.shadeName,
+            delta: variant.stock,
+            stockAfter: variant.stock,
+            reason: 'created',
+            note: 'New product added',
+            userId: input.actor?.userId,
+            userName: input.actor?.userName,
+          });
 
           return {
             id: prod.id,
@@ -2375,6 +2845,7 @@ export async function createProductWithVariant(input: {
     stock: input.stock,
     sku: input.sku.toUpperCase(),
     barcode: input.barcode,
+    imageUrl: null,
   };
   const prod: CatalogProduct = {
     id: productId,
