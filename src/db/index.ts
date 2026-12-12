@@ -11,6 +11,39 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(url && url.length > 0 && !url.includes('MY_'));
 }
 
+export class DatabaseNotConfiguredError extends Error {
+  constructor() {
+    super('The store database is not configured.');
+    this.name = 'DatabaseNotConfiguredError';
+  }
+}
+
+/**
+ * True when the app is serving real traffic (a production server or a Netlify
+ * deploy). `next build` is excluded because env vars may only exist at runtime.
+ */
+export function isProductionRuntime(): boolean {
+  if (process.env.NEXT_PHASE === 'phase-production-build') return false;
+  return (
+    process.env.NODE_ENV === 'production' ||
+    Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.VERCEL)
+  );
+}
+
+/**
+ * Call before touching the in-memory sample store. In production it refuses,
+ * logs loudly on the server, and throws an error whose message holds no secrets.
+ */
+export function assertMemoryFallbackAllowed(): void {
+  if (isDatabaseConfigured() || !isProductionRuntime()) return;
+  console.error(
+    '[FATAL] DATABASE_URL is missing or invalid in production. Refusing to fall back to ' +
+      'in-memory sample data (orders and stock would be lost). Set DATABASE_URL in the ' +
+      'hosting environment variables and redeploy.'
+  );
+  throw new DatabaseNotConfiguredError();
+}
+
 function isServerless(): boolean {
   return Boolean(
     process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.VERCEL
