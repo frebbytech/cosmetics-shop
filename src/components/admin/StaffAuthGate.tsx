@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { ArrowLeft, KeyRound, Lock, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import type { UserRole } from '@/lib/auth';
@@ -133,6 +134,8 @@ export function StaffAuthGate({
             className="h-8 w-auto object-contain"
             referrerPolicy="no-referrer"
           />
+<div className="flex items-center gap-3">
+<ThemeToggle className="theme-toggle--bordered" />
           <Link
             href="/"
             className="inline-flex items-center gap-1 text-sm font-semibold text-[#5B5B5B] hover:text-[#EE2D7A]"
@@ -140,6 +143,7 @@ export function StaffAuthGate({
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Storefront</span>
           </Link>
+</div>
         </div>
 
         <h1 className="mt-6 text-2xl font-bold text-[#0C0C0C]">{title}</h1>

@@ -1164,3 +1164,21 @@ button:not(:disabled), a { transition-duration: var(--dur-fast); }
 .orders-scroll::-webkit-scrollbar { width: 6px; }
 .orders-scroll::-webkit-scrollbar-thumb { background: var(--primary-two, #ee2d7a); border-radius: 999px; }
 .orders-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Theme toggle ---------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.theme-toggle--bordered {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid #e6e6e6;
+  background: #fff;
+  color: #0c0c0c;
+}
+.theme-toggle--bordered:hover { border-color: var(--primary-two); color: var(--primary-two); }

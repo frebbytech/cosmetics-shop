@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -1149,6 +1150,7 @@ function AdminDashboardInner() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle className="theme-toggle--bordered" />
             <Link
               href="/admin/pos"
               className="inline-flex items-center gap-2 rounded-xl bg-[#EE2D7A] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#0C0C0C] whitespace-nowrap"
